@@ -1,0 +1,836 @@
+<% const isSvc = (typeof isService !== 'undefined' && isService); %>
+<% const baseRoute = isSvc ? ('/setup/services/' + experience._id) : ('/host/experience/' + experience._id); %>
+<% const aboutRoute = isSvc ? ('/setup/services/' + experience._id + '/host-experience') : ('/host/experience/' + experience._id + '/host'); %>
+<% const exitRoute = isSvc ? '/host/listings' : '/host/today'; %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Publish your listing | StayNest <%= isSvc ? 'Services' : 'Experiences' %></title>
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #121212;
+            --surface-dark: #1A1A1A;
+            --text-light: #FFFFFF;
+            --text-muted: #9E9E9E;
+            --text-faded: #6E6E6E;
+            --border-dark: rgba(255, 255, 255, 0.12);
+            --gold-accent: #D4AF6A;
+            --brand-pink: #E51D50;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            opacity: 0;
+            animation: reviewPageFadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes reviewPageFadeIn {
+            from { opacity: 0; transform: scale(0.995); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* ── Top Header Navigation ── */
+        .review-header {
+            width: 100%;
+            height: 76px;
+            padding: 0 44px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: var(--bg-dark);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .header-brand-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .header-brand-logo:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-header-save-exit {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #FFFFFF;
+            padding: 8px 18px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn-header-save-exit:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: #FFFFFF;
+        }
+
+        /* ── Main Layout (2 Columns: Left Checklist, Right Floating Preview) ── */
+        .review-main-wrapper {
+            flex: 1 1 0;
+            width: 100%;
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 44px 36px 130px 36px;
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 70px;
+            align-items: start;
+        }
+
+        /* ── Left Column: Checklist ── */
+        .review-left-column {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .review-main-title {
+            font-size: 42px;
+            font-weight: 700;
+            color: #FFFFFF;
+            letter-spacing: -0.025em;
+            line-height: 1.15;
+            margin-bottom: 12px;
+        }
+
+        .review-sub-title {
+            font-size: 16px;
+            font-weight: 400;
+            color: var(--text-muted);
+            line-height: 1.45;
+            margin-bottom: 40px;
+        }
+
+        .checklist-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            max-width: 540px;
+        }
+
+        .checklist-row-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 14px;
+            border-radius: 14px;
+            text-decoration: none;
+            color: inherit;
+            transition: background 0.2s ease;
+        }
+
+        .checklist-row-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .item-left-block {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        /* Item Thumbnail Squircle / Avatar */
+        .item-icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .item-icon-box.avatar-circle {
+            border-radius: 50%;
+            background: #DFF1E6;
+            color: #143528;
+            font-size: 18px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .item-icon-box.map-box {
+            background: #CBE2D4;
+        }
+
+        .item-icon-box.map-box::before {
+            content: '';
+            position: absolute;
+            width: 45px;
+            height: 9px;
+            background: #FFFFFF;
+            transform: rotate(35deg);
+            opacity: 0.85;
+        }
+
+        .item-map-pin {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #222222;
+            z-index: 2;
+        }
+
+        .item-icon-box.photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .item-icon-box.gold-coin {
+            background: #C49E60;
+            color: #FFFFFF;
+        }
+
+        .item-icon-box.beige-squircle {
+            background: #EAE6DF;
+            color: #222222;
+        }
+
+        .item-text-info {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .item-label-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #FFFFFF;
+        }
+
+        .item-label-subtitle {
+            font-size: 13.5px;
+            font-weight: 400;
+            color: var(--text-muted);
+            max-width: 380px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .item-chevron-arrow {
+            color: rgba(255, 255, 255, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease, color 0.2s ease;
+        }
+
+        .checklist-row-item:hover .item-chevron-arrow {
+            color: #FFFFFF;
+            transform: translateX(3px);
+        }
+
+        /* Divider & Partner Section */
+        .partner-section-divider {
+            width: 100%;
+            max-width: 540px;
+            height: 1px;
+            background: var(--border-dark);
+            margin: 36px 0 26px 0;
+        }
+
+        .partner-organisation-box {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .partner-prompt {
+            font-size: 13.5px;
+            color: var(--text-muted);
+        }
+
+        .partner-invite-link {
+            font-size: 13.5px;
+            color: #FFFFFF;
+            font-weight: 600;
+            text-decoration: underline;
+            cursor: pointer;
+            width: fit-content;
+        }
+
+        .partner-invite-link:hover {
+            color: #DDDDDD;
+        }
+
+        /* ── Right Column: Floating White Card on Dark Canvas ── */
+        .review-right-column {
+            position: sticky;
+            top: 100px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .floating-review-card {
+            width: 100%;
+            max-width: 320px;
+            background: #FFFFFF;
+            border-radius: 24px;
+            padding: 12px 14px 28px 14px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 4px 16px rgba(0, 0, 0, 0.3);
+            position: relative;
+            user-select: none;
+        }
+
+        .review-card-cover-photo {
+            width: 100%;
+            height: 154px;
+            border-radius: 18px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .review-card-avatar {
+            position: absolute;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            top: 166px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #DFF1E6;
+            color: #143528;
+            font-size: 18px;
+            font-weight: 700;
+            border: 3px solid #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+            text-transform: uppercase;
+            z-index: 5;
+        }
+
+        .review-card-title {
+            font-size: 21px;
+            font-weight: 700;
+            color: #222222;
+            text-align: center;
+            line-height: 1.25;
+            letter-spacing: -0.015em;
+            margin-top: 28px;
+            padding: 0 10px;
+        }
+
+        /* ── Fixed Bottom Footer (Dark Theme with Request to publish button) ── */
+        .review-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            background: #121212;
+            border-top: 1px solid var(--border-dark);
+            padding: 0 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 50;
+        }
+
+        .footer-terms-disclaimer {
+            font-size: 12.5px;
+            color: #B0B0B0;
+            font-weight: 400;
+            max-width: 680px;
+            line-height: 1.4;
+        }
+
+        .footer-terms-disclaimer a {
+            color: #FFFFFF;
+            text-decoration: underline;
+        }
+
+        .footer-terms-disclaimer a:hover {
+            color: #DDDDDD;
+        }
+
+        .btn-request-publish {
+            height: 48px;
+            padding: 0 28px;
+            border-radius: 8px;
+            background: var(--brand-pink);
+            color: #FFFFFF;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            white-space: nowrap;
+        }
+
+        .btn-request-publish:hover {
+            background: #D70438;
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(229, 29, 80, 0.35);
+        }
+
+        /* ── Success Celebration Modal ── */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(6px);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .publish-success-card {
+            background: #1E1E1E;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 24px;
+            padding: 36px 40px;
+            width: 90%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+            transform: scale(0.92);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modal-overlay.open .publish-success-card {
+            transform: scale(1);
+        }
+
+        .celebrate-icon-ring {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: rgba(229, 29, 80, 0.15);
+            color: var(--brand-pink);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .publish-success-card h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #FFFFFF;
+            margin-bottom: 10px;
+        }
+
+        .publish-success-card p {
+            font-size: 14.5px;
+            color: #B0B0B0;
+            line-height: 1.5;
+            margin-bottom: 26px;
+        }
+
+        .btn-modal-dashboard {
+            width: 100%;
+            height: 48px;
+            border-radius: 10px;
+            background: #FFFFFF;
+            color: #121212;
+            font-size: 15px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-modal-dashboard:hover {
+            background: #EBEBEB;
+            transform: scale(1.02);
+        }
+
+        @media (max-width: 900px) {
+            .review-main-wrapper {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+            .review-right-column {
+                order: -1;
+                position: static;
+            }
+            .review-footer {
+                padding: 0 24px;
+            }
+            .footer-terms-disclaimer {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── Header Bar ── -->
+    <header class="review-header">
+        <a href="/host" class="header-brand-logo" aria-label="StayNest Dashboard">
+            <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M17 5L5 15V27C5 27.5523 5.44772 28 6 28H13V20H21V28H28C28.5523 28 29 27.5523 29 27V15L17 5Z" stroke="#FAF7F0" stroke-width="2.2" stroke-linejoin="round"/>
+                <circle cx="17" cy="14" r="2.5" fill="#D4AF6A"/>
+            </svg>
+        </a>
+
+        <a href="<%= exitRoute %>" class="btn-header-save-exit">
+            Save and exit
+        </a>
+    </header>
+
+    <!-- ── Main Review Section ── -->
+    <main class="review-main-wrapper">
+        
+        <!-- Left: Checklist & Details -->
+        <div class="review-left-column">
+            <h1 class="review-main-title">
+                Publish your listing
+            </h1>
+            <p class="review-sub-title">
+                If your listing meets our requirements, we’ll let you know. It will be published one week later.
+            </p>
+
+            <div class="checklist-group">
+                
+                <!-- 1. About you -->
+                <a href="<%= aboutRoute %>" class="checklist-row-item">
+                    <div class="item-left-block">
+                        <div class="item-icon-box avatar-circle">
+                            <%= (user && user.name) ? user.name.trim().charAt(0).toUpperCase() : 'L' %>
+                        </div>
+                        <div class="item-text-info">
+                            <span class="item-label-title">About you</span>
+                            <span class="item-label-subtitle">Your qualifications</span>
+                        </div>
+                    </div>
+                    <div class="item-chevron-arrow">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </div>
+                </a>
+
+                <!-- 2. Location -->
+                <a href="<%= baseRoute %>/location" class="checklist-row-item">
+                    <div class="item-left-block">
+                        <div class="item-icon-box map-box">
+                            <div class="item-map-pin"></div>
+                        </div>
+                        <div class="item-text-info">
+                            <span class="item-label-title">Location</span>
+                            <span class="item-label-subtitle">
+                                <% if (isSvc && experience.meetingPlace && experience.meetingPlace.address) { %>
+                                    <%= experience.meetingPlace.address %>
+                                <% } else if (isSvc && experience.serviceArea && experience.serviceArea.startingLocation) { %>
+                                    Within <%= experience.serviceArea.maxDriveTimeMinutes || 30 %> mins of <%= experience.serviceArea.startingLocation %>
+                                <% } else if (experience.location && (experience.location.city || experience.location.state || experience.location.address)) { %>
+                                    <%= experience.location.address || [experience.location.city, experience.location.state, experience.location.country].filter(Boolean).join(', ') %>
+                                <% } else { %>
+                                    India
+                                <% } %>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="item-chevron-arrow">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </div>
+                </a>
+
+                <!-- 3. Photos -->
+                <a href="<%= baseRoute %>/photos" class="checklist-row-item">
+                    <div class="item-left-block">
+                        <div class="item-icon-box photo-box">
+                            <% if (experience.photos && experience.photos.length > 0) { %>
+                                <img src="<%= experience.photos[0] %>" alt="Photos preview">
+                            <% } else { %>
+                                <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=100&q=80" alt="Photos preview">
+                            <% } %>
+                        </div>
+                        <div class="item-text-info">
+                            <span class="item-label-title">Photos</span>
+                            <span class="item-label-subtitle">
+                                <%= (experience.photos && experience.photos.length > 0) ? experience.photos.length + ' photos' : '0 photos' %>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="item-chevron-arrow">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </div>
+                </a>
+
+                <!-- 4. Itinerary / Service Offerings -->
+                <% const itinArr = (experience.itinerary && experience.itinerary.length > 0) ? experience.itinerary : (experience.offerings || []); %>
+                <a href="<%= baseRoute %>/agenda" class="checklist-row-item">
+                    <div class="item-left-block">
+                        <div class="item-icon-box photo-box" style="background: #222222; color: #FFFFFF;">
+                            <% if (itinArr && itinArr.length > 0 && itinArr[0].photo) { %>
+                                <img src="<%= itinArr[0].photo %>" alt="Preview">
+                            <% } else { %>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                                </svg>
+                            <% } %>
+                        </div>
+                        <div class="item-text-info">
+                            <span class="item-label-title"><%= isSvc ? 'Offerings' : 'Itinerary' %></span>
+                            <span class="item-label-subtitle">
+                                <%= (itinArr && itinArr.length > 0 && itinArr[0].title) ? itinArr[0].title : (isSvc ? 'Custom service session and offerings' : 'Hands-on creative session and skill guidance...') %>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="item-chevron-arrow">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </div>
+                </a>
+
+                <!-- 5. Pricing -->
+                <a href="<%= baseRoute %>/discounts" class="checklist-row-item">
+                    <div class="item-left-block">
+                        <div class="item-icon-box gold-coin">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <path d="M14.8 9A2 2 0 0 0 13 8h-2a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4h-2a2 2 0 0 1-1.8-1"></path>
+                                <path d="M12 6v2m0 8v2"></path>
+                            </svg>
+                        </div>
+                        <div class="item-text-info">
+                            <span class="item-label-title">Pricing</span>
+                            <span class="item-label-subtitle">
+                                <% const displayPrice = experience.pricePerGuest || experience.price || 999; %>
+                                ₹<%= Number(displayPrice).toLocaleString('en-IN') %> / guest
+                            </span>
+                        </div>
+                    </div>
+                    <div class="item-chevron-arrow">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </div>
+                </a>
+
+                <!-- 6. Details / Requirements -->
+                <a href="<%= baseRoute %>/legal_questions" class="checklist-row-item">
+                    <div class="item-left-block">
+                        <div class="item-icon-box beige-squircle">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                                <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                            </svg>
+                        </div>
+                        <div class="item-text-info">
+                            <span class="item-label-title"><%= isSvc ? 'Requirements' : 'Details' %></span>
+                            <span class="item-label-subtitle">
+                                <% if (isSvc) { %>
+                                    <%= (experience.legalQuestions && experience.legalQuestions.hasLicenseOrPermit === 'yes') ? 'Verified permits & safety compliance' : 'Safety & terms confirmed' %>
+                                <% } else { %>
+                                    <%= (experience.legalQuestions && experience.legalQuestions.operatesVehicle === 'yes') ? 'Vehicle transportation' : 'None' %>
+                                <% } %>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="item-chevron-arrow">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </div>
+                </a>
+
+                <!-- 7. Listing Title & Description -->
+                <a href="<%= baseRoute %>/description_suggestions" class="checklist-row-item">
+                    <div class="item-left-block">
+                        <div class="item-icon-box beige-squircle">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                <polyline points="21 15 16 10 5 21"></polyline>
+                            </svg>
+                        </div>
+                        <div class="item-text-info">
+                            <span class="item-label-title"><%= isSvc ? 'Service' : 'Experience' %></span>
+                            <span class="item-label-subtitle">
+                                <%= experience.title || (experience.category + (isSvc ? ' service' : ' experience')) %>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="item-chevron-arrow">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </div>
+                </a>
+
+            </div>
+
+            <!-- Divider -->
+            <div class="partner-section-divider"></div>
+
+            <!-- Partner Organisation -->
+            <div class="partner-organisation-box">
+                <span class="partner-prompt">Are you a partner organisation?</span>
+                <a href="#" class="partner-invite-link" onclick="event.preventDefault(); alert('Please contact StayNest partner support to link an invite code.');">
+                    Enter an invite code
+                </a>
+            </div>
+
+        </div>
+
+        <!-- Right: Floating White Card Preview on Dark Canvas -->
+        <%
+            const fallbackCategoryImgs = {
+                'Art and design': 'https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=600&q=80',
+                'Food and drink': 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=600&q=80',
+                'Fitness and wellness': 'https://images.unsplash.com/photo-1545205597-3d9d02c29597?auto=format&fit=crop&w=600&q=80',
+                'History and culture': 'https://images.unsplash.com/photo-1518684079-3c830dcef090?auto=format&fit=crop&w=600&q=80',
+                'Nature and outdoors': 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80',
+                'Catering': 'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=600&q=80',
+                'Chef': 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=600&q=80',
+                'Hairstyling': 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=600&q=80',
+                'Make-up': 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=600&q=80',
+                'Massage': 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=600&q=80',
+                'Personal training': 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&w=600&q=80',
+                'Photography': 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=600&q=80',
+                'Prepared meals': 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80',
+                'Spa treatments': 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=600&q=80',
+            };
+            const reviewCoverImg = (experience.photos && experience.photos.length > 0) ? experience.photos[0] : (fallbackCategoryImgs[experience.category] || fallbackCategoryImgs['Art and design']);
+        %>
+        <div class="review-right-column">
+            <div class="floating-review-card">
+                <img src="<%= reviewCoverImg %>" alt="Listing Cover" class="review-card-cover-photo">
+
+                <div class="review-card-avatar">
+                    <%= (user && user.name) ? user.name.trim().charAt(0).toUpperCase() : 'L' %>
+                </div>
+
+                <h3 class="review-card-title">
+                    <%= experience.title || (experience.category + (isSvc ? ' service with a local pro' : ' with a local host')) %>
+                </h3>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ── Fixed Bottom Footer Bar ── -->
+    <footer class="review-footer">
+        <p class="footer-terms-disclaimer">
+            By requesting to publish, you agree to the <a href="#"><%= isSvc ? 'Services terms' : 'Experiences terms' %></a> and attest all details are accurate, including any suggested content.
+        </p>
+
+        <button type="button" id="btn-publish-submit" class="btn-request-publish" onclick="handlePublishSubmit()">
+            Request to publish
+        </button>
+    </footer>
+
+    <!-- ── Success Celebration Modal ── -->
+    <div class="modal-overlay" id="success-modal">
+        <div class="publish-success-card">
+            <div class="celebrate-icon-ring">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </div>
+            <h2>Submission received!</h2>
+            <p>Your <%= isSvc ? 'service' : 'experience' %> listing has been submitted for quality review. We'll verify the details and notify you once it's live for bookings.</p>
+            <button type="button" class="btn-modal-dashboard" onclick="window.location.href='<%= exitRoute %>'">
+                Go to Host Dashboard
+            </button>
+        </div>
+    </div>
+
+    <script>
+        async function handlePublishSubmit() {
+            const btn = document.getElementById('btn-publish-submit');
+            btn.disabled = true;
+            btn.innerText = 'Submitting...';
+
+            // Smoothly fade out left checklist, header exit button and footer
+            const leftCol = document.querySelector('.review-left-column');
+            const footer = document.querySelector('.review-footer');
+            const saveBtn = document.querySelector('.btn-header-save-exit');
+
+            if (leftCol) {
+                leftCol.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+                leftCol.style.opacity = '0';
+                leftCol.style.transform = 'translateX(-16px)';
+            }
+            if (footer) {
+                footer.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+                footer.style.opacity = '0';
+                footer.style.transform = 'translateY(16px)';
+            }
+            if (saveBtn) {
+                saveBtn.style.transition = 'opacity 0.35s ease';
+                saveBtn.style.opacity = '0';
+            }
+
+            try {
+                const res = await fetch('<%= baseRoute %>/publish', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+
+                const data = await res.json();
+                setTimeout(() => {
+                    window.location.href = data.nextUrl || '<%= baseRoute %>/celebration';
+                }, 350);
+            } catch (err) {
+                setTimeout(() => {
+                    window.location.href = '<%= baseRoute %>/celebration';
+                }, 350);
+            }
+        }
+    </script>
+</body>
+</html>

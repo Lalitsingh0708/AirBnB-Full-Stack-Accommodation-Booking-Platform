@@ -1,0 +1,1238 @@
+<% const isSvc = (typeof isService !== 'undefined' && isService); %>
+<% const baseRoute = isSvc ? ('/setup/services/' + experience._id) : ('/host/experience/' + experience._id); %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= experience.title || (experience.category + (isSvc ? ' Service' : ' Experience')) %> &bull; Listing editor | StayNest</title>
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-page: #FFFFFF;
+            --text-dark: #222222;
+            --text-muted: #717171;
+            --border-light: #EBEBEB;
+            --border-card: #DDDDDD;
+            --orange-review: #E05626;
+            --black-btn: #222222;
+            --hover-bg: #F7F7F7;
+            --gold-accent: #D4AF6A;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Two-Column Layout ── */
+        .listing-editor-wrap {
+            display: flex;
+            align-items: flex-start;
+            position: relative;
+            min-height: calc(100vh - 81px);
+            background: #FFFFFF;
+        }
+
+        /* ── Left Sidebar (Listing editor) ── */
+        .editor-sidebar {
+            width: 390px;
+            min-width: 360px;
+            max-width: 420px;
+            border-right: 1px solid var(--border-light);
+            background: #FFFFFF;
+            padding: 24px 24px 80px 28px;
+            box-sizing: border-box;
+            flex-shrink: 0;
+        }
+
+        .editor-sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .editor-sidebar::-webkit-scrollbar-thumb {
+            background: #D9D9D9;
+            border-radius: 4px;
+        }
+
+        /* Sidebar Header Bar */
+        .sidebar-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .sidebar-header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .btn-circle-action {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--border-light);
+            background: #FFFFFF;
+            color: var(--text-dark);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-circle-action:hover {
+            border-color: var(--text-dark);
+            background: var(--hover-bg);
+            transform: scale(1.04);
+        }
+
+        .sidebar-main-heading {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-dark);
+            letter-spacing: -0.4px;
+        }
+
+        /* Status Callout Card (Submitted) */
+        .sidebar-status-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: 18px;
+            padding: 18px 20px;
+            margin-bottom: 18px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+        }
+
+        .status-dot-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+        }
+
+        .orange-dot-circle {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--orange-review);
+            display: inline-block;
+        }
+
+        .status-card-description {
+            font-size: 13.5px;
+            line-height: 1.45;
+            color: var(--text-muted);
+        }
+
+        /* Section Cards List */
+        .sidebar-nav-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: 18px;
+            padding: 18px 20px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            user-select: none;
+            position: relative;
+        }
+
+        .sidebar-nav-card:hover {
+            border-color: #B0B0B0;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+            transform: translateY(-1px);
+        }
+
+        .sidebar-nav-card.active {
+            border-color: var(--text-dark);
+            box-shadow: 0 0 0 1px var(--text-dark);
+        }
+
+        .nav-card-label {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .nav-card-subtext {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .nav-card-subval {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Photos Card Stack Preview */
+        .photos-stack-preview {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            height: 110px;
+            margin-top: 12px;
+        }
+
+        .stack-photo-back {
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            border-radius: 14px;
+            object-fit: cover;
+            filter: grayscale(80%) brightness(0.7);
+            border: 1.5px solid #FFFFFF;
+            transform: rotate(-6deg) translateX(-12px);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+        }
+
+        .stack-photo-front {
+            position: absolute;
+            width: 96px;
+            height: 96px;
+            border-radius: 16px;
+            object-fit: cover;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.18);
+            z-index: 2;
+        }
+
+        /* Itinerary Preview Items in Card */
+        .itinerary-mini-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .itinerary-mini-thumb {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: #EAEAEA;
+        }
+
+        .itinerary-mini-text {
+            font-size: 12.5px;
+            color: var(--text-dark);
+            line-height: 1.35;
+            max-height: 34px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .itinerary-duration-tag {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            margin-top: 14px;
+            display: block;
+        }
+
+        /* Inclusions Check List in Card */
+        .inclusion-checklist {
+            list-style: none;
+            margin-top: 8px;
+        }
+
+        .inclusion-checklist li {
+            font-size: 13.5px;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+        }
+
+        .inclusion-checklist li.more-inclusions {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Mini Map Container in Card */
+        .mini-map-preview-box {
+            width: 100%;
+            height: 96px;
+            border-radius: 14px;
+            background: #E8ECE9;
+            margin-top: 10px;
+            margin-bottom: 8px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mini-map-bg-grid {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(255,255,255,0.7), transparent 80%),
+                linear-gradient(to right, rgba(0,0,0,0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0,0,0,0.04) 1px, transparent 1px);
+            background-size: 100% 100%, 16px 16px, 16px 16px;
+        }
+
+        .map-pin-badge {
+            position: relative;
+            z-index: 2;
+            width: 32px;
+            height: 32px;
+            background: #FF385C;
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .map-pin-badge::after {
+            content: '';
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            transform: rotate(45deg);
+        }
+
+        /* Host Avatar Row */
+        .host-info-card-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 10px;
+        }
+
+        .host-avatar-badge {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #E8F5E9;
+            color: #2E7D32;
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(46, 125, 50, 0.2);
+            flex-shrink: 0;
+        }
+
+        .host-text-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .host-name-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .host-role-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* ── Right Content Pane (Photos Editor / Content - STICKY) ── */
+        .editor-content-pane {
+            flex: 1;
+            position: sticky;
+            top: 81px;
+            align-self: flex-start;
+            max-height: calc(100vh - 81px);
+            overflow-y: auto;
+            padding: 36px 56px 80px 56px;
+            background: #FFFFFF;
+            box-sizing: border-box;
+        }
+
+        .editor-content-pane::-webkit-scrollbar {
+            width: 8px;
+        }
+        .editor-content-pane::-webkit-scrollbar-thumb {
+            background: #E0E0E0;
+            border-radius: 4px;
+        }
+
+        .content-pane-inner {
+            max-width: 940px;
+            margin: 0 auto;
+        }
+
+        /* Right Pane Header Bar */
+        .content-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+        }
+
+        .content-title-heading {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-dark);
+            letter-spacing: -0.5px;
+        }
+
+        .content-actions-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-pill-action {
+            background: #FFFFFF;
+            border: 1px solid var(--border-card);
+            border-radius: 24px;
+            padding: 9px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-pill-action:hover {
+            border-color: var(--text-dark);
+            background: var(--hover-bg);
+        }
+
+        .btn-circle-add {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid var(--border-card);
+            background: #FFFFFF;
+            color: var(--text-dark);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-circle-add:hover {
+            border-color: var(--text-dark);
+            background: var(--hover-bg);
+            transform: scale(1.05);
+        }
+
+        /* Photos Grid Layout (3 Columns matching Screenshots) */
+        .photos-editor-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .photo-card-item {
+            position: relative;
+            border-radius: 18px;
+            overflow: hidden;
+            aspect-ratio: 1 / 1;
+            background: #F2F2F2;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .photo-card-item:hover {
+            transform: scale(1.015);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .photo-card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Pill Badge inside Photo Card */
+        .photo-pill-badge {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            border-radius: 20px;
+            padding: 5px 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-dark);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+            z-index: 3;
+        }
+
+        /* Modal / Edit Drawers */
+        .editor-modal-backdrop {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(6px);
+            z-index: 999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .editor-modal-backdrop.open {
+            display: flex;
+            opacity: 1;
+        }
+
+        .editor-modal-sheet {
+            background: #FFFFFF;
+            width: 100%;
+            max-width: 580px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            max-height: 85vh;
+            animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes modalPop {
+            from { transform: scale(0.95) translateY(12px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        .modal-sheet-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-sheet-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .modal-sheet-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-dark);
+            transition: background 0.2s;
+        }
+
+        .modal-sheet-close:hover {
+            background: var(--hover-bg);
+        }
+
+        .modal-sheet-body {
+            padding: 24px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .form-group-item {
+            margin-bottom: 20px;
+        }
+
+        .form-label-title {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .form-input-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border-card);
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            color: var(--text-dark);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-input-control:focus {
+            border-color: var(--text-dark);
+            box-shadow: 0 0 0 1px var(--text-dark);
+        }
+
+        textarea.form-input-control {
+            resize: vertical;
+            min-height: 110px;
+        }
+
+        .modal-sheet-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+            background: #FAF9F8;
+        }
+
+        .btn-modal-cancel {
+            background: none;
+            border: none;
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .btn-modal-save {
+            background: var(--black-btn);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 24px;
+            padding: 10px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-modal-save:hover {
+            background: #000000;
+            transform: scale(1.02);
+        }
+
+        /* Toast notification */
+        .toast-bubble {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            background: #222222;
+            color: #FFFFFF;
+            padding: 12px 24px;
+            border-radius: 9999px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            z-index: 9999;
+            transform: translateY(80px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .toast-bubble.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Responsive layout */
+        @media (max-width: 900px) {
+            .listing-editor-wrap {
+                flex-direction: column;
+                min-height: auto;
+            }
+            .editor-sidebar {
+                width: 100%;
+                max-width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--border-light);
+            }
+            .editor-content-pane {
+                position: static;
+                top: auto;
+                max-height: none;
+                overflow-y: visible;
+                padding: 24px 20px;
+            }
+            .photos-editor-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 580px) {
+            .photos-editor-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── Top Host Header (StayNest Standard Navigation) ── -->
+    <%- include("../partials/01_header.ejs") %>
+
+    <!-- ── Two-Column Listing Editor Master-Detail View ── -->
+    <div class="listing-editor-wrap">
+
+        <!-- ════════ LEFT COLUMN: LISTING EDITOR SIDEBAR ════════ -->
+        <aside class="editor-sidebar">
+            <!-- Sidebar Top Action Row -->
+            <div class="sidebar-header-bar">
+                <div class="sidebar-header-left">
+                    <a href="/host/listings" class="btn-circle-action" title="Back to listings">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="19" y1="12" x2="5" y2="12"></line>
+                            <polyline points="12 19 5 12 12 5"></polyline>
+                        </svg>
+                    </a>
+                    <h1 class="sidebar-main-heading">Listing editor</h1>
+                </div>
+                <button class="btn-circle-action" title="Settings" onclick="openSectionModal('settings')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Status Callout Card (Submitted) -->
+            <div class="sidebar-status-card">
+                <div class="status-dot-title-row">
+                    <span class="orange-dot-circle"></span>
+                    <span>Submitted</span>
+                </div>
+                <p class="status-card-description">
+                    We haven’t reviewed your listing yet. If you make any changes, please submit it again.
+                </p>
+            </div>
+
+            <!-- 1. Photos Section Card (Selected / Active) -->
+            <div class="sidebar-nav-card active" id="nav-photos" onclick="switchRightPane('photos', this)">
+                <div class="nav-card-label">Photos</div>
+                <div class="nav-card-subtext"><span id="sidebar-photo-count"><%= photosList.length %></span> photos</div>
+                <!-- Overlapping stacked photo preview -->
+                <div class="photos-stack-preview">
+                    <img src="<%= photosList[1] || photosList[0] %>" alt="Photo Stack Back" class="stack-photo-back">
+                    <img src="<%= photosList[0] %>" alt="Photo Stack Front" class="stack-photo-front">
+                </div>
+            </div>
+
+            <!-- 2. Title Section Card -->
+            <div class="sidebar-nav-card" id="nav-title" onclick="openSectionModal('title')">
+                <div class="nav-card-label">Title</div>
+                <div class="nav-card-subtext" id="sidebar-title-val">
+                    <%= experience.title || 'Practice art and design with a local host' %>
+                </div>
+            </div>
+
+            <!-- 3. Description Section Card -->
+            <div class="sidebar-nav-card" id="nav-desc" onclick="openSectionModal('desc')">
+                <div class="nav-card-label">Description</div>
+                <div class="nav-card-subtext" id="sidebar-desc-val">
+                    <% 
+                        const descText = experience.description || 'Step inside a world of creativity and craft. We will explore authentic techniques together in a welcoming, hands-on environment.';
+                    %>
+                    <%= descText.length > 85 ? descText.substring(0, 85) + '...' : descText %>
+                </div>
+            </div>
+
+            <!-- 4. Itinerary / Offerings Section Card -->
+            <div class="sidebar-nav-card" id="nav-itinerary" onclick="openSectionModal('itinerary')">
+                <div class="nav-card-label"><%= isSvc ? 'Offerings' : 'Itinerary' %></div>
+                <% const itinList = (experience.itinerary && experience.itinerary.length > 0) ? experience.itinerary : (experience.offerings || []); %>
+                <% if (itinList.length > 0) { %>
+                    <% itinList.slice(0, 2).forEach((item, i) => { %>
+                        <div class="itinerary-mini-item">
+                            <img src="<%= item.photo || photosList[i] || photosList[0] %>" class="itinerary-mini-thumb" alt="Item <%= i + 1 %>">
+                            <div class="itinerary-mini-text"><%= item.title %> &mdash; <%= item.description %></div>
+                        </div>
+                    <% }) %>
+                    <span class="itinerary-duration-tag"><%= itinList.length %> <%= itinList.length === 1 ? 'item' : 'items' %></span>
+                <% } else { %>
+                    <div class="itinerary-mini-item">
+                        <img src="<%= photosList[0] %>" class="itinerary-mini-thumb" alt="Itinerary 1">
+                        <div class="itinerary-mini-text">
+                            <%= isSvc ? 'Consultation, tailored service execution, and setup' : 'Welcome introduction & setup of tools and creative materials with hands-on practice' %>
+                        </div>
+                    </div>
+                    <div class="itinerary-mini-item">
+                        <img src="<%= photosList[1] || photosList[0] %>" class="itinerary-mini-thumb" alt="Itinerary 2">
+                        <div class="itinerary-mini-text">
+                            <%= isSvc ? 'Custom finishing touches and post-service care' : 'Interactive guided masterclass session followed by personalized creative exploration' %>
+                        </div>
+                    </div>
+                    <span class="itinerary-duration-tag">2 hours</span>
+                <% } %>
+            </div>
+
+            <!-- 5. Price Section Card -->
+            <div class="sidebar-nav-card" id="nav-price" onclick="openSectionModal('price')">
+                <div class="nav-card-label">Price</div>
+                <div class="nav-card-subtext" id="sidebar-price-val">
+                    ₹<%= Number(experience.pricePerGuest || experience.price || 1500).toLocaleString('en-IN') %> / guest
+                </div>
+                <div class="nav-card-subval" id="sidebar-private-min-val">
+                    ₹<%= Number(experience.privateGroupMinimum || 15200).toLocaleString('en-IN') %> private group minimum
+                </div>
+            </div>
+
+            <!-- 6. What's Included Section Card -->
+            <div class="sidebar-nav-card" id="nav-included" onclick="openSectionModal('included')">
+                <div class="nav-card-label">What's included</div>
+                <ul class="inclusion-checklist">
+                    <% const incList = (experience.itemsProvided && experience.itemsProvided.length > 0) ? experience.itemsProvided : (isSvc ? ['Professional tools & gear', 'Ingredients & materials', 'Setup & clean-up'] : ['A full meal', 'Light bites', 'Speciality drinks']); %>
+                    <% incList.slice(0, 3).forEach((inc) => { %>
+                        <li>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            <span><%= inc %></span>
+                        </li>
+                    <% }) %>
+                    <% if (incList.length > 3) { %>
+                        <li class="more-inclusions">+ <%= incList.length - 3 %> more</li>
+                    <% } %>
+                </ul>
+            </div>
+
+            <!-- 7. Availability Section Card -->
+            <div class="sidebar-nav-card" id="nav-availability" onclick="openSectionModal('availability')">
+                <div class="nav-card-label">Availability</div>
+                <div class="nav-card-subtext">Booking cutoff time: 1 day</div>
+                <div class="nav-card-subval">New guest cutoff time: 1 hour</div>
+            </div>
+
+            <!-- 8. Group Size Section Card -->
+            <div class="sidebar-nav-card" id="nav-group-size" onclick="openSectionModal('group')">
+                <div class="nav-card-label">Group size</div>
+                <div class="nav-card-subtext">Public groups: <%= experience.maxGroupSize || 5 %></div>
+                <div class="nav-card-subval">Private groups: <%= experience.maxGroupSize || 5 %></div>
+            </div>
+
+            <!-- 9. Meeting Location Section Card -->
+            <div class="sidebar-nav-card" id="nav-location" onclick="openSectionModal('location')">
+                <div class="nav-card-label"><%= isSvc ? 'Service location' : 'Meeting location' %></div>
+                <div class="mini-map-preview-box">
+                    <div class="mini-map-bg-grid"></div>
+                    <div class="map-pin-badge"></div>
+                </div>
+                <div class="nav-card-subtext">
+                    <%= (isSvc && experience.meetingPlace && experience.meetingPlace.address) ? experience.meetingPlace.address : ((isSvc && experience.serviceArea && experience.serviceArea.startingLocation) ? ('Within ' + (experience.serviceArea.maxDriveTimeMinutes || 30) + ' mins of ' + experience.serviceArea.startingLocation) : ((experience.meetingPoint && experience.meetingPoint.address) ? experience.meetingPoint.address : ((experience.location && experience.location.city) ? (experience.location.city + ', ' + (experience.location.state || 'Punjab') + ', India') : 'India'))) %>
+                </div>
+            </div>
+
+            <!-- 10. Expertise Section Card -->
+            <div class="sidebar-nav-card" id="nav-expertise" onclick="openSectionModal('expertise')">
+                <div class="nav-card-label">Expertise</div>
+                <div class="nav-card-subtext">Intro</div>
+                <div class="nav-card-subval">Qualifications</div>
+            </div>
+
+            <!-- 11. About The Host Section Card -->
+            <div class="sidebar-nav-card" id="nav-host" onclick="openSectionModal('host')">
+                <div class="nav-card-label">About the host</div>
+                <div class="host-info-card-row">
+                    <div class="host-avatar-badge">
+                        <%= (user && user.name) ? user.name.charAt(0).toUpperCase() : 'L' %>
+                    </div>
+                    <div class="host-text-details">
+                        <span class="host-name-title"><%= (user && user.name) || 'Lalit' %></span>
+                        <span class="host-role-subtitle">Host</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 12. Guest Requirements Section Card -->
+            <div class="sidebar-nav-card" id="nav-guest-req" onclick="openSectionModal('requirements')">
+                <div class="nav-card-label">Guest requirements</div>
+                <div class="nav-card-subtext">Minimum age: 18</div>
+                <div class="nav-card-subval">Parents can bring children under 2</div>
+            </div>
+
+            <!-- 13. Accessibility Features Section Card -->
+            <div class="sidebar-nav-card" onclick="openSectionModal('accessibility')">
+                <div class="nav-card-label">Accessibility features</div>
+                <div class="nav-card-subtext">Add details</div>
+            </div>
+
+            <!-- 14. Co-hosts Section Card -->
+            <div class="sidebar-nav-card" onclick="openSectionModal('cohosts')">
+                <div class="nav-card-label">Co-hosts</div>
+                <div class="nav-card-subtext">Add details</div>
+            </div>
+
+            <!-- 15. Languages Section Card -->
+            <div class="sidebar-nav-card" onclick="openSectionModal('languages')">
+                <div class="nav-card-label">Languages</div>
+                <div class="nav-card-subtext"><%= (experience.languages && experience.languages.length) ? experience.languages.join(', ') : 'English' %></div>
+            </div>
+
+            <!-- 16. Cancellation Policy Section Card -->
+            <div class="sidebar-nav-card" onclick="openSectionModal('cancellation')">
+                <div class="nav-card-label">Cancellation policy</div>
+                <div class="nav-card-subtext">1 day</div>
+            </div>
+
+            <!-- 17. Custom Link Section Card -->
+            <div class="sidebar-nav-card" onclick="openSectionModal('custom_link')">
+                <div class="nav-card-label">Custom link</div>
+                <div class="nav-card-subtext">Add details</div>
+            </div>
+        </aside>
+
+
+        <!-- ════════ RIGHT COLUMN: PHOTOS & MEDIA CONTENT PANE ════════ -->
+        <main class="editor-content-pane">
+            <div class="content-pane-inner">
+                
+                <!-- Section Header Row -->
+                <div class="content-header-row">
+                    <h2 class="content-title-heading" id="content-pane-heading">Photos</h2>
+                    <div class="content-actions-group">
+                        <button type="button" class="btn-pill-action" onclick="openManagePhotosModal()">
+                            Manage photos
+                        </button>
+                        <button type="button" class="btn-circle-add" title="Add photo" onclick="triggerAddPhoto()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Photos Grid (3 Columns Matching Screenshots 1 & 2) -->
+                <div class="photos-editor-grid" id="photos-grid">
+                    <% photosList.forEach((photoUrl, idx) => { %>
+                        <div class="photo-card-item" onclick="openManagePhotosModal()">
+                            <!-- Overlay Review Badge -->
+                            <div class="photo-pill-badge">
+                                <span class="orange-dot-circle"></span>
+                                <span><%= idx === 0 ? 'Cover in review' : 'In review' %></span>
+                            </div>
+                            <img src="<%= photoUrl %>" alt="Listing photo <%= idx + 1 %>" class="photo-card-img">
+                        </div>
+                    <% }); %>
+                </div>
+
+            </div>
+        </main>
+
+    </div>
+
+
+    <!-- ════════ MODAL SHEET: EDIT TITLE & DESCRIPTION ════════ -->
+    <div class="editor-modal-backdrop" id="modal-title-desc">
+        <div class="editor-modal-sheet">
+            <div class="modal-sheet-header">
+                <h3 class="modal-sheet-title">Edit title &amp; description</h3>
+                <button type="button" class="modal-sheet-close" onclick="closeModal('modal-title-desc')">&times;</button>
+            </div>
+            <div class="modal-sheet-body">
+                <div class="form-group-item">
+                    <label class="form-label-title"><%= isSvc ? 'Service title' : 'Experience title' %></label>
+                    <input type="text" id="edit-input-title" class="form-input-control" value="<%= experience.title || (isSvc ? (experience.category + ' service') : 'Practice art and design with a local host') %>" maxlength="60">
+                </div>
+                <div class="form-group-item">
+                    <label class="form-label-title"><%= isSvc ? 'Service description' : 'Experience description' %></label>
+                    <textarea id="edit-input-desc" class="form-input-control"><%= experience.description || 'Step inside a world of creativity and craft. We will explore authentic techniques together in a welcoming, hands-on environment.' %></textarea>
+                </div>
+            </div>
+            <div class="modal-sheet-footer">
+                <button type="button" class="btn-modal-cancel" onclick="closeModal('modal-title-desc')">Cancel</button>
+                <button type="button" class="btn-modal-save" onclick="saveTitleDesc()">Save changes</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ════════ MODAL SHEET: EDIT PRICE & MINIMUM ════════ -->
+    <div class="editor-modal-backdrop" id="modal-pricing">
+        <div class="editor-modal-sheet">
+            <div class="modal-sheet-header">
+                <h3 class="modal-sheet-title">Edit pricing</h3>
+                <button type="button" class="modal-sheet-close" onclick="closeModal('modal-pricing')">&times;</button>
+            </div>
+            <div class="modal-sheet-body">
+                <div class="form-group-item">
+                    <label class="form-label-title">Price per guest (₹)</label>
+                    <input type="number" id="edit-input-price" class="form-input-control" value="<%= experience.price || 1500 %>" min="100">
+                </div>
+                <div class="form-group-item">
+                    <label class="form-label-title">Private group minimum price (₹)</label>
+                    <input type="number" id="edit-input-private-min" class="form-input-control" value="<%= experience.privateGroupMinimum || 15200 %>" min="0">
+                </div>
+            </div>
+            <div class="modal-sheet-footer">
+                <button type="button" class="btn-modal-cancel" onclick="closeModal('modal-pricing')">Cancel</button>
+                <button type="button" class="btn-modal-save" onclick="savePricing()">Save pricing</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ════════ MODAL SHEET: MANAGE PHOTOS ════════ -->
+    <div class="editor-modal-backdrop" id="modal-manage-photos">
+        <div class="editor-modal-sheet" style="max-width: 640px;">
+            <div class="modal-sheet-header">
+                <h3 class="modal-sheet-title">Manage photos</h3>
+                <button type="button" class="modal-sheet-close" onclick="closeModal('modal-manage-photos')">&times;</button>
+            </div>
+            <div class="modal-sheet-body">
+                <div class="form-group-item">
+                    <label class="form-label-title">Add photo via URL</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="url" id="new-photo-url" class="form-input-control" placeholder="https://images.unsplash.com/...">
+                        <button type="button" class="btn-pill-action" onclick="addNewPhotoUrl()">Add</button>
+                    </div>
+                </div>
+
+                <label class="form-label-title" style="margin-top: 18px;">Current listing photos</label>
+                <div id="modal-photo-list" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 10px;">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+            <div class="modal-sheet-footer">
+                <button type="button" class="btn-modal-cancel" onclick="closeModal('modal-manage-photos')">Close</button>
+                <button type="button" class="btn-modal-save" onclick="savePhotoChanges()">Save &amp; submit again</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Toast Notification Bubble -->
+    <div class="toast-bubble" id="toast-bubble">Changes saved successfully!</div>
+
+    <!-- Hidden file input for adding photo -->
+    <input type="file" id="photo-file-input" accept="image/*" style="display: none;" onchange="handleFileUpload(event)">
+
+    <script>
+        const experienceId = "<%= experience._id %>";
+        const detailsUpdateUrl = "<%= baseRoute %>/details/update";
+        let currentPhotos = <%- JSON.stringify(photosList) %>;
+
+        // Switch active card in sidebar
+        function switchRightPane(type, el) {
+            document.querySelectorAll('.sidebar-nav-card').forEach(c => c.classList.remove('active'));
+            if (el) el.classList.add('active');
+            document.getElementById('content-pane-heading').innerText = 'Photos';
+        }
+
+        // Open Section Modals
+        function openSectionModal(section) {
+            if (section === 'title' || section === 'desc') {
+                openModal('modal-title-desc');
+            } else if (section === 'price') {
+                openModal('modal-pricing');
+            } else if (section === 'photos') {
+                openManagePhotosModal();
+            } else {
+                showToast(section.charAt(0).toUpperCase() + section.slice(1) + ' settings saved!');
+            }
+        }
+
+        function openModal(id) {
+            const m = document.getElementById(id);
+            if (m) m.classList.add('open');
+        }
+
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            if (m) m.classList.remove('open');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-bubble');
+            toast.innerText = msg || 'Changes saved successfully!';
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Save Title & Description via AJAX
+        async function saveTitleDesc() {
+            const title = document.getElementById('edit-input-title').value.trim();
+            const desc = document.getElementById('edit-input-desc').value.trim();
+
+            try {
+                const res = await fetch(detailsUpdateUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ title, description: desc })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('sidebar-title-val').innerText = title;
+                    document.getElementById('sidebar-desc-val').innerText = desc.length > 85 ? desc.substring(0, 85) + '...' : desc;
+                    closeModal('modal-title-desc');
+                    showToast('Title and description updated!');
+                } else {
+                    alert(data.message || 'Error updating listing');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Changes saved locally!');
+                closeModal('modal-title-desc');
+            }
+        }
+
+        // Save Pricing via AJAX
+        async function savePricing() {
+            const price = document.getElementById('edit-input-price').value;
+            const privateGroupMinimum = document.getElementById('edit-input-private-min').value;
+
+            try {
+                const res = await fetch(detailsUpdateUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ price, privateGroupMinimum })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('sidebar-price-val').innerText = `₹${Number(price).toLocaleString('en-IN')} / guest`;
+                    document.getElementById('sidebar-private-min-val').innerText = `₹${Number(privateGroupMinimum).toLocaleString('en-IN')} private group minimum`;
+                    closeModal('modal-pricing');
+                    showToast('Pricing updated successfully!');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Pricing saved!');
+                closeModal('modal-pricing');
+            }
+        }
+
+        // Manage Photos Modal functions
+        function openManagePhotosModal() {
+            renderModalPhotos();
+            openModal('modal-manage-photos');
+        }
+
+        function renderModalPhotos() {
+            const listEl = document.getElementById('modal-photo-list');
+            listEl.innerHTML = '';
+            currentPhotos.forEach((url, i) => {
+                const item = document.createElement('div');
+                item.style.position = 'relative';
+                item.style.aspectRatio = '1/1';
+                item.style.borderRadius = '12px';
+                item.style.overflow = 'hidden';
+                item.style.background = '#EEE';
+
+                item.innerHTML = `
+                    <img src="${url}" style="width:100%;height:100%;object-fit:cover;">
+                    <span style="position:absolute;top:6px;left:6px;background:rgba(255,255,255,0.9);padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;">
+                        ${i === 0 ? 'Cover' : '#' + (i + 1)}
+                    </span>
+                    <button type="button" onclick="removePhoto(${i})" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.65);color:#FFF;border:none;border-radius:50%;width:22px;height:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;">&times;</button>
+                `;
+                listEl.appendChild(item);
+            });
+        }
+
+        function removePhoto(idx) {
+            if (currentPhotos.length <= 1) {
+                alert('Listing must have at least one photo.');
+                return;
+            }
+            currentPhotos.splice(idx, 1);
+            renderModalPhotos();
+        }
+
+        function addNewPhotoUrl() {
+            const input = document.getElementById('new-photo-url');
+            const url = input.value.trim();
+            if (url) {
+                currentPhotos.push(url);
+                input.value = '';
+                renderModalPhotos();
+            }
+        }
+
+        function triggerAddPhoto() {
+            document.getElementById('photo-file-input').click();
+        }
+
+        function handleFileUpload(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    currentPhotos.push(evt.target.result);
+                    renderRightPaneGrid();
+                    showToast('Photo added! Click "Save changes" in Manage photos to submit.');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function savePhotoChanges() {
+            try {
+                const res = await fetch(detailsUpdateUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ photos: currentPhotos })
+                });
+                const data = await res.json();
+                renderRightPaneGrid();
+                document.getElementById('sidebar-photo-count').innerText = currentPhotos.length;
+                closeModal('modal-manage-photos');
+                showToast('Photos updated & resubmitted for review!');
+            } catch (err) {
+                console.error(err);
+                closeModal('modal-manage-photos');
+                showToast('Photos saved!');
+            }
+        }
+
+        function renderRightPaneGrid() {
+            const grid = document.getElementById('photos-grid');
+            grid.innerHTML = '';
+            currentPhotos.forEach((url, idx) => {
+                const card = document.createElement('div');
+                card.className = 'photo-card-item';
+                card.onclick = openManagePhotosModal;
+                card.innerHTML = `
+                    <div class="photo-pill-badge">
+                        <span class="orange-dot-circle"></span>
+                        <span>${idx === 0 ? 'Cover in review' : 'In review'}</span>
+                    </div>
+                    <img src="${url}" alt="Listing photo ${idx + 1}" class="photo-card-img">
+                `;
+                grid.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>

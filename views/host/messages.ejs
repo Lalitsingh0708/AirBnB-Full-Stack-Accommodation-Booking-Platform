@@ -2,20 +2,32 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <title>Messages | StayNest</title>
-    <meta name="description" content="Host and guest communications and booking inquiries on StayNest." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Messages | StayNest Host</title>
+    <meta name="description" content="Listing-centric host and guest communications on StayNest." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
 
     <style>
         :root {
-            --bg-color: #FFFFFF;
-            --text-main: #222222;
-            --text-sub: #717171;
-            --border-color: #EBEBEB;
-            --emerald-mid: #143528;
-            --emerald-light: #EBF2ED;
+            --bg-surface: #FFFFFF;
+            --bg-cream: #F7F4EE;
+            --bg-soft: #FBF9F5;
+            --text-main: #18201C;
+            --text-sub: #646E6A;
+            --text-muted: #8C9591;
+            --border-color: #E7E2D8;
+            --border-subtle: #F0ECE3;
+            --emerald-deep: #143528;
+            --emerald-mid: #1C4A38;
+            --emerald-dark: #0B1C14;
+            --emerald-soft: #E9F3EE;
+            --gold-accent: #C9A255;
+            --gold-bright: #D4AF6A;
+            --gold-soft: #FBF5E7;
+            --shadow-shell: 0 20px 50px -12px rgba(15, 36, 27, 0.08), 0 4px 16px rgba(15, 36, 27, 0.03);
+            --shadow-card: 0 4px 14px rgba(15, 36, 27, 0.05);
         }
 
         *, *::before, *::after {
@@ -25,58 +37,104 @@
         }
 
         body {
-            background-color: #FAF8F5;
-            background-image: 
-                radial-gradient(ellipse 90% 40% at 50% -10%, rgba(212, 175, 106, 0.07), transparent 70%),
-                radial-gradient(circle at 95% 85%, rgba(20, 53, 40, 0.035), transparent 45%),
-                radial-gradient(rgba(180, 160, 135, 0.16) 0.75px, transparent 0.75px);
-            background-size: 100% 100%, 100% 100%, 22px 22px;
-            background-attachment: fixed;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-cream);
+            background-image:
+                radial-gradient(ellipse 85% 45% at 50% -10%, rgba(212, 175, 106, 0.12), transparent 70%),
+                radial-gradient(circle at 92% 88%, rgba(20, 53, 40, 0.05), transparent 45%);
+            font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             color: var(--text-main);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            -webkit-font-smoothing: antialiased;
         }
 
-        /* ── Empty State ── */
-        .empty-messages-container {
+        /* ── Sleek Custom Scrollbars ── */
+        .col-scroll::-webkit-scrollbar,
+        .chat-messages-area::-webkit-scrollbar {
+            width: 5px;
+        }
+        .col-scroll::-webkit-scrollbar-track,
+        .chat-messages-area::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .col-scroll::-webkit-scrollbar-thumb,
+        .chat-messages-area::-webkit-scrollbar-thumb {
+            background: rgba(20, 53, 40, 0.14);
+            border-radius: 999px;
+        }
+        .col-scroll::-webkit-scrollbar-thumb:hover,
+        .chat-messages-area::-webkit-scrollbar-thumb:hover {
+            background: rgba(20, 53, 40, 0.28);
+        }
+        .col-scroll,
+        .chat-messages-area {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(20, 53, 40, 0.16) transparent;
+        }
+
+        /* ── Outer Shell ── */
+        .host-inbox-shell {
+            max-width: 1480px;
+            width: 100%;
+            margin: 18px auto 28px;
+            padding: 0 22px;
             flex: 1;
+        }
+
+        .host-inbox-grid {
+            display: grid;
+            grid-template-columns: 332px 308px minmax(0, 1fr);
+            height: calc(100vh - 134px);
+            min-height: 640px;
+            background: var(--bg-surface);
+            border: 1px solid rgba(212, 175, 106, 0.28);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: var(--shadow-shell);
+        }
+
+        /* ── Empty State (Host has 0 listings total) ── */
+        .empty-messages-container {
+            min-height: calc(100vh - 180px);
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 60px 24px;
-            text-align: center;
+            padding: 40px 24px;
         }
 
         .empty-messages-card {
             max-width: 480px;
-            margin: 0 auto;
+            text-align: center;
+            background: #FFFFFF;
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 44px 34px;
+            box-shadow: var(--shadow-shell);
         }
 
         .empty-messages-img {
-            width: 200px;
-            height: 200px;
-            object-fit: contain;
-            margin: 0 auto 24px auto;
-            display: block;
+            width: 144px;
+            height: 144px;
+            object-fit: cover;
             border-radius: 20px;
-            filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.05));
+            margin-bottom: 22px;
+            border: 2px solid var(--gold-soft);
         }
 
         .empty-messages-title {
-            font-size: 26px;
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 24px;
             font-weight: 700;
-            color: var(--text-main);
-            letter-spacing: -0.02em;
+            color: var(--emerald-dark);
             margin-bottom: 10px;
         }
 
         .empty-messages-sub {
-            font-size: 15px;
+            font-size: 14.5px;
             color: var(--text-sub);
-            line-height: 1.55;
-            margin-bottom: 30px;
+            line-height: 1.65;
+            margin-bottom: 26px;
         }
 
         .empty-action-buttons {
@@ -87,445 +145,1942 @@
         }
 
         .btn-action-primary {
-            background: #222222;
+            background: linear-gradient(135deg, var(--emerald-deep), var(--emerald-mid));
             color: #FFFFFF;
-            text-decoration: none;
-            padding: 12px 24px;
-            border-radius: 8px;
-            font-size: 14.5px;
+            padding: 11px 24px;
+            border-radius: 999px;
+            font-size: 13.5px;
             font-weight: 600;
-            transition: background 0.15s ease;
-        }
-
-        .btn-action-primary:hover {
-            background: #000000;
+            text-decoration: none;
+            box-shadow: 0 6px 16px rgba(20, 53, 40, 0.2);
         }
 
         .btn-action-secondary {
-            background: #F7F7F7;
+            background: #FFFFFF;
             color: var(--text-main);
-            text-decoration: none;
-            padding: 12px 24px;
-            border-radius: 8px;
-            font-size: 14.5px;
+            border: 1px solid var(--border-color);
+            padding: 11px 22px;
+            border-radius: 999px;
+            font-size: 13.5px;
             font-weight: 600;
-            transition: background 0.15s ease;
+            text-decoration: none;
         }
 
-        .btn-action-secondary:hover {
-            background: #EBEBEB;
-        }
-
-        /* ── Active Inbox Layout (When real conversations exist) ── */
-        .inbox-wrapper {
-            flex: 1;
-            display: flex;
-            overflow: hidden;
-            max-width: 1400px;
-            margin: 0 auto;
-            width: 100%;
-            height: calc(100vh - 82px);
-            border-left: 1px solid var(--border-color);
-            border-right: 1px solid var(--border-color);
-        }
-
-        .threads-sidebar {
-            width: 380px;
-            border-right: 1px solid var(--border-color);
+        /* ── Shared Column Chrome ── */
+        .inbox-col {
             display: flex;
             flex-direction: column;
+            min-height: 0;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .inbox-col--listings {
+            border-right: 1px solid var(--border-color);
+            background: linear-gradient(180deg, #FAF8F3 0%, #F5F1E8 100%);
+        }
+
+        .inbox-col--guests {
+            border-right: 1px solid var(--border-color);
             background: #FFFFFF;
-            flex-shrink: 0;
         }
 
-        .threads-header {
-            padding: 20px 20px 14px 20px;
-            border-bottom: 1px solid var(--border-color);
+        .col-header {
+            padding: 18px 18px 14px;
+            border-bottom: 1px solid var(--border-subtle);
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
         }
 
-        .threads-header h1 {
-            font-size: 22px;
-            font-weight: 700;
-            color: var(--text-main);
+        .col-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
             margin-bottom: 12px;
         }
 
-        .thread-search-input {
+        .col-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .col-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: var(--emerald-dark);
+        }
+
+        .total-unread-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: linear-gradient(135deg, var(--emerald-deep), var(--emerald-mid));
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            box-shadow: 0 2px 8px rgba(20, 53, 40, 0.22);
+        }
+
+        .total-unread-badge.is-zero {
+            display: none;
+        }
+
+        .active-filter-chip {
+            border: 1px solid var(--border-color);
+            background: #FFFFFF;
+            color: var(--text-sub);
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.15s ease;
+        }
+
+        .active-filter-chip:hover {
+            border-color: var(--emerald-deep);
+            color: var(--emerald-deep);
+        }
+
+        .active-filter-chip.is-active {
+            background: var(--emerald-deep);
+            border-color: var(--emerald-deep);
+            color: #FFFFFF;
+        }
+
+        .search-input-wrap {
+            position: relative;
+            margin-bottom: 11px;
+        }
+
+        .search-input-wrap svg {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .sidebar-search-input {
             width: 100%;
-            background: #F7F7F7;
-            border: 1px solid transparent;
-            border-radius: 9999px;
-            padding: 9px 16px;
-            font-size: 13.5px;
+            border: 1px solid var(--border-color);
+            background: #FFFFFF;
+            border-radius: 999px;
+            padding: 9px 14px 9px 36px;
+            font-size: 13px;
             font-family: inherit;
             color: var(--text-main);
             outline: none;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
         }
 
-        .threads-scrollable {
+        .sidebar-search-input:focus {
+            border-color: var(--emerald-deep);
+            box-shadow: 0 0 0 3px rgba(20, 53, 40, 0.08);
+        }
+
+        /* ── Category Pill Tabs (Wrap cleanly so Services never clips) ── */
+        .cat-pill-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            padding-bottom: 2px;
+        }
+
+        .cat-pill-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            border: 1px solid var(--border-color);
+            background: #FFFFFF;
+            color: var(--text-sub);
+            font-size: 11px;
+            font-weight: 650;
+            padding: 4px 9px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-family: inherit;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+
+        .cat-pill-tab:hover {
+            border-color: rgba(20, 53, 40, 0.35);
+            color: var(--emerald-dark);
+        }
+
+        .cat-pill-tab.active {
+            background: var(--emerald-deep);
+            border-color: var(--emerald-deep);
+            color: #FFFFFF;
+            box-shadow: 0 3px 10px rgba(20, 53, 40, 0.18);
+        }
+
+        .cat-pill-tab .tab-num {
+            font-size: 10.5px;
+            opacity: 0.8;
+            font-weight: 600;
+        }
+
+        .cat-pill-tab .tab-unread-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--gold-bright);
+            display: none;
+        }
+
+        .cat-pill-tab.has-unread .tab-unread-dot {
+            display: inline-block;
+        }
+
+        .col-scroll {
             flex: 1;
             overflow-y: auto;
+            padding: 12px 12px 20px;
         }
 
-        .thread-item {
-            padding: 16px 20px;
-            display: flex;
-            gap: 14px;
-            align-items: flex-start;
-            border-bottom: 1px solid #F5F5F5;
-            cursor: pointer;
-            transition: background 0.15s ease;
-            text-decoration: none;
-            color: inherit;
+        /* ── Column 1: Category Groups & Boutique Listing Cards ── */
+        .cat-group {
+            margin-bottom: 14px;
         }
 
-        .thread-item:hover {
-            background: #FAF7F0;
+        .cat-group.is-hidden-by-tab {
+            display: none;
         }
 
-        .thread-item.active {
-            background: #F0F5F2;
-            border-left: 3px solid var(--emerald-mid);
-        }
-
-        .guest-avatar-circle {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            background: var(--emerald-mid);
-            color: #FFFFFF;
+        .cat-toggle-btn {
+            width: 100%;
             display: flex;
             align-items: center;
-            justify-content: center;
-            font-size: 15px;
+            justify-content: space-between;
+            padding: 6px 8px;
+            margin-bottom: 6px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .cat-toggle-btn:hover {
+            background: rgba(20, 53, 40, 0.04);
+        }
+
+        .cat-toggle-left {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--emerald-deep);
+        }
+
+        .cat-toggle-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .cat-count-chip {
+            font-size: 11px;
             font-weight: 700;
+            color: var(--text-sub);
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid var(--border-color);
+            padding: 1px 7px;
+            border-radius: 999px;
+        }
+
+        .cat-chevron {
+            transition: transform 0.2s ease;
+            color: var(--text-sub);
+        }
+
+        .cat-group.is-collapsed .cat-chevron {
+            transform: rotate(-90deg);
+        }
+
+        .cat-group.is-collapsed .cat-listing-list {
+            display: none;
+        }
+
+        .cat-listing-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .cat-empty-note {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.55);
+            border-radius: 12px;
+            border: 1px dashed var(--border-color);
+        }
+
+        .listing-nav-card {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 10px;
+            border: 1px solid rgba(231, 226, 216, 0.85);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.78);
+            text-align: left;
+            cursor: pointer;
+            font-family: inherit;
+            transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .listing-nav-card:hover {
+            background: #FFFFFF;
+            border-color: rgba(20, 53, 40, 0.26);
+            box-shadow: var(--shadow-card);
+            transform: translateY(-1px);
+        }
+
+        .listing-nav-card.active {
+            background: #FFFFFF;
+            border-color: var(--emerald-deep);
+            box-shadow: 0 6px 18px rgba(20, 53, 40, 0.1), inset 3px 0 0 var(--emerald-deep);
+        }
+
+        .listing-thumb-wrap {
+            position: relative;
+            width: 50px;
+            height: 50px;
             flex-shrink: 0;
+        }
+
+        .listing-thumb {
+            width: 50px;
+            height: 50px;
+            border-radius: 11px;
+            object-fit: cover;
+            background: #EAE5DC;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .listing-active-dot {
+            position: absolute;
+            right: -2px;
+            bottom: -2px;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            border: 2px solid #FFFFFF;
+            background: #CBD2CE;
+        }
+
+        .listing-nav-card.has-threads .listing-active-dot {
+            background: #1FA86B;
+        }
+
+        .listing-card-meta {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .listing-card-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.32;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 4px;
+        }
+
+        .listing-card-sub {
+            font-size: 11.5px;
+            color: var(--text-sub);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .listing-conv-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: #F1EFEA;
+            color: var(--text-sub);
+        }
+
+        .listing-nav-card.has-threads .listing-conv-pill {
+            background: var(--emerald-soft);
+            color: var(--emerald-deep);
+        }
+
+        .unread-pill {
+            min-width: 22px;
+            height: 22px;
+            padding: 0 7px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--emerald-deep), var(--emerald-mid));
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(20, 53, 40, 0.22);
+        }
+
+        .unread-pill.is-zero {
+            display: none;
+        }
+
+        /* ── Column 2: Guest Conversations for Selected Listing ── */
+        .selected-listing-card-hdr {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 11px;
+            border-radius: 14px;
+            background: var(--bg-soft);
+            border: 1px solid var(--border-subtle);
+            margin-bottom: 10px;
+        }
+
+        .selected-listing-thumb {
+            width: 46px;
+            height: 46px;
+            border-radius: 10px;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: #EAE5DC;
+        }
+
+        .selected-listing-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .category-pill {
+            display: inline-block;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-sub);
+            letter-spacing: 0.01em;
+            margin-bottom: 2px;
+            flex-shrink: 0;
+        }
+
+        .selected-listing-name {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
             overflow: hidden;
         }
 
-        .guest-avatar-circle img {
+        .guest-list-sub-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-sub);
+            padding: 0 2px;
+        }
+
+        .guest-list-link {
+            font-size: 12px;
+            font-weight: 650;
+            color: var(--emerald-deep);
+            text-decoration: none;
+        }
+
+        .guest-list-link:hover {
+            text-decoration: underline;
+        }
+
+        .guest-thread-btn {
+            width: 100%;
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            padding: 13px 12px;
+            border: 1px solid transparent;
+            border-radius: 14px;
+            background: transparent;
+            text-align: left;
+            cursor: pointer;
+            font-family: inherit;
+            margin-bottom: 6px;
+            transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .guest-thread-btn:hover {
+            background: var(--bg-soft);
+            border-color: var(--border-subtle);
+        }
+
+        .guest-thread-btn.active {
+            background: var(--emerald-soft);
+            border-color: rgba(20, 53, 40, 0.24);
+            box-shadow: 0 3px 10px rgba(20, 53, 40, 0.06);
+        }
+
+        .guest-thread-btn.has-unread .guest-thread-name,
+        .guest-thread-btn.has-unread .guest-thread-snippet {
+            font-weight: 700;
+            color: var(--emerald-dark);
+        }
+
+        .avatar-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--emerald-deep), var(--emerald-mid));
+            color: #FFFFFF;
+            font-size: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 2px 8px rgba(20, 53, 40, 0.14);
+        }
+
+        .avatar-circle img {
             width: 100%;
             height: 100%;
             object-fit: cover;
         }
 
-        .thread-content-wrap {
+        .guest-thread-content {
             flex: 1;
             min-width: 0;
         }
 
-        .thread-top-row {
+        .guest-thread-top {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            margin-bottom: 2px;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 4px;
         }
 
-        .thread-guest-name {
-            font-size: 14.5px;
+        .guest-thread-name {
+            font-size: 13.5px;
             font-weight: 700;
             color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-        .thread-timestamp {
-            font-size: 12px;
-            color: var(--text-sub);
+        .guest-thread-time {
+            font-size: 11px;
+            color: var(--text-muted);
+            flex-shrink: 0;
         }
 
-        .thread-listing-title {
+        .guest-thread-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .guest-thread-snippet {
             font-size: 12.5px;
             color: var(--text-sub);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            margin-bottom: 3px;
         }
 
-        .thread-snippet {
-            font-size: 13px;
-            color: var(--text-main);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+        .guests-empty-card {
+            margin: 26px 8px;
+            padding: 28px 18px;
+            text-align: center;
+            border-radius: 18px;
+            background: linear-gradient(180deg, #FBF9F5 0%, #F5F1E8 100%);
+            border: 1px dashed rgba(201, 162, 85, 0.55);
         }
 
-        /* ── Right Chat Panel ── */
-        .chat-panel {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            background: #FAF9F6;
+        .guests-empty-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            border: 1px solid var(--border-color);
+            color: var(--emerald-deep);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .guests-empty-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--emerald-dark);
+            margin-bottom: 6px;
+        }
+
+        .guests-empty-text {
+            font-size: 12.5px;
+            color: var(--text-sub);
+            line-height: 1.55;
+        }
+
+        /* ── Column 3: Individual Chat Workspace ── */
+        .inbox-col--chat {
+            background:
+                radial-gradient(circle at 85% 15%, rgba(212, 175, 106, 0.08), transparent 45%),
+                radial-gradient(circle at 12% 88%, rgba(20, 53, 40, 0.05), transparent 42%),
+                #F7F4EE;
         }
 
         .chat-header {
-            padding: 16px 24px;
-            background: #FFFFFF;
+            padding: 14px 24px;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(10px);
             border-bottom: 1px solid var(--border-color);
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
         }
 
-        .chat-guest-title {
-            font-size: 17px;
-            font-weight: 700;
-            color: var(--text-main);
+        .chat-header-left {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            min-width: 0;
         }
 
-        .chat-guest-meta {
-            font-size: 13px;
+        .chat-guest-name {
+            font-size: 16px;
+            font-weight: 750;
+            color: var(--emerald-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .typing-status-badge {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--emerald-deep);
+            background: var(--emerald-soft);
+            padding: 2px 9px;
+            border-radius: 999px;
+            display: none;
+        }
+
+        .typing-status-badge.is-visible {
+            display: inline-block;
+        }
+
+        .chat-listing-context {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 3px;
+            max-width: 100%;
+        }
+
+        .chat-listing-context img {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+
+        .chat-listing-context-title {
+            font-size: 12.5px;
+            font-weight: 550;
             color: var(--text-sub);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 280px;
         }
 
-        .chat-messages-scroll {
+        .chat-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-close-chat {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            background: #FFFFFF;
+            color: var(--text-sub);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-close-chat:hover {
+            background: #F4F1EA;
+            color: var(--text-main);
+            border-color: #D2CCC0;
+        }
+
+        .view-listing-btn {
+            font-size: 12.5px;
+            font-weight: 650;
+            color: var(--emerald-deep);
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 999px;
+            border: 1px solid rgba(20, 53, 40, 0.25);
+            background: #FFFFFF;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+
+        .view-listing-btn:hover {
+            background: var(--emerald-deep);
+            color: #FFFFFF;
+            border-color: var(--emerald-deep);
+        }
+
+        .chat-messages-area {
             flex: 1;
+            padding: 24px 26px;
             overflow-y: auto;
-            padding: 24px;
+            overflow-x: hidden;
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 12px;
         }
 
         .bubble-row {
             display: flex;
-            gap: 12px;
-            max-width: 70%;
+            max-width: 72%;
+            min-width: 0;
+        }
+
+        .bubble-row.host-bubble-row {
+            align-self: flex-end;
         }
 
         .bubble-row.guest-bubble-row {
             align-self: flex-start;
         }
 
-        .bubble-row.host-bubble-row {
-            align-self: flex-end;
-            flex-direction: row-reverse;
-        }
-
         .bubble-box {
-            padding: 12px 18px;
+            padding: 12px 16px;
             border-radius: 18px;
             font-size: 14px;
-            line-height: 1.5;
+            line-height: 1.52;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .host-bubble-row .bubble-box {
+            background: linear-gradient(135deg, var(--emerald-deep) 0%, var(--emerald-mid) 100%);
+            color: #FFFFFF;
+            border-bottom-right-radius: 5px;
+            box-shadow: 0 4px 14px rgba(20, 53, 40, 0.18);
         }
 
         .guest-bubble-row .bubble-box {
             background: #FFFFFF;
-            border: 1px solid var(--border-color);
             color: var(--text-main);
-            border-bottom-left-radius: 4px;
+            border: 1px solid rgba(231, 226, 216, 0.9);
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
         }
 
-        .host-bubble-row .bubble-box {
-            background: var(--emerald-mid);
-            color: #FFFFFF;
-            border-bottom-right-radius: 4px;
-        }
-
-        .bubble-time {
-            font-size: 11px;
-            color: #A0A0A0;
-            margin-top: 4px;
-            display: block;
-        }
-
-        .chat-composer {
-            padding: 16px 24px;
-            background: #FFFFFF;
-            border-top: 1px solid var(--border-color);
+        .bubble-footer {
             display: flex;
-            gap: 12px;
             align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 6px;
+            font-size: 11px;
+            opacity: 0.78;
         }
 
-        .composer-input {
-            flex: 1;
-            padding: 12px 18px;
+        .read-receipt-tag {
+            font-weight: 600;
+        }
+
+        .read-receipt-tag.is-seen {
+            color: #9EE2BD;
+            opacity: 1;
+        }
+
+        /* ── Quick Host Reply Pills & Composer ── */
+        .composer-dock {
+            background: rgba(255, 255, 255, 0.96);
+            border-top: 1px solid var(--border-color);
+            padding: 10px 22px 14px;
+        }
+
+        .quick-replies-strip {
+            display: flex;
+            gap: 7px;
+            margin-bottom: 9px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .quick-replies-strip::-webkit-scrollbar {
+            display: none;
+        }
+
+        .quick-reply-pill {
             border: 1px solid var(--border-color);
-            border-radius: 9999px;
+            background: var(--bg-soft);
+            color: var(--emerald-deep);
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 4px 11px;
+            border-radius: 999px;
+            cursor: pointer;
             font-family: inherit;
-            font-size: 14px;
-            outline: none;
-            transition: border-color 0.2s ease;
+            white-space: nowrap;
+            transition: all 0.14s ease;
         }
 
-        .composer-input:focus {
-            border-color: #222222;
+        .quick-reply-pill:hover {
+            background: var(--emerald-soft);
+            border-color: rgba(20, 53, 40, 0.3);
+        }
+
+        .chat-composer-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-input-box {
+            flex: 1;
+            border: 1px solid #DCD7CD;
+            background: #FCFBF9;
+            border-radius: 999px;
+            padding: 11px 18px;
+            font-size: 14px;
+            font-family: inherit;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .chat-input-box:focus {
+            background: #FFFFFF;
+            border-color: var(--emerald-deep);
+            box-shadow: 0 0 0 3px rgba(20, 53, 40, 0.08);
         }
 
         .btn-send-message {
-            background: var(--emerald-mid);
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: linear-gradient(135deg, var(--emerald-deep), var(--emerald-mid));
             color: #FFFFFF;
             border: none;
-            border-radius: 9999px;
-            padding: 12px 24px;
+            border-radius: 999px;
+            padding: 11px 22px;
             font-family: inherit;
-            font-size: 14px;
-            font-weight: 600;
+            font-size: 13.5px;
+            font-weight: 650;
             cursor: pointer;
-            transition: background 0.15s ease;
+            box-shadow: 0 4px 12px rgba(20, 53, 40, 0.2);
+            transition: transform 0.12s ease, box-shadow 0.15s ease;
         }
 
         .btn-send-message:hover {
-            background: #0B1C14;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(20, 53, 40, 0.28);
+        }
+
+        .btn-send-message:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ── Concierge Empty Spotlight Card (No more dead blank panel!) ── */
+        .chat-placeholder-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 36px 28px;
+        }
+
+        .spotlight-card {
+            max-width: 440px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 106, 0.36);
+            border-radius: 24px;
+            padding: 32px 28px;
+            text-align: center;
+            box-shadow: var(--shadow-shell);
+        }
+
+        .spotlight-thumb {
+            width: 96px;
+            height: 96px;
+            border-radius: 20px;
+            object-fit: cover;
+            margin: 0 auto 16px;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 8px 22px rgba(20, 53, 40, 0.14);
+        }
+
+        .spotlight-icon-ring {
+            width: 68px;
+            height: 68px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, var(--emerald-soft), var(--gold-soft));
+            color: var(--emerald-deep);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            border: 1px solid rgba(201, 162, 85, 0.3);
+        }
+
+        .spotlight-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 21px;
+            font-weight: 700;
+            color: var(--emerald-dark);
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .spotlight-sub {
+            font-size: 13.5px;
+            color: var(--text-sub);
+            line-height: 1.6;
+            margin-bottom: 22px;
+        }
+
+        .spotlight-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* ── Responsive Back Controls ── */
+        .mobile-back-btn {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--border-color);
+            background: #FFFFFF;
+            color: var(--text-main);
+            font-size: 12px;
+            font-weight: 650;
+            padding: 5px 11px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        @media (max-width: 1120px) {
+            .host-inbox-grid {
+                grid-template-columns: 285px 270px minmax(0, 1fr);
+            }
+        }
+
+        @media (max-width: 880px) {
+            .host-inbox-shell {
+                padding: 0 12px;
+                margin: 12px auto 20px;
+            }
+            .host-inbox-grid {
+                display: block;
+                height: calc(100vh - 110px);
+                border-radius: 18px;
+            }
+            .inbox-col {
+                width: 100%;
+                height: 100%;
+                display: none;
+            }
+            .host-inbox-grid[data-mobile-view="listings"] .inbox-col--listings {
+                display: flex;
+            }
+            .host-inbox-grid[data-mobile-view="guests"] .inbox-col--guests {
+                display: flex;
+            }
+            .host-inbox-grid[data-mobile-view="chat"] .inbox-col--chat {
+                display: flex;
+            }
+            .mobile-back-btn {
+                display: inline-flex;
+            }
+            .bubble-row {
+                max-width: 88%;
+            }
         }
     </style>
 </head>
 <body>
     <%- include("../partials/01_header.ejs") %>
 
-    <% if (!conversations || conversations.length === 0) { %>
-        <!-- ══ 1. REAL EMPTY STATE (When no guest has messaged yet) ══ -->
+    <%
+        const propList = (categories && categories.properties) ? categories.properties : [];
+        const expList = (categories && categories.experiences) ? categories.experiences : [];
+        const svcList = (categories && categories.services) ? categories.services : [];
+        const hasAnyListings = (propList.length + expList.length + svcList.length) > 0;
+        const propUnread = propList.reduce((acc, i) => acc + (i.unreadCount || 0), 0);
+        const expUnread = expList.reduce((acc, i) => acc + (i.unreadCount || 0), 0);
+        const svcUnread = svcList.reduce((acc, i) => acc + (i.unreadCount || 0), 0);
+    %>
+
+    <% if (!hasAnyListings) { %>
         <main class="empty-messages-container">
             <div class="empty-messages-card">
-                <img 
-                    src="/images/messages_empty.jpg" 
-                    alt="No messages" 
-                    class="empty-messages-img" 
-                />
-                <h1 class="empty-messages-title">You don’t have any messages yet</h1>
+                <img src="/images/messages_empty.jpg" alt="No listings" class="empty-messages-img" />
+                <h1 class="empty-messages-title">Create your first StayNest listing</h1>
                 <p class="empty-messages-sub">
-                    When guests book or contact you about your accommodations, your real-time conversations and reservation inquiries will appear here.
+                    Once you host a Property, Experience, or Service, your listings will appear organized by category here so every guest conversation stays crystal clear.
                 </p>
                 <div class="empty-action-buttons">
-                    <a href="/host/listings" class="btn-action-primary">View your listings</a>
-                    <a href="/host/calendar" class="btn-action-secondary">Check calendar</a>
+                    <a href="/host/add-home" class="btn-action-primary">Host a Property</a>
+                    <a href="/host/add-experience" class="btn-action-secondary">Host an Experience</a>
                 </div>
             </div>
         </main>
     <% } else { %>
-        <!-- ══ 2. REAL CONVERSATION INBOX (When real guest messages exist) ══ -->
-        <div class="inbox-wrapper">
-            <!-- Left Thread List -->
-            <aside class="threads-sidebar">
-                <div class="threads-header">
-                    <h1>Messages</h1>
-                    <input type="text" class="thread-search-input" placeholder="Search conversations..." id="search-threads-input" oninput="filterThreads(this.value)" />
-                </div>
-
-                <div class="threads-scrollable" id="threads-container">
-                    <% conversations.forEach(conv => { %>
-                        <% const isSelected = activeConversation && String(activeConversation._id) === String(conv._id); %>
-                        <a href="/host/messages?c=<%= conv._id %>" class="thread-item <%= isSelected ? 'active' : '' %>">
-                            <div class="guest-avatar-circle">
-                                <% if (conv.guest && conv.guest.profilePhoto) { %>
-                                    <img src="<%= conv.guest.profilePhoto %>" alt="<%= conv.guest.name %>" />
-                                <% } else { %>
-                                    <%= (conv.guest && conv.guest.name) ? conv.guest.name.substring(0, 2).toUpperCase() : 'G' %>
-                                <% } %>
+        <main class="host-inbox-shell">
+            <div class="host-inbox-grid" id="host-inbox-grid" data-mobile-view="<%= activeConversation ? 'chat' : (selectedListing ? 'guests' : 'listings') %>">
+                <!-- ══ COLUMN 1: Categories -> All Host Listings ══ -->
+                <aside class="inbox-col inbox-col--listings" aria-label="Host listings by category">
+                    <div class="col-header">
+                        <div class="col-title-row">
+                            <div class="col-title-wrap">
+                                <h1 class="col-title">Messages</h1>
+                                <span id="host-total-unread" class="total-unread-badge <%= totalUnread > 0 ? '' : 'is-zero' %>">
+                                    <%= totalUnread %> unread
+                                </span>
                             </div>
-                            <div class="thread-content-wrap">
-                                <div class="thread-top-row">
-                                    <span class="thread-guest-name"><%= (conv.guest && conv.guest.name) ? conv.guest.name : 'Guest' %></span>
-                                    <span class="thread-timestamp">
-                                        <%= conv.lastMessageAt ? new Date(conv.lastMessageAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' }) : '' %>
-                                    </span>
-                                </div>
-                                <p class="thread-listing-title"><%= conv.propertyTitle || 'Listing' %></p>
-                                <p class="thread-snippet"><%= conv.lastMessage || 'Reservation inquiry' %></p>
-                            </div>
-                        </a>
-                    <% }) %>
-                </div>
-            </aside>
-
-            <!-- Right Active Chat Window -->
-            <% if (activeConversation) { %>
-                <section class="chat-panel">
-                    <div class="chat-header">
-                        <div>
-                            <h2 class="chat-guest-title"><%= (activeConversation.guest && activeConversation.guest.name) ? activeConversation.guest.name : 'Guest' %></h2>
-                            <p class="chat-guest-meta"><%= activeConversation.propertyTitle || 'StayNest Listing' %></p>
+                            <button type="button" id="active-only-toggle" class="active-filter-chip" onclick="toggleActiveOnlyFilter()" title="Show listings with messages only">
+                                Active chats
+                            </button>
                         </div>
-                        <a href="/host/listings" class="host-switch-travelling-link" style="border: 1px solid var(--border-color); font-size: 13px;">View listing</a>
+
+                        <div class="search-input-wrap">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                            <input
+                                type="text"
+                                id="listing-search-input"
+                                class="sidebar-search-input"
+                                placeholder="Search listings..."
+                                oninput="applyListingFilters()"
+                            />
+                        </div>
+
+                        <div class="cat-pill-tabs" role="tablist" aria-label="Filter by listing category">
+                            <button type="button" class="cat-pill-tab active" data-tab-cat="all" onclick="switchCategoryTab('all')">
+                                All <span class="tab-num"><%= propList.length + expList.length + svcList.length %></span>
+                            </button>
+                            <button type="button" class="cat-pill-tab <%= propUnread > 0 ? 'has-unread' : '' %>" data-tab-cat="property" onclick="switchCategoryTab('property')">
+                                <span class="tab-unread-dot"></span>
+                                Properties <span class="tab-num"><%= propList.length %></span>
+                            </button>
+                            <button type="button" class="cat-pill-tab <%= expUnread > 0 ? 'has-unread' : '' %>" data-tab-cat="experience" onclick="switchCategoryTab('experience')">
+                                <span class="tab-unread-dot"></span>
+                                Experiences <span class="tab-num"><%= expList.length %></span>
+                            </button>
+                            <button type="button" class="cat-pill-tab <%= svcUnread > 0 ? 'has-unread' : '' %>" data-tab-cat="service" onclick="switchCategoryTab('service')">
+                                <span class="tab-unread-dot"></span>
+                                Services <span class="tab-num"><%= svcList.length %></span>
+                            </button>
+                        </div>
                     </div>
 
-                    <div class="chat-messages-scroll" id="chat-messages-box">
-                        <% if (activeConversation.messages && activeConversation.messages.length > 0) { %>
-                            <% activeConversation.messages.forEach(msg => { %>
-                                <div class="bubble-row <%= msg.senderRole === 'host' ? 'host-bubble-row' : 'guest-bubble-row' %>">
-                                    <div class="bubble-box">
-                                        <%= msg.text %>
-                                        <span class="bubble-time">
-                                            <%= new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) %>
-                                        </span>
-                                    </div>
+                    <div class="col-scroll" id="listings-category-scroll">
+                        <%
+                            const catSections = [
+                                { key: 'properties', type: 'property', label: 'Properties', items: propList, emptyText: 'No properties listed yet' },
+                                { key: 'experiences', type: 'experience', label: 'Experiences', items: expList, emptyText: 'No experiences listed yet' },
+                                { key: 'services', type: 'service', label: 'Services', items: svcList, emptyText: 'No services listed yet' },
+                            ];
+                        %>
+                        <% catSections.forEach(function(sec) {
+                            const isSecExpanded = selectedListing && selectedListing.listingType === sec.type;
+                        %>
+                            <section class="cat-group <%= isSecExpanded ? '' : 'is-collapsed' %>" data-category="<%= sec.type %>">
+                                <button type="button" class="cat-toggle-btn" onclick="toggleCategorySection(this)">
+                                    <span class="cat-toggle-left">
+                                        <span><%= sec.label %></span>
+                                    </span>
+                                    <span class="cat-toggle-right">
+                                        <span class="cat-count-chip"><%= sec.items.length %></span>
+                                        <svg class="cat-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>
+                                    </span>
+                                </button>
+                                <div class="cat-listing-list">
+                                    <% if (sec.items.length === 0) { %>
+                                        <div class="cat-empty-note"><%= sec.emptyText %></div>
+                                    <% } else { %>
+                                        <% sec.items.forEach(function(item) {
+                                            const isSelected = selectedListing && selectedListing.listingType === item.listingType && selectedListing.listingId === item.listingId;
+                                        %>
+                                            <button
+                                                type="button"
+                                                class="listing-nav-card <%= isSelected ? 'active' : '' %> <%= item.conversationCount > 0 ? 'has-threads' : '' %>"
+                                                data-listing-type="<%= item.listingType %>"
+                                                data-listing-id="<%= item.listingId %>"
+                                                data-listing-title="<%= item.title.toLowerCase() %>"
+                                                data-conv-count="<%= item.conversationCount %>"
+                                                onclick="selectHostListing('<%= item.listingType %>', '<%= item.listingId %>')"
+                                            >
+                                                <div class="listing-thumb-wrap">
+                                                    <img
+                                                        src="<%= item.thumbnail %>"
+                                                        alt="<%= item.title %>"
+                                                        class="listing-thumb"
+                                                        onerror="this.src='/images/isometric-house.jpg'"
+                                                    />
+                                                    <span class="listing-active-dot" aria-hidden="true"></span>
+                                                </div>
+                                                <div class="listing-card-meta">
+                                                    <div class="listing-card-title"><%= item.title %></div>
+                                                    <div class="listing-card-sub">
+                                                        <span class="listing-conv-pill">
+                                                            <%= item.conversationCount %> <%= item.conversationCount === 1 ? 'guest' : 'guests' %>
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <span
+                                                    class="unread-pill listing-unread-pill <%= item.unreadCount > 0 ? '' : 'is-zero' %>"
+                                                    data-listing-unread="<%= item.listingType %>:<%= item.listingId %>"
+                                                ><%= item.unreadCount %></span>
+                                            </button>
+                                        <% }); %>
+                                    <% } %>
                                 </div>
-                            <% }) %>
+                            </section>
+                        <% }); %>
+                    </div>
+                </aside>
+
+                <!-- ══ COLUMN 2: Guests who messaged about the Selected Listing ══ -->
+                <section class="inbox-col inbox-col--guests" aria-label="Guest conversations for selected listing">
+                    <div class="col-header" id="guests-col-header">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                            <button type="button" class="mobile-back-btn" onclick="setMobileView('listings')">← Listings</button>
+                        </div>
+                        <% if (selectedListing) { %>
+                            <div class="selected-listing-card-hdr">
+                                <img
+                                    id="selected-listing-thumb"
+                                    src="<%= selectedListing.thumbnail %>"
+                                    alt="<%= selectedListing.title %>"
+                                    class="selected-listing-thumb"
+                                    onerror="this.src='/images/isometric-house.jpg'"
+                                />
+                                <div class="selected-listing-info">
+                                    <div class="category-pill" id="selected-listing-cat"><%= selectedListing.categoryLabel %></div>
+                                    <div class="selected-listing-name" id="selected-listing-title"><%= selectedListing.title %></div>
+                                </div>
+                            </div>
+                            <div class="guest-list-sub-row">
+                                <span id="selected-listing-sub">
+                                    <%= guestConversations.length %> <%= guestConversations.length === 1 ? 'guest conversation' : 'guest conversations' %>
+                                </span>
+                                <a href="<%= selectedListing.viewUrl %>" class="guest-list-link">Open listing ↗</a>
+                            </div>
                         <% } else { %>
-                            <p style="text-align: center; color: var(--text-sub); margin: auto;">No messages in this conversation yet. Send a greeting to start chatting!</p>
+                            <div class="selected-listing-name" id="selected-listing-title">Select a listing</div>
+                            <div class="guest-list-sub-row"><span>Choose a listing from the sidebar</span></div>
                         <% } %>
                     </div>
 
-                    <!-- Real Reply Form -->
-                    <form class="chat-composer" action="/host/messages/reply" method="POST">
-                        <input type="hidden" name="conversationId" value="<%= activeConversation._id %>" />
-                        <input 
-                            type="text" 
-                            name="messageText" 
-                            class="composer-input" 
-                            placeholder="Write a message to <%= (activeConversation.guest && activeConversation.guest.name) ? activeConversation.guest.name : 'guest' %>..." 
-                            required 
-                            autocomplete="off" 
-                        />
-                        <button type="submit" class="btn-send-message">Send</button>
-                    </form>
+                    <div class="col-scroll" id="guest-conversations-list">
+                        <% if (!selectedListing) { %>
+                            <div class="guests-empty-card">
+                                <div class="guests-empty-title">Choose a listing</div>
+                                <div class="guests-empty-text">Select a Property, Experience, or Service on the left to browse its guest threads.</div>
+                            </div>
+                        <% } else if (guestConversations.length === 0) { %>
+                            <div class="guests-empty-card">
+                                <div class="guests-empty-icon">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                                </div>
+                                <div class="guests-empty-title">Inbox quiet here</div>
+                                <div class="guests-empty-text">
+                                    No guests have messaged about <strong><%= selectedListing.title %></strong> yet. New guest inquiries for this listing will appear right here.
+                                </div>
+                            </div>
+                        <% } else { %>
+                            <% guestConversations.forEach(function(conv) {
+                                const guestName = conv.guest ? conv.guest.name : 'StayNest Guest';
+                                const guestPhoto = conv.guest && conv.guest.profilePhoto ? conv.guest.profilePhoto : '';
+                                const isActiveConv = activeConversation && activeConversation._id === conv._id;
+                            %>
+                                <button
+                                    type="button"
+                                    class="guest-thread-btn <%= isActiveConv ? 'active' : '' %> <%= conv.unreadCount > 0 ? 'has-unread' : '' %>"
+                                    data-conv-id="<%= conv._id %>"
+                                    onclick="selectGuestConversation('<%= conv._id %>')"
+                                >
+                                    <div class="avatar-circle">
+                                        <% if (guestPhoto) { %>
+                                            <img src="<%= guestPhoto %>" alt="<%= guestName.charAt(0).toUpperCase() %>" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
+                                            <span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;"><%= guestName.charAt(0).toUpperCase() %></span>
+                                        <% } else { %>
+                                            <%= guestName.charAt(0).toUpperCase() %>
+                                        <% } %>
+                                    </div>
+                                    <div class="guest-thread-content">
+                                        <div class="guest-thread-top">
+                                            <span class="guest-thread-name"><%= guestName %></span>
+                                            <span class="guest-thread-time">
+                                                <%= conv.lastMessageAt ? new Date(conv.lastMessageAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '' %>
+                                            </span>
+                                        </div>
+                                        <div class="guest-thread-bottom">
+                                            <span class="guest-thread-snippet"><%= conv.lastMessage || 'New conversation' %></span>
+                                            <span
+                                                class="unread-pill conv-unread-pill <%= conv.unreadCount > 0 ? '' : 'is-zero' %>"
+                                                data-conv-unread="<%= conv._id %>"
+                                            ><%= conv.unreadCount %></span>
+                                        </div>
+                                    </div>
+                                </button>
+                            <% }); %>
+                        <% } %>
+                    </div>
                 </section>
-            <% } else { %>
-                <section class="chat-panel" style="align-items: center; justify-content: center;">
-                    <p style="color: var(--text-sub);">Select a conversation from the left to read messages.</p>
+
+                <!-- ══ COLUMN 3: Individual Chat Interface ══ -->
+                <section class="inbox-col inbox-col--chat" aria-label="Active conversation">
+                    <div id="chat-panel-container" style="display: flex; flex-direction: column; height: 100%; min-height: 0;">
+                        <% if (activeConversation) {
+                            const activeGuestName = activeConversation.guest ? activeConversation.guest.name : 'StayNest Guest';
+                            const activeGuestPhoto = activeConversation.guest && activeConversation.guest.profilePhoto ? activeConversation.guest.profilePhoto : '';
+                        %>
+                            <header class="chat-header" id="chat-header">
+                                <div class="chat-header-left">
+                                    <button type="button" class="mobile-back-btn" onclick="setMobileView('guests')">← Guests</button>
+                                    <div class="avatar-circle">
+                                        <% if (activeGuestPhoto) { %>
+                                            <img src="<%= activeGuestPhoto %>" alt="<%= activeGuestName.charAt(0).toUpperCase() %>" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
+                                            <span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;"><%= activeGuestName.charAt(0).toUpperCase() %></span>
+                                        <% } else { %>
+                                            <%= activeGuestName.charAt(0).toUpperCase() %>
+                                        <% } %>
+                                    </div>
+                                    <div style="min-width: 0;">
+                                        <div class="chat-guest-name">
+                                            <span id="chat-guest-name"><%= activeGuestName %></span>
+                                            <span id="chat-typing-indicator" class="typing-status-badge">Typing...</span>
+                                        </div>
+                                        <div class="chat-listing-context">
+                                            <img
+                                                id="chat-listing-thumb"
+                                                src="<%= activeConversation.listingThumbnail %>"
+                                                alt="<%= activeConversation.listingTitle %>"
+                                                onerror="this.src='/images/isometric-house.jpg'"
+                                            />
+                                            <span class="chat-listing-context-title" id="chat-listing-title"><%= activeConversation.listingTitle %></span>
+                                            <span style="color:var(--text-muted);font-size:12px;">&middot;</span>
+                                            <span class="category-pill" style="margin-bottom: 0;" id="chat-listing-cat"><%= activeConversation.categoryLabel %></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="chat-header-actions">
+                                    <a href="<%= activeConversation.listingUrl %>" class="view-listing-btn" id="chat-view-listing-link">
+                                        View <%= activeConversation.categoryLabel %> ↗
+                                    </a>
+                                    <button type="button" class="btn-close-chat" onclick="closeActiveChat()" title="Close chat">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                    </button>
+                                </div>
+                            </header>
+
+                            <div class="chat-messages-area" id="chat-messages-box">
+                                <% (activeConversation.messages || []).forEach(function(msg) {
+                                    const isHost = msg.senderRole === 'host';
+                                %>
+                                    <div class="bubble-row <%= isHost ? 'host-bubble-row' : 'guest-bubble-row' %>" data-msg-id="<%= msg._id || '' %>">
+                                        <div class="bubble-box">
+                                            <div><%= msg.text %></div>
+                                            <div class="bubble-footer">
+                                                <span><%= new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) %></span>
+                                                <% if (isHost) { %>
+                                                    <span class="read-receipt-tag <%= msg.read ? 'is-seen' : '' %>">
+                                                        <%= msg.read ? '✓✓ Seen' : '✓ Sent' %>
+                                                    </span>
+                                                <% } %>
+                                            </div>
+                                        </div>
+                                    </div>
+                                <% }); %>
+                            </div>
+
+                            <div class="composer-dock">
+                                <div class="quick-replies-strip">
+                                    <button type="button" class="quick-reply-pill" onclick="fillHostQuickReply('Namaste! Yes, this listing is available for your dates.')">Available for dates</button>
+                                    <button type="button" class="quick-reply-pill" onclick="fillHostQuickReply('Check-in starts at 2:00 PM. Let me know your arrival time!')">Check-in timings</button>
+                                    <button type="button" class="quick-reply-pill" onclick="fillHostQuickReply('Thank you for reaching out! Happy to assist.')">Thank you</button>
+                                </div>
+                                <form class="chat-composer-bar" id="host-reply-form" onsubmit="handleHostReplySubmit(event)">
+                                    <input type="hidden" id="active-conversation-id-input" value="<%= activeConversation._id %>" />
+                                    <input
+                                        type="text"
+                                        id="host-reply-input"
+                                        class="chat-input-box"
+                                        placeholder="Reply to <%= activeGuestName %> regarding <%= activeConversation.listingTitle %>..."
+                                        autocomplete="off"
+                                        required
+                                    />
+                                    <button type="submit" class="btn-send-message" id="host-send-btn">
+                                        <span>Send</span>
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                                    </button>
+                                </form>
+                            </div>
+                        <% } else { %>
+                            <div class="chat-placeholder-state" id="chat-placeholder-state">
+                                <div class="spotlight-card">
+                                    <div style="margin-bottom: 12px;">
+                                        <button type="button" class="mobile-back-btn" onclick="setMobileView('guests')">← Back to Guests</button>
+                                    </div>
+                                    <% if (selectedListing) { %>
+                                        <img
+                                            src="<%= selectedListing.thumbnail %>"
+                                            alt="<%= selectedListing.title %>"
+                                            class="spotlight-thumb"
+                                            onerror="this.src='/images/isometric-house.jpg'"
+                                        />
+                                        <div style="margin-bottom: 8px;">
+                                            <span class="category-pill" style="margin-bottom: 0;"><%= selectedListing.categoryLabel %></span>
+                                        </div>
+                                        <h3 class="spotlight-title"><%= selectedListing.title %></h3>
+                                        <p class="spotlight-sub">
+                                            Ready for guest inquiries. When guests message about this <%= selectedListing.categoryLabel.toLowerCase() %>, their threads, unread badges, and read receipts will open here.
+                                        </p>
+                                        <div class="spotlight-actions">
+                                            <a href="<%= selectedListing.viewUrl %>" class="btn-action-primary">View <%= selectedListing.categoryLabel %></a>
+                                            <a href="/host/calendar" class="btn-action-secondary">Manage Calendar</a>
+                                        </div>
+                                    <% } else { %>
+                                        <div class="spotlight-icon-ring">
+                                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                                        </div>
+                                        <h3 class="spotlight-title">Select a listing</h3>
+                                        <p class="spotlight-sub">
+                                            Choose any Property, Experience, or Service on the left to view guest conversations.
+                                        </p>
+                                    <% } %>
+                                </div>
+                            </div>
+                        <% } %>
+                    </div>
                 </section>
-            <% } %>
-        </div>
+            </div>
+        </main>
+    <% } %>
 
-        <script src="/socket.io/socket.io.js"></script>
-        <script>
-            // Scroll chat to bottom
-            const chatBox = document.getElementById('chat-messages-box');
-            if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+    <%- include("../partials/03_footer.ejs") %>
 
-            function filterThreads(query) {
-                const term = (query || '').toLowerCase().trim();
-                const items = document.querySelectorAll('.thread-item');
-                items.forEach(item => {
-                    const name = item.querySelector('.thread-guest-name')?.textContent?.toLowerCase() || '';
-                    const title = item.querySelector('.thread-listing-title')?.textContent?.toLowerCase() || '';
-                    item.style.display = (name.includes(term) || title.includes(term)) ? 'flex' : 'none';
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        (function () {
+            const HOST_USER_ID = "<%= user ? user._id : '' %>";
+            const HOST_USER_NAME = <%- JSON.stringify(user ? user.name : 'Host') %>;
+
+            let activeListingType = <%- JSON.stringify(selectedListing ? selectedListing.listingType : '') %>;
+            let activeListingId = <%- JSON.stringify(selectedListing ? selectedListing.listingId : '') %>;
+            let activeConvId = <%- JSON.stringify(activeConversation ? activeConversation._id : '') %>;
+            let activeCategoryTab = 'all';
+            let activeChatsOnly = false;
+
+            const renderedMsgIds = new Set(
+                Array.from(document.querySelectorAll('#chat-messages-box [data-msg-id]'))
+                    .map(el => el.getAttribute('data-msg-id'))
+                    .filter(Boolean)
+            );
+
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function formatTime(dt) {
+                if (!dt) return '';
+                return new Date(dt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+
+            function formatShortDate(dt) {
+                if (!dt) return '';
+                return new Date(dt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+            }
+
+            function scrollChatToBottom() {
+                const box = document.getElementById('chat-messages-box');
+                if (box) box.scrollTop = box.scrollHeight;
+            }
+            scrollChatToBottom();
+
+            window.setMobileView = function (view) {
+                const grid = document.getElementById('host-inbox-grid');
+                if (grid) grid.setAttribute('data-mobile-view', view);
+            };
+
+            window.toggleCategorySection = function (btn) {
+                const group = btn.closest('.cat-group');
+                if (group) group.classList.toggle('is-collapsed');
+            };
+
+            window.switchCategoryTab = function (cat) {
+                activeCategoryTab = cat || 'all';
+                document.querySelectorAll('.cat-pill-tab').forEach(btn => {
+                    btn.classList.toggle('active', btn.getAttribute('data-tab-cat') === activeCategoryTab);
+                });
+                document.querySelectorAll('.cat-group').forEach(group => {
+                    const gCat = group.getAttribute('data-category');
+                    const show = activeCategoryTab === 'all' || gCat === activeCategoryTab;
+                    group.classList.toggle('is-hidden-by-tab', !show);
+                    if (show && activeCategoryTab !== 'all') {
+                        group.classList.remove('is-collapsed');
+                    }
+                });
+                applyListingFilters();
+            };
+
+            window.toggleActiveOnlyFilter = function () {
+                activeChatsOnly = !activeChatsOnly;
+                const btn = document.getElementById('active-only-toggle');
+                if (btn) btn.classList.toggle('is-active', activeChatsOnly);
+                applyListingFilters();
+            };
+
+            window.applyListingFilters = function () {
+                const q = (document.getElementById('listing-search-input')?.value || '').toLowerCase().trim();
+                const hasFilter = Boolean(q || activeChatsOnly);
+                document.querySelectorAll('.cat-group').forEach(group => {
+                    const gCat = group.getAttribute('data-category');
+                    if (hasFilter) {
+                        group.classList.remove('is-collapsed');
+                    } else if (activeCategoryTab === 'all' && gCat !== activeListingType) {
+                        group.classList.add('is-collapsed');
+                    }
+                });
+                document.querySelectorAll('.listing-nav-card').forEach(card => {
+                    const title = card.getAttribute('data-listing-title') || '';
+                    const convCount = Number(card.getAttribute('data-conv-count')) || 0;
+                    const matchesText = !q || title.includes(q);
+                    const matchesActive = !activeChatsOnly || convCount > 0;
+                    card.style.display = (matchesText && matchesActive) ? 'flex' : 'none';
+                });
+            };
+
+            window.filterHostListings = window.applyListingFilters;
+
+            window.fillHostQuickReply = function (text) {
+                const input = document.getElementById('host-reply-input');
+                if (input) {
+                    input.value = text;
+                    input.focus();
+                }
+            };
+
+            function updateBadgeCount(el, count) {
+                if (!el) return;
+                const val = Math.max(0, Number(count) || 0);
+                el.textContent = el.id === 'host-total-unread' ? `${val} unread` : String(val);
+                el.classList.toggle('is-zero', val === 0);
+            }
+
+            function recalculateTotalUnread() {
+                let total = 0;
+                const catUnread = { property: 0, experience: 0, service: 0 };
+                document.querySelectorAll('.listing-unread-pill').forEach(pill => {
+                    const val = Number(pill.textContent) || 0;
+                    total += val;
+                    const key = pill.getAttribute('data-listing-unread') || '';
+                    const cat = key.split(':')[0];
+                    if (catUnread[cat] !== undefined) catUnread[cat] += val;
+                });
+                updateBadgeCount(document.getElementById('host-total-unread'), total);
+                ['property', 'experience', 'service'].forEach(cat => {
+                    const tab = document.querySelector(`.cat-pill-tab[data-tab-cat="${cat}"]`);
+                    if (tab) tab.classList.toggle('has-unread', catUnread[cat] > 0);
                 });
             }
 
-            <% if (user) { %>
-            const socket = io();
-            const currentUserId = "<%= user._id %>";
-            const activeConvId = "<%= activeConversation ? activeConversation._id : '' %>";
+            let currentSelectedListingObj = <%- JSON.stringify(selectedListing || null) %>;
 
-            socket.on('connect', () => {
-                socket.emit('join_user', currentUserId);
-                if (activeConvId) {
-                    socket.emit('join_conversation', activeConvId);
-                }
-            });
+            function clearUrlParams() {
+                try {
+                    if (window.location.search) {
+                        window.history.replaceState({}, '', window.location.pathname);
+                    }
+                } catch {}
+            }
 
-            socket.on('new_message', (data) => {
-                if (data.conversationId === activeConvId && chatBox) {
-                    const bubble = document.createElement('div');
-                    const isHost = data.message.senderRole === 'host';
-                    bubble.className = `bubble-row ${isHost ? 'host-bubble-row' : 'guest-bubble-row'}`;
-                    const timeStr = new Date(data.message.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                    bubble.innerHTML = `
-                        <div class="bubble-box">
-                            ${data.message.text}
-                            <span class="bubble-time">${timeStr}</span>
+            function renderGuestConversationsColumn(listing, conversations) {
+                const headerEl = document.getElementById('guests-col-header');
+                const listEl = document.getElementById('guest-conversations-list');
+                if (!headerEl || !listEl || !listing) return;
+
+                headerEl.innerHTML = `
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                        <button type="button" class="mobile-back-btn" onclick="setMobileView('listings')">← Listings</button>
+                    </div>
+                    <div class="selected-listing-card-hdr">
+                        <img src="${escapeHtml(listing.thumbnail)}" alt="${escapeHtml(listing.title)}" class="selected-listing-thumb" onerror="this.src='/images/isometric-house.jpg'" />
+                        <div class="selected-listing-info">
+                            <div class="category-pill">${escapeHtml(listing.categoryLabel)}</div>
+                            <div class="selected-listing-name">${escapeHtml(listing.title)}</div>
+                        </div>
+                    </div>
+                    <div class="guest-list-sub-row">
+                        <span>${conversations.length} ${conversations.length === 1 ? 'guest conversation' : 'guest conversations'}</span>
+                        <a href="${escapeHtml(listing.viewUrl)}" class="guest-list-link">Open listing ↗</a>
+                    </div>
+                `;
+
+                if (!conversations || conversations.length === 0) {
+                    listEl.innerHTML = `
+                        <div class="guests-empty-card">
+                            <div class="guests-empty-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                            </div>
+                            <div class="guests-empty-title">Inbox quiet here</div>
+                            <div class="guests-empty-text">No guests have messaged about <strong>${escapeHtml(listing.title)}</strong> yet. New inquiries for this listing will appear right here.</div>
                         </div>
                     `;
-                    chatBox.appendChild(bubble);
-                    chatBox.scrollTop = chatBox.scrollHeight;
+                    return;
                 }
-            });
-            <% } %>
-        </script>
-    <% } %>
 
-    <!-- Global Luxury Footer -->
-    <%- include("../partials/03_footer.ejs") %>
+                listEl.innerHTML = conversations.map(conv => {
+                    const guestName = conv.guest ? conv.guest.name : 'StayNest Guest';
+                    const guestPhoto = conv.guest && conv.guest.profilePhoto ? conv.guest.profilePhoto : '';
+                    const guestInitial = escapeHtml(guestName.charAt(0).toUpperCase());
+                    const avatarHtml = guestPhoto
+                        ? `<img src="${escapeHtml(guestPhoto)}" alt="${guestInitial}" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='flex';" /><span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;">${guestInitial}</span>`
+                        : guestInitial;
+                    const isActive = conv._id === activeConvId;
+                    const unread = Number(conv.unreadCount) || 0;
+                    return `
+                        <button
+                            type="button"
+                            class="guest-thread-btn ${isActive ? 'active' : ''} ${unread > 0 ? 'has-unread' : ''}"
+                            data-conv-id="${escapeHtml(conv._id)}"
+                            onclick="selectGuestConversation('${escapeHtml(conv._id)}')"
+                        >
+                            <div class="avatar-circle">${avatarHtml}</div>
+                            <div class="guest-thread-content">
+                                <div class="guest-thread-top">
+                                    <span class="guest-thread-name">${escapeHtml(guestName)}</span>
+                                    <span class="guest-thread-time">${escapeHtml(formatShortDate(conv.lastMessageAt))}</span>
+                                </div>
+                                <div class="guest-thread-bottom">
+                                    <span class="guest-thread-snippet">${escapeHtml(conv.lastMessage || 'New conversation')}</span>
+                                    <span class="unread-pill conv-unread-pill ${unread > 0 ? '' : 'is-zero'}" data-conv-unread="${escapeHtml(conv._id)}">${unread}</span>
+                                </div>
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            function renderEmptyChatPlaceholder(listing) {
+                const panel = document.getElementById('chat-panel-container');
+                if (!panel) return;
+                if (!listing) {
+                    panel.innerHTML = `
+                        <div class="chat-placeholder-state">
+                            <div class="spotlight-card">
+                                <div class="spotlight-icon-ring">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                                </div>
+                                <h3 class="spotlight-title">Select a listing</h3>
+                                <p class="spotlight-sub">Choose any Property, Experience, or Service on the left to view guest conversations.</p>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+                panel.innerHTML = `
+                    <div class="chat-placeholder-state">
+                        <div class="spotlight-card">
+                            <div style="margin-bottom:12px;">
+                                <button type="button" class="mobile-back-btn" onclick="setMobileView('guests')">← Back to Guests</button>
+                            </div>
+                            <img src="${escapeHtml(listing.thumbnail)}" alt="${escapeHtml(listing.title)}" class="spotlight-thumb" onerror="this.src='/images/isometric-house.jpg'" />
+                            <div style="margin-bottom:8px;">
+                                <span class="category-pill" style="margin-bottom:0;">${escapeHtml(listing.categoryLabel)}</span>
+                            </div>
+                            <h3 class="spotlight-title">${escapeHtml(listing.title)}</h3>
+                            <p class="spotlight-sub">
+                                Ready for guest inquiries. When guests message about this ${escapeHtml((listing.categoryLabel || 'listing').toLowerCase())}, their threads, unread badges, and read receipts will open here.
+                            </p>
+                            <div class="spotlight-actions">
+                                <a href="${escapeHtml(listing.viewUrl)}" class="btn-action-primary">View ${escapeHtml(listing.categoryLabel)}</a>
+                                <a href="/host/calendar" class="btn-action-secondary">Manage Calendar</a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderChatWorkspace(conv) {
+                const panel = document.getElementById('chat-panel-container');
+                if (!panel || !conv) return;
+
+                const guestName = conv.guest ? conv.guest.name : 'StayNest Guest';
+                const guestPhoto = conv.guest && conv.guest.profilePhoto ? conv.guest.profilePhoto : '';
+                const guestInitial = escapeHtml(guestName.charAt(0).toUpperCase());
+                const avatarHtml = guestPhoto
+                    ? `<img src="${escapeHtml(guestPhoto)}" alt="${guestInitial}" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='flex';" /><span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;">${guestInitial}</span>`
+                    : guestInitial;
+
+                renderedMsgIds.clear();
+                const messagesHtml = (conv.messages || []).map(msg => {
+                    if (msg._id) renderedMsgIds.add(String(msg._id));
+                    const isHost = msg.senderRole === 'host';
+                    const receiptHtml = isHost
+                        ? `<span class="read-receipt-tag ${msg.read ? 'is-seen' : ''}">${msg.read ? '✓✓ Seen' : '✓ Sent'}</span>`
+                        : '';
+                    return `
+                        <div class="bubble-row ${isHost ? 'host-bubble-row' : 'guest-bubble-row'}" data-msg-id="${escapeHtml(msg._id || '')}">
+                            <div class="bubble-box">
+                                <div>${escapeHtml(msg.text)}</div>
+                                <div class="bubble-footer">
+                                    <span>${escapeHtml(formatTime(msg.createdAt))}</span>
+                                    ${receiptHtml}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                panel.innerHTML = `
+                    <header class="chat-header" id="chat-header">
+                        <div class="chat-header-left">
+                            <button type="button" class="mobile-back-btn" onclick="setMobileView('guests')">← Guests</button>
+                            <div class="avatar-circle">${avatarHtml}</div>
+                            <div style="min-width:0;">
+                                <div class="chat-guest-name">
+                                    <span id="chat-guest-name">${escapeHtml(guestName)}</span>
+                                    <span id="chat-typing-indicator" class="typing-status-badge">Typing...</span>
+                                </div>
+                                <div class="chat-listing-context">
+                                    <img id="chat-listing-thumb" src="${escapeHtml(conv.listingThumbnail)}" alt="${escapeHtml(conv.listingTitle)}" onerror="this.src='/images/isometric-house.jpg'" />
+                                    <span class="chat-listing-context-title" id="chat-listing-title">${escapeHtml(conv.listingTitle)}</span>
+                                    <span style="color:var(--text-muted);font-size:12px;">&middot;</span>
+                                    <span class="category-pill" style="margin-bottom:0;" id="chat-listing-cat">${escapeHtml(conv.categoryLabel)}</span>
+                                </div>
+                            </div>
+                        </div>
+                                <div class="chat-header-actions">
+                                    <a href="${escapeHtml(conv.listingUrl)}" class="view-listing-btn" id="chat-view-listing-link">View ${escapeHtml(conv.categoryLabel)} ↗</a>
+                                    <button type="button" class="btn-close-chat" onclick="closeActiveChat()" title="Close chat">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                    </button>
+                                </div>
+                    </header>
+                    <div class="chat-messages-area" id="chat-messages-box">${messagesHtml}</div>
+                    <div class="composer-dock">
+                        <div class="quick-replies-strip">
+                            <button type="button" class="quick-reply-pill" onclick="fillHostQuickReply('Namaste! Yes, this listing is available for your dates.')">Available for dates</button>
+                            <button type="button" class="quick-reply-pill" onclick="fillHostQuickReply('Check-in starts at 2:00 PM. Let me know your arrival time!')">Check-in timings</button>
+                            <button type="button" class="quick-reply-pill" onclick="fillHostQuickReply('Thank you for reaching out! Happy to assist.')">Thank you</button>
+                        </div>
+                        <form class="chat-composer-bar" id="host-reply-form" onsubmit="handleHostReplySubmit(event)">
+                            <input type="hidden" id="active-conversation-id-input" value="${escapeHtml(conv._id)}" />
+                            <input
+                                type="text"
+                                id="host-reply-input"
+                                class="chat-input-box"
+                                placeholder="Reply to ${escapeHtml(guestName)} regarding ${escapeHtml(conv.listingTitle)}..."
+                                autocomplete="off"
+                                required
+                            />
+                            <button type="submit" class="btn-send-message" id="host-send-btn">
+                                <span>Send</span>
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                            </button>
+                        </form>
+                    </div>
+                `;
+
+                bindComposerTypingEvents();
+                scrollChatToBottom();
+            }
+
+            function appendBubbleToActiveChat(msg) {
+                const box = document.getElementById('chat-messages-box');
+                if (!box || !msg) return;
+                const msgId = msg._id ? String(msg._id) : '';
+                if (msgId && renderedMsgIds.has(msgId)) return;
+                if (msgId) renderedMsgIds.add(msgId);
+
+                const isHost = msg.senderRole === 'host';
+                const row = document.createElement('div');
+                row.className = `bubble-row ${isHost ? 'host-bubble-row' : 'guest-bubble-row'}`;
+                if (msgId) row.setAttribute('data-msg-id', msgId);
+
+                const receiptHtml = isHost
+                    ? `<span class="read-receipt-tag ${msg.read ? 'is-seen' : ''}">${msg.read ? '✓✓ Seen' : '✓ Sent'}</span>`
+                    : '';
+
+                row.innerHTML = `
+                    <div class="bubble-box">
+                        <div>${escapeHtml(msg.text)}</div>
+                        <div class="bubble-footer">
+                            <span>${escapeHtml(formatTime(msg.createdAt))}</span>
+                            ${receiptHtml}
+                        </div>
+                    </div>
+                `;
+                box.appendChild(row);
+                scrollChatToBottom();
+            }
+
+            window.closeActiveChat = function () {
+                activeConvId = '';
+                document.querySelectorAll('.guest-thread-btn').forEach(btn => btn.classList.remove('active'));
+                renderEmptyChatPlaceholder(currentSelectedListingObj);
+                setMobileView(currentSelectedListingObj ? 'guests' : 'listings');
+                clearUrlParams();
+            };
+
+            window.selectHostListing = async function (listingType, listingId) {
+                activeListingType = listingType;
+                activeListingId = listingId;
+                activeConvId = '';
+
+                document.querySelectorAll('.listing-nav-card').forEach(btn => {
+                    const match = btn.getAttribute('data-listing-type') === listingType && btn.getAttribute('data-listing-id') === listingId;
+                    btn.classList.toggle('active', match);
+                });
+
+                try {
+                    const res = await fetch(`/host/api/messages/listing/${encodeURIComponent(listingType)}/${encodeURIComponent(listingId)}`);
+                    const data = await res.json();
+                    if (!data.success) return;
+
+                    currentSelectedListingObj = data.selectedListing;
+                    const guests = data.guestConversations || [];
+                    renderGuestConversationsColumn(data.selectedListing, guests);
+                    renderEmptyChatPlaceholder(data.selectedListing);
+                    setMobileView('guests');
+                    clearUrlParams();
+                } catch (err) {
+                    console.error('Error loading listing conversations:', err);
+                }
+            };
+
+            window.selectGuestConversation = async function (conversationId, opts = {}) {
+                if (!conversationId) return;
+                activeConvId = conversationId;
+
+                document.querySelectorAll('.guest-thread-btn').forEach(btn => {
+                    const isMatch = btn.getAttribute('data-conv-id') === conversationId;
+                    btn.classList.toggle('active', isMatch);
+                    if (isMatch) btn.classList.remove('has-unread');
+                });
+
+                const convPill = document.querySelector(`[data-conv-unread="${CSS.escape(conversationId)}"]`);
+                const cleared = convPill ? (Number(convPill.textContent) || 0) : 0;
+                if (convPill) updateBadgeCount(convPill, 0);
+
+                if (cleared > 0 && activeListingType && activeListingId) {
+                    const listingPill = document.querySelector(`[data-listing-unread="${CSS.escape(activeListingType + ':' + activeListingId)}"]`);
+                    if (listingPill) {
+                        const prevListingCount = Number(listingPill.textContent) || 0;
+                        updateBadgeCount(listingPill, Math.max(0, prevListingCount - cleared));
+                        recalculateTotalUnread();
+                    }
+                }
+
+                try {
+                    const res = await fetch(`/host/api/messages/conversation/${encodeURIComponent(conversationId)}`);
+                    const data = await res.json();
+                    if (!data.success || !data.conversation) return;
+
+                    renderChatWorkspace(data.conversation);
+                    clearUrlParams();
+                    if (socket) socket.emit('join_conversation', data.conversation._id);
+                    if (!opts.keepMobileView) {
+                        setMobileView('chat');
+                    }
+                } catch (err) {
+                    console.error('Error opening guest conversation:', err);
+                }
+            };
+
+            window.handleHostReplySubmit = async function (e) {
+                e.preventDefault();
+                const input = document.getElementById('host-reply-input');
+                const btn = document.getElementById('host-send-btn');
+                const convId = document.getElementById('active-conversation-id-input')?.value || activeConvId;
+                const text = input ? input.value.trim() : '';
+                if (!text || !convId) return;
+
+                if (btn) btn.disabled = true;
+                try {
+                    const res = await fetch('/host/messages/reply', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                        },
+                        body: JSON.stringify({ conversationId: convId, messageText: text }),
+                    });
+                    const data = await res.json();
+                    if (data.success && data.message) {
+                        if (input) input.value = '';
+                        appendBubbleToActiveChat(data.message);
+                        const snippet = document.querySelector(`.guest-thread-btn[data-conv-id="${CSS.escape(convId)}"] .guest-thread-snippet`);
+                        if (snippet) snippet.textContent = data.message.text;
+                        if (socket) socket.emit('stop_typing', { conversationId: convId });
+                    }
+                } catch (err) {
+                    console.error('Error sending host reply:', err);
+                } finally {
+                    if (btn) btn.disabled = false;
+                    if (input) input.focus();
+                }
+            };
+
+            let typingTimer = null;
+            function bindComposerTypingEvents() {
+                const input = document.getElementById('host-reply-input');
+                if (!input || !socket) return;
+                input.addEventListener('input', () => {
+                    if (!activeConvId) return;
+                    socket.emit('typing', { conversationId: activeConvId, name: HOST_USER_NAME, role: 'host' });
+                    clearTimeout(typingTimer);
+                    typingTimer = setTimeout(() => {
+                        socket.emit('stop_typing', { conversationId: activeConvId });
+                    }, 1800);
+                });
+            }
+
+            // ── Real-time Socket.io Integration ──
+            const socket = HOST_USER_ID ? io() : null;
+            if (socket) {
+                socket.on('connect', () => {
+                    socket.emit('join_user', HOST_USER_ID);
+                    if (activeConvId) socket.emit('join_conversation', activeConvId);
+                });
+
+                socket.on('new_message', async (data) => {
+                    if (!data || !data.message) return;
+                    if (String(data.conversationId) === String(activeConvId)) {
+                        appendBubbleToActiveChat(data.message);
+                        const typingBadge = document.getElementById('chat-typing-indicator');
+                        if (typingBadge) typingBadge.classList.remove('is-visible');
+
+                        if (data.message.senderRole === 'guest') {
+                            try {
+                                await fetch(`/host/api/messages/conversation/${encodeURIComponent(activeConvId)}/read`, {
+                                    method: 'POST',
+                                    headers: { 'Accept': 'application/json' },
+                                });
+                            } catch {}
+                        }
+                    }
+                });
+
+                socket.on('incoming_message_notification', (data) => {
+                    if (!data || data.senderRole !== 'guest') return;
+                    const convId = String(data.conversationId || '');
+                    const lType = data.listingType || 'property';
+                    const lId = String(data.listingId || '');
+
+                    if (convId !== String(activeConvId)) {
+                        if (lType && lId) {
+                            const lPill = document.querySelector(`[data-listing-unread="${CSS.escape(lType + ':' + lId)}"]`);
+                            if (lPill) {
+                                updateBadgeCount(lPill, (Number(lPill.textContent) || 0) + 1);
+                                recalculateTotalUnread();
+                            }
+                        }
+                        const convBtn = document.querySelector(`.guest-thread-btn[data-conv-id="${CSS.escape(convId)}"]`);
+                        if (convBtn) {
+                            convBtn.classList.add('has-unread');
+                            const snippet = convBtn.querySelector('.guest-thread-snippet');
+                            if (snippet) snippet.textContent = data.text || '';
+                            const cPill = convBtn.querySelector('.conv-unread-pill');
+                            if (cPill) updateBadgeCount(cPill, (Number(cPill.textContent) || 0) + 1);
+                        } else if (lType === activeListingType && lId === activeListingId) {
+                            selectHostListing(lType, lId);
+                        }
+                    } else {
+                        const convBtn = document.querySelector(`.guest-thread-btn[data-conv-id="${CSS.escape(convId)}"]`);
+                        if (convBtn) {
+                            const snippet = convBtn.querySelector('.guest-thread-snippet');
+                            if (snippet) snippet.textContent = data.text || '';
+                        }
+                    }
+                });
+
+                socket.on('messages_read', (data) => {
+                    if (!data || String(data.conversationId) !== String(activeConvId) || data.readerRole !== 'guest') return;
+                    document.querySelectorAll('#chat-messages-box .host-bubble-row .read-receipt-tag').forEach(tag => {
+                        tag.textContent = '✓✓ Seen';
+                        tag.classList.add('is-seen');
+                    });
+                });
+
+                socket.on('user_typing', (data) => {
+                    if (!data || String(data.conversationId) !== String(activeConvId) || data.role === 'host') return;
+                    const badge = document.getElementById('chat-typing-indicator');
+                    if (badge) badge.classList.add('is-visible');
+                });
+
+                socket.on('user_stop_typing', (data) => {
+                    if (!data || String(data.conversationId) !== String(activeConvId)) return;
+                    const badge = document.getElementById('chat-typing-indicator');
+                    if (badge) badge.classList.remove('is-visible');
+                });
+
+                bindComposerTypingEvents();
+            }
+        })();
+    </script>
 </body>
 </html>

@@ -1,0 +1,331 @@
+<% const isSvc = (typeof isService !== 'undefined' && isService); %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanks for your submission | StayNest <%= isSvc ? 'Services' : 'Experiences' %></title>
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #121212;
+            --bg-light: #F4F7F9;
+            --text-dark: #222222;
+            --text-light: #FFFFFF;
+            --text-muted: #717171;
+            --gold-accent: #D4AF6A;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            background-color: var(--bg-dark);
+            transition: background-color 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body.celebrate-active {
+            background-color: var(--bg-light);
+            background-image: radial-gradient(circle at 80% 30%, rgba(212, 175, 106, 0.08), transparent 60%);
+        }
+
+        /* ── Top Header (Logo only) ── */
+        .celebration-header {
+            width: 100%;
+            height: 80px;
+            padding: 0 44px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: transparent;
+        }
+
+        .brand-logo-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .brand-logo-link:hover {
+            transform: scale(1.05);
+        }
+
+        .brand-logo-svg path {
+            stroke: #FFFFFF;
+            transition: stroke 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body.celebrate-active .brand-logo-svg path {
+            stroke: #222222;
+        }
+
+        /* ── Main Stage (2 Columns: Left Message, Right Tilted Card) ── */
+        .celebration-stage {
+            flex: 1 1 0;
+            width: 100%;
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 40px 36px 120px 36px;
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 70px;
+            align-items: center;
+        }
+
+        /* ── Left Column: Heading & Explanation ── */
+        .celebration-left-col {
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body.celebrate-active .celebration-left-col {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .celebrate-title {
+            font-size: 54px;
+            font-weight: 700;
+            color: var(--text-dark);
+            letter-spacing: -0.025em;
+            line-height: 1.1;
+            max-width: 520px;
+        }
+
+        .celebrate-subtitle {
+            font-size: 17px;
+            font-weight: 400;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-top: 20px;
+            max-width: 460px;
+        }
+
+        /* ── Right Column: Floating Preview Card ── */
+        .celebration-right-col {
+            display: flex;
+            justify-content: center;
+            position: relative;
+        }
+
+        .celebration-card {
+            width: 100%;
+            max-width: 320px;
+            background: #FFFFFF;
+            border-radius: 24px;
+            padding: 12px 14px 28px 14px;
+            position: relative;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+            transform: rotate(0deg) scale(1);
+            transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+            user-select: none;
+        }
+
+        body.celebrate-active .celebration-card {
+            transform: rotate(3.2deg) scale(1.02);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12), 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .card-cover-photo {
+            width: 100%;
+            height: 154px;
+            border-radius: 18px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .card-avatar-badge {
+            position: absolute;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            top: 166px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #DFF1E6;
+            color: #143528;
+            font-size: 18px;
+            font-weight: 700;
+            border: 3px solid #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+            text-transform: uppercase;
+            z-index: 5;
+        }
+
+        .card-experience-title {
+            font-size: 21px;
+            font-weight: 700;
+            color: #222222;
+            text-align: center;
+            line-height: 1.25;
+            letter-spacing: -0.015em;
+            margin-top: 28px;
+            padding: 0 10px;
+        }
+
+        /* ── Fixed Bottom Footer (Done button) ── */
+        .celebration-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 84px;
+            padding: 0 48px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            background: transparent;
+            z-index: 50;
+            pointer-events: none;
+        }
+
+        .btn-done {
+            height: 48px;
+            padding: 0 36px;
+            border-radius: 8px;
+            background: #222222;
+            color: #FFFFFF;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: none;
+            opacity: 0;
+            transform: translateY(14px);
+            transition: opacity 0.55s ease 0.3s, transform 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.3s, background 0.2s;
+            pointer-events: auto;
+        }
+
+        body.celebrate-active .btn-done {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .btn-done:hover {
+            background: #000000;
+            transform: scale(1.02);
+        }
+
+        @media (max-width: 900px) {
+            .celebration-stage {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+            .celebration-right-col {
+                order: -1;
+            }
+            .celebrate-title {
+                font-size: 38px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── Header Bar ── -->
+    <header class="celebration-header">
+        <a href="/host" class="brand-logo-link" aria-label="StayNest Dashboard">
+            <svg class="brand-logo-svg" width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M17 5L5 15V27C5 27.5523 5.44772 28 6 28H13V20H21V28H28C28.5523 28 29 27.5523 29 27V15L17 5Z" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+                <circle cx="17" cy="14" r="2.5" fill="#D4AF6A"/>
+            </svg>
+        </a>
+    </header>
+
+    <!-- ── Main Content Area ── -->
+    <main class="celebration-stage">
+        
+        <!-- Left: Thanks message & Timeline note -->
+        <div class="celebration-left-col">
+            <h1 class="celebrate-title">
+                Thanks for your submission
+            </h1>
+            <p class="celebrate-subtitle">
+                We’ll let you know in a few days if your listing has been approved. It will be published one week later.
+            </p>
+        </div>
+
+        <!-- Right: Floating Tilted Card Preview -->
+        <%
+            const fallbackCategoryImgs = {
+                'Art and design': 'https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=600&q=80',
+                'Food and drink': 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=600&q=80',
+                'Fitness and wellness': 'https://images.unsplash.com/photo-1545205597-3d9d02c29597?auto=format&fit=crop&w=600&q=80',
+                'History and culture': 'https://images.unsplash.com/photo-1518684079-3c830dcef090?auto=format&fit=crop&w=600&q=80',
+                'Nature and outdoors': 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80',
+                'Catering': 'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=600&q=80',
+                'Chef': 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=600&q=80',
+                'Hairstyling': 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=600&q=80',
+                'Make-up': 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=600&q=80',
+                'Massage': 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=600&q=80',
+                'Personal training': 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&w=600&q=80',
+                'Photography': 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=600&q=80',
+                'Prepared meals': 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80',
+                'Spa treatments': 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=600&q=80',
+            };
+            const celebCoverImg = (experience.photos && experience.photos.length > 0) ? experience.photos[0] : (fallbackCategoryImgs[experience.category] || fallbackCategoryImgs['Art and design']);
+        %>
+        <div class="celebration-right-col">
+            <div class="celebration-card">
+                <img src="<%= celebCoverImg %>" alt="Cover photo" class="card-cover-photo">
+
+                <div class="card-avatar-badge">
+                    <%= (user && user.name) ? user.name.trim().charAt(0).toUpperCase() : 'L' %>
+                </div>
+
+                <h3 class="card-experience-title">
+                    <%= experience.title || (experience.category + (isSvc ? ' service' : ' experience')) %>
+                </h3>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ── Fixed Bottom Footer (Done Button) ── -->
+    <footer class="celebration-footer">
+        <a href="/host/listings" class="btn-done">
+            Done
+        </a>
+    </footer>
+
+    <script>
+        // Phase 1 -> Phase 2 Animation
+        // Starts in dark mode with right card (Screenshot 1).
+        // After 650ms, blooms into celebration light mode with "Thanks for your submission", tilted card, and "Done" button (Screenshot 2).
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                document.body.classList.add('celebrate-active');
+            }, 650);
+        });
+    </script>
+</body>
+</html>

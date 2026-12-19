@@ -1,0 +1,637 @@
+<% const isSvc = (typeof isService !== 'undefined' && isService); %>
+<% const baseRoute = isSvc ? ('/setup/services/' + experience._id) : ('/host/experience/' + experience._id); %>
+<% const aboutRoute = isSvc ? ('/setup/services/' + experience._id + '/host-experience') : ('/host/experience/' + experience._id + '/host'); %>
+<% const exitRoute = isSvc ? '/host/listings' : '/host/today'; %>
+<% const stepDisplay = isSvc ? 'Step 4 of 6' : 'Step 5 of 7'; %>
+<% const minGuestsMax = 30; %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pricing <%= stepDisplay %> - StayNest <%= isSvc ? 'Services' : 'Experiences' %></title>
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark-sidebar: #0B1C14;
+            --bg-sidebar-panel: #121413;
+            --gold-accent: #D4AF6A;
+            --cream-bg: #FAF7F0;
+            --text-dark: #222222;
+            --text-muted: #717171;
+            --border-subtle: #DDDDDD;
+            --border-dark: #222222;
+            --card-hover-bg: #F7F5F0;
+            --pill-inactive: #F2EFE9;
+            --pill-inactive-text: #929292;
+            --danger-red: #C13515;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark-sidebar);
+            color: var(--text-dark);
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Left Sidebar Navigation (Matching screenshots) ── */
+        .sidebar-icon-bar {
+            width: 80px;
+            height: 100vh;
+            background: var(--bg-dark-sidebar);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 0 24px 0;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .sidebar-brand-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .sidebar-brand-logo:hover {
+            transform: scale(1.06);
+        }
+
+        .sidebar-steps-nav {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* Step 1: Avatar Circle (Completed) */
+        .step-avatar-btn {
+            background: transparent;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            position: relative;
+            outline: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        .step-avatar-btn .avatar-ring-outer {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            transition: all 0.25s ease;
+        }
+
+        .step-avatar-btn .avatar-inner-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #DFF1E6;
+            color: #143528;
+            font-size: 19px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .step-avatar-btn:hover .avatar-inner-circle {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        /* Steps Squircle Buttons */
+        .step-squircle-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            color: rgba(255, 255, 255, 0.38);
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .step-squircle-btn:hover {
+            color: #FAF7F0;
+            background: rgba(255, 255, 255, 0.16);
+            transform: scale(1.05);
+        }
+
+        /* Step 2 (Completed): Mini Map Preview */
+        .step-squircle-btn.completed-map {
+            background: #FFFFFF;
+            color: #222222;
+            padding: 2px;
+            overflow: hidden;
+        }
+
+        .sidebar-mini-map-preview {
+            width: 100%;
+            height: 100%;
+            border-radius: 11px;
+            background: #CBE2D4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-mini-map-preview::before {
+            content: '';
+            position: absolute;
+            width: 45px;
+            height: 9px;
+            background: #FFFFFF;
+            transform: rotate(35deg);
+            opacity: 0.85;
+        }
+
+        .mini-map-pin {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #222222;
+            z-index: 2;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+        }
+
+        /* Step 3 (Completed): Cover Photo Thumbnail */
+        .step-squircle-btn.completed-photo {
+            padding: 0;
+            overflow: hidden;
+            background: #FFFFFF;
+        }
+
+        .sidebar-cover-thumb-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 13px;
+            display: block;
+        }
+
+        /* Step 4 (Completed): Itinerary Thumbnail */
+        .step-squircle-btn.completed-itinerary {
+            padding: 0;
+            overflow: hidden;
+            background: #222222;
+            color: #FFFFFF;
+        }
+
+        .sidebar-itinerary-thumb-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 13px;
+            display: block;
+        }
+
+        /* Step 5 (ACTIVE): Pricing Squircle Button with White Ring */
+        .step-squircle-btn.active {
+            color: #FAF7F0;
+            background: rgba(255, 255, 255, 0.16);
+            box-shadow: 0 0 0 2px #FFFFFF;
+        }
+
+        .sidebar-bottom-action {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-sidebar-exit {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.5);
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-sidebar-exit:hover {
+            color: #FAF7F0;
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(1.05);
+        }
+
+        /* ── Main Canvas (White Floating Shell) ── */
+        .main-stage-container {
+            flex-grow: 1;
+            height: calc(100vh - 24px);
+            margin: 12px 12px 12px 0;
+            background-color: #FFFFFF;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px 36px;
+            position: relative;
+            overflow-y: auto;
+            animation: canvasEnter 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes canvasEnter {
+            from { opacity: 0; transform: scale(0.98) translateX(10px); }
+            to { opacity: 1; transform: scale(1) translateX(0); }
+        }
+
+        /* Canvas Header */
+        .canvas-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding-bottom: 8px;
+            position: sticky;
+            top: 0;
+            background: #FFFFFF;
+            z-index: 10;
+        }
+
+        .btn-header-back-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #F2EFE9;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #222222;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-header-back-circle:hover {
+            background: #E5E0D6;
+            transform: scale(1.06);
+        }
+
+        .header-step-indicator {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 14.5px;
+            font-weight: 600;
+            color: #222222;
+            letter-spacing: -0.01em;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .btn-save-exit {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #222222;
+            padding: 8px 18px;
+            border-radius: 24px;
+            border: 1px solid transparent;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-save-exit:hover {
+            background: #F7F5F0;
+            border-color: #E2DBD0;
+        }
+
+        /* ── Main Stage Center (Matching media_1795377621862_493ebf12.png) ── */
+        .guest-count-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 620px;
+            margin: auto;
+            padding: 20px 16px;
+        }
+
+        .guest-count-heading {
+            font-size: 38px;
+            font-weight: 700;
+            color: #222222;
+            text-align: center;
+            letter-spacing: -0.025em;
+            line-height: 1.25;
+            margin-bottom: 48px;
+            max-width: 520px;
+        }
+
+        .stepper-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 32px;
+            user-select: none;
+        }
+
+        .btn-stepper-round {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1.5px solid #C0C0C0;
+            background: #FFFFFF;
+            color: #222222;
+            font-size: 24px;
+            font-weight: 400;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .btn-stepper-round:hover:not(:disabled) {
+            border-color: #222222;
+            background: #F7F5F0;
+            transform: scale(1.05);
+        }
+
+        .btn-stepper-round:disabled {
+            border-color: #E5E5E5;
+            color: #C0C0C0;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .stepper-big-number {
+            font-size: 76px;
+            font-weight: 700;
+            color: #222222;
+            letter-spacing: -0.04em;
+            min-width: 90px;
+            text-align: center;
+            line-height: 1;
+        }
+
+        /* ── Sticky Bottom Footer Action ── */
+        .canvas-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 16px 0 8px 0;
+            border-top: 1px solid #EBEBEB;
+            position: sticky;
+            bottom: 0;
+            background: #FFFFFF;
+            z-index: 10;
+        }
+
+        .btn-footer-next {
+            height: 48px;
+            padding: 0 32px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-left: auto;
+            background: #222222;
+            color: #FFFFFF;
+        }
+
+        .btn-footer-next:hover {
+            background: #000000;
+            transform: scale(1.02);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar-icon-bar {
+                display: none;
+            }
+            .main-stage-container {
+                margin: 0;
+                border-radius: 0;
+                height: 100vh;
+                padding: 16px 20px;
+            }
+            .guest-count-heading {
+                font-size: 28px;
+                margin-bottom: 32px;
+            }
+            .stepper-big-number {
+                font-size: 58px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── Left Sidebar Navigation (Matching screenshots) ── -->
+    <aside class="sidebar-icon-bar">
+        <!-- StayNest Logo Mark -->
+        <a href="/host" class="sidebar-brand-logo" aria-label="StayNest Dashboard">
+            <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M17 5L5 15V27C5 27.5523 5.44772 28 6 28H13V20H21V28H28C28.5523 28 29 27.5523 29 27V15L17 5Z" stroke="#FAF7F0" stroke-width="2.2" stroke-linejoin="round"/>
+                <circle cx="17" cy="14" r="2.5" fill="#D4AF6A"/>
+            </svg>
+        </a>
+
+        <!-- 7 Main Process Step Icons matching screenshots -->
+        <nav class="sidebar-steps-nav" aria-label="Setup Steps">
+            <!-- 1. Profile / About you (COMPLETED) -->
+            <a href="<%= aboutRoute %>" class="step-avatar-btn" data-tooltip="About you">
+                <div class="avatar-ring-outer">
+                    <div class="avatar-inner-circle">
+                        <%= (user && user.name) ? user.name.trim().charAt(0).toUpperCase() : 'L' %>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 2. Location / Venue (COMPLETED - Mini Map Thumbnail) -->
+            <a href="<%= baseRoute %>/location" class="step-squircle-btn completed-map" data-tooltip="Location">
+                <div class="sidebar-mini-map-preview">
+                    <div class="mini-map-pin"></div>
+                </div>
+            </a>
+
+            <!-- 3. Photos (COMPLETED - Cover Photo Thumbnail) -->
+            <a href="<%= baseRoute %>/photos" class="step-squircle-btn completed-photo" data-tooltip="Photos">
+                <% if (experience.photos && experience.photos.length > 0) { %>
+                    <img src="<%= experience.photos[0] %>" alt="Cover photo" class="sidebar-cover-thumb-img">
+                <% } else { %>
+                    <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=80&q=80" alt="Cover photo" class="sidebar-cover-thumb-img">
+                <% } %>
+            </a>
+
+            <!-- 4. Story & Itinerary / Service Offerings (COMPLETED) -->
+            <% const itinArr = (experience.itinerary && experience.itinerary.length > 0) ? experience.itinerary : (experience.offerings || []); %>
+            <a href="<%= baseRoute %>/agenda" class="step-squircle-btn completed-itinerary" data-tooltip="<%= isSvc ? 'Service Offerings' : 'Story & Itinerary' %>">
+                <% if (itinArr && itinArr.length > 0 && itinArr[0].photo) { %>
+                    <img src="<%= itinArr[0].photo %>" alt="Offerings thumbnail" class="sidebar-itinerary-thumb-img">
+                <% } else { %>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                <% } %>
+            </a>
+
+            <!-- 5. Pricing & Availability (ACTIVE - Squircle with White Ring matching Image 1) -->
+            <button type="button" class="step-squircle-btn active" data-tooltip="Pricing & Group Size">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                    <circle cx="12" cy="12" r="2"></circle>
+                    <path d="M6 12h.01M18 12h.01"></path>
+                </svg>
+            </button>
+
+            <!-- 6. Requirements (Squircle) -->
+            <button type="button" class="step-squircle-btn" data-tooltip="Requirements">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                </svg>
+            </button>
+
+            <% if (!isSvc) { %>
+            <!-- 7. Review & Submit (Squircle) -->
+            <button type="button" class="step-squircle-btn" data-tooltip="Review & Submit">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+            </button>
+            <% } %>
+        </nav>
+
+        <!-- Exit / Back button -->
+        <div class="sidebar-bottom-action">
+            <a href="<%= exitRoute %>" class="btn-sidebar-exit" aria-label="Exit setup">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" y1="12" x2="16" y2="12"></line>
+                    <polyline points="11 7 16 12 11 17"></polyline>
+                    <line x1="20" y1="4" x2="20" y2="20"></line>
+                </svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ── Main Canvas (White Floating Shell) ── -->
+    <main class="main-stage-container">
+        <!-- Top Bar Header -->
+        <header class="canvas-header">
+            <a href="<%= baseRoute %>/agenda" class="btn-header-back-circle" aria-label="Go Back">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+            </a>
+
+            <div class="header-step-indicator">
+                Pricing <span style="font-weight: 500; color: #717171;"><%= stepDisplay %></span>
+            </div>
+
+            <button type="button" onclick="handleSaveAndExit()" class="btn-save-exit">
+                Save and exit
+            </button>
+        </header>
+
+        <!-- Main Form Wrapper -->
+        <form id="experience-guest-form" action="<%= baseRoute %>/guest_count" method="POST" style="display: contents;">
+            <input type="hidden" id="maxGroupSizeInput" name="maxGroupSize" value="<%= experience.maxGroupSize || 5 %>">
+
+            <div class="guest-count-stage">
+                <!-- Heading (Image 1) -->
+                <h1 class="guest-count-heading"><%= isSvc ? 'Add your maximum number of guests per booking' : 'Add your maximum number of guests' %></h1>
+
+                <!-- Stepper: − 5 + -->
+                <div class="stepper-container">
+                    <button type="button" id="btn-minus" class="btn-stepper-round" onclick="adjustCount(-1)" aria-label="Decrease guest count">−</button>
+                    <span id="display-guest-count" class="stepper-big-number"><%= experience.maxGroupSize || 5 %></span>
+                    <button type="button" id="btn-plus" class="btn-stepper-round" onclick="adjustCount(1)" aria-label="Increase guest count">+</button>
+                </div>
+            </div>
+
+            <!-- Sticky Bottom Footer Action -->
+            <footer class="canvas-footer">
+                <div></div>
+                <button type="submit" id="btn-next-action" class="btn-footer-next">
+                    Next
+                </button>
+            </footer>
+        </form>
+    </main>
+
+    <script>
+        let currentCount = parseInt(document.getElementById('maxGroupSizeInput').value, 10) || 5;
+        const minCount = 1;
+        const maxCount = 30;
+
+        const displayEl = document.getElementById('display-guest-count');
+        const inputEl = document.getElementById('maxGroupSizeInput');
+        const minusBtn = document.getElementById('btn-minus');
+        const plusBtn = document.getElementById('btn-plus');
+
+        function updateUI() {
+            displayEl.textContent = currentCount;
+            inputEl.value = currentCount;
+            minusBtn.disabled = currentCount <= minCount;
+            plusBtn.disabled = currentCount >= maxCount;
+        }
+
+        function adjustCount(delta) {
+            currentCount = Math.max(minCount, Math.min(maxCount, currentCount + delta));
+            updateUI();
+        }
+
+        async function handleSaveAndExit() {
+            try {
+                await fetch('<%= baseRoute %>/guest_count', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ maxGroupSize: currentCount })
+                });
+            } catch (e) {}
+            window.location.href = '<%= exitRoute %>';
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>

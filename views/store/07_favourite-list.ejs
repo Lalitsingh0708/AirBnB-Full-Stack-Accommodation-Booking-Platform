@@ -285,9 +285,12 @@
                         </div>
                         <div class="card-footer">
                             <div class="price-row">
-                                <span class="price-tag">₹<%= Number(home.housePrice).toLocaleString('en-IN') %> <span class="night-tag">/ night</span></span>
+                                <span class="price-tag">₹<%= Number(home.housePrice).toLocaleString('en-IN') %> <span class="night-tag"><%= home.priceSuffix || '/ night' %></span></span>
+                                <% if (home.listingBadge && home.listingBadge !== 'Stay') { %>
+                                    <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#E9F3EE;color:#143528;"><%= home.listingBadge %></span>
+                                <% } %>
                             </div>
-                            <a href="/homes/<%= home.id %>" class="btn-view-details">
+                            <a href="<%= home.detailUrl || ('/homes/' + home.id) %>" class="btn-view-details">
                                 View Details
                             </a>
                         </div>

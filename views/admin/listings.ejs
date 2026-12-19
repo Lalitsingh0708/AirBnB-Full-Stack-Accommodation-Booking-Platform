@@ -1,0 +1,242 @@
+<section class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title"><%= pageTitle %></h2>
+            <div style="font-size:12px;color:var(--admin-ink-muted);margin-top:2px;">Complete platform inventory moderation, suspension, and restoration controls.</div>
+        </div>
+        <button type="button" class="btn btn-sm" id="listings-refresh-btn">Refresh</button>
+    </div>
+
+    <div class="filter-toolbar">
+        <input type="search" id="list-q" class="control-input" placeholder="Search listing title, city, or host..." style="min-width:220px;flex:1;" />
+        <select id="list-category" class="control-select">
+            <option value="all" <%= presetCategory === 'all' ? 'selected' : '' %>>All Categories</option>
+            <option value="property" <%= presetCategory === 'property' ? 'selected' : '' %>>Properties</option>
+            <option value="experience" <%= presetCategory === 'experience' ? 'selected' : '' %>>Experiences</option>
+            <option value="service" <%= presetCategory === 'service' ? 'selected' : '' %>>Services</option>
+        </select>
+        <select id="list-status" class="control-select">
+            <option value="all" <%= presetStatus === 'all' ? 'selected' : '' %>>All Statuses</option>
+            <option value="DRAFT" <%= presetStatus === 'DRAFT' ? 'selected' : '' %>>Draft</option>
+            <option value="PENDING" <%= presetStatus === 'PENDING' ? 'selected' : '' %>>Pending</option>
+            <option value="UNDER_REVIEW" <%= presetStatus === 'UNDER_REVIEW' ? 'selected' : '' %>>Under Review</option>
+            <option value="CHANGES_REQUIRED" <%= presetStatus === 'CHANGES_REQUIRED' ? 'selected' : '' %>>Changes Required</option>
+            <option value="APPROVED" <%= presetStatus === 'APPROVED' ? 'selected' : '' %>>Approved</option>
+            <option value="REJECTED" <%= presetStatus === 'REJECTED' ? 'selected' : '' %>>Rejected</option>
+            <option value="PUBLISHED" <%= presetStatus === 'PUBLISHED' ? 'selected' : '' %>>Published</option>
+            <option value="SUSPENDED" <%= presetStatus === 'SUSPENDED' ? 'selected' : '' %>>Suspended</option>
+        </select>
+        <select id="list-sort" class="control-select">
+            <option value="updatedAt:desc">Recently Updated</option>
+            <option value="submittedAt:desc">Newest Submitted</option>
+            <option value="title:asc">Title (A-Z)</option>
+            <option value="price:desc">Price (High-Low)</option>
+        </select>
+    </div>
+
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Listing</th>
+                    <th>Category</th>
+                    <th>Host</th>
+                    <th>Location</th>
+                    <th>Pricing</th>
+                    <th>Status</th>
+                    <th style="text-align:right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="all-listings-tbody">
+                <tr><td colspan="7" class="empty-state">Loading listings...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination-bar">
+        <div id="list-page-info">Showing 0 results</div>
+        <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-sm" id="list-prev-btn">Previous</button>
+            <button type="button" class="btn btn-sm" id="list-next-btn">Next</button>
+        </div>
+    </div>
+</section>
+
+<!-- Suspend Listing Modal -->
+<div class="modal-backdrop" id="suspend-modal">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3 class="modal-title">Suspend Listing</h3>
+            <button type="button" class="btn btn-sm" onclick="closeModal('suspend-modal')">Close</button>
+        </div>
+        <div class="modal-body">
+            <p style="margin-top:0;color:#4D535E;">Suspending <strong id="suspend-target-title"></strong> immediately removes it from public search and notifies the host.</p>
+            <div class="form-field">
+                <label for="suspend-reason-input">Suspension Reason (Required)</label>
+                <textarea id="suspend-reason-input" rows="3" placeholder="Specify policy violation, safety concern, or verification failure..."></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn" onclick="closeModal('suspend-modal')">Cancel</button>
+            <button type="button" class="btn btn-danger" id="confirm-suspend-btn">Confirm Suspension</button>
+        </div>
+    </div>
+</div>
+
+<!-- Restore Listing Modal -->
+<div class="modal-backdrop" id="restore-modal">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3 class="modal-title">Restore Suspended Listing</h3>
+            <button type="button" class="btn btn-sm" onclick="closeModal('restore-modal')">Close</button>
+        </div>
+        <div class="modal-body">
+            <p style="margin-top:0;color:#4D535E;">Restore <strong id="restore-target-title"></strong> back to its pre-suspension approved/published state.</p>
+            <div class="form-field">
+                <label for="restore-reason-input">Restoration Notes</label>
+                <textarea id="restore-reason-input" rows="2" placeholder="Optional explanation for audit history..."></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn" onclick="closeModal('restore-modal')">Cancel</button>
+            <button type="button" class="btn btn-success" id="confirm-restore-btn">Confirm Restore</button>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    let page = 1;
+    let totalPages = 1;
+    const urlParams = new URLSearchParams(window.location.search);
+    const hostIdFilter = urlParams.get('hostId') || '';
+    let activeActionTarget = null;
+
+    window.closeModal = (id) => document.getElementById(id).classList.remove('open');
+
+    window.openSuspendModal = (cat, id, title) => {
+        activeActionTarget = { cat, id };
+        document.getElementById('suspend-target-title').textContent = title;
+        document.getElementById('suspend-reason-input').value = '';
+        document.getElementById('suspend-modal').classList.add('open');
+    };
+
+    window.openRestoreModal = (cat, id, title) => {
+        activeActionTarget = { cat, id };
+        document.getElementById('restore-target-title').textContent = title;
+        document.getElementById('restore-reason-input').value = '';
+        document.getElementById('restore-modal').classList.add('open');
+    };
+
+    document.getElementById('confirm-suspend-btn').addEventListener('click', async () => {
+        if (!activeActionTarget) return;
+        const reason = document.getElementById('suspend-reason-input').value.trim();
+        if (!reason) return window.adminToast('Suspension reason is required.', true);
+        try {
+            await window.adminApi(`/admin/api/listings/${activeActionTarget.cat}/${activeActionTarget.id}/suspend`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reason }),
+            });
+            closeModal('suspend-modal');
+            window.adminToast('Listing suspended.');
+            window.refreshSidebarCounts();
+            loadListings();
+        } catch (err) {
+            window.adminToast(err.message, true);
+        }
+    });
+
+    document.getElementById('confirm-restore-btn').addEventListener('click', async () => {
+        if (!activeActionTarget) return;
+        const reason = document.getElementById('restore-reason-input').value.trim();
+        try {
+            await window.adminApi(`/admin/api/listings/${activeActionTarget.cat}/${activeActionTarget.id}/restore`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reason }),
+            });
+            closeModal('restore-modal');
+            window.adminToast('Listing restored.');
+            window.refreshSidebarCounts();
+            loadListings();
+        } catch (err) {
+            window.adminToast(err.message, true);
+        }
+    });
+
+    async function loadListings() {
+        const tbody = document.getElementById('all-listings-tbody');
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Loading listings...</td></tr>';
+        const [sortBy, sortDir] = document.getElementById('list-sort').value.split(':');
+        const params = new URLSearchParams({
+            category: document.getElementById('list-category').value,
+            status: document.getElementById('list-status').value,
+            q: document.getElementById('list-q').value.trim(),
+            hostId: hostIdFilter,
+            sortBy,
+            sortDir,
+            page: String(page),
+            limit: '15',
+        });
+
+        try {
+            const data = await window.adminApi(`/admin/api/listings?${params.toString()}`);
+            const items = data.items || [];
+            totalPages = data.pagination?.totalPages || 1;
+            page = data.pagination?.page || 1;
+
+            document.getElementById('list-page-info').textContent = `Page ${page} of ${totalPages} (${data.pagination?.total || 0} listings)`;
+            document.getElementById('list-prev-btn').disabled = page <= 1;
+            document.getElementById('list-next-btn').disabled = page >= totalPages;
+
+            if (!items.length) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No listings found matching your criteria.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = items.map(item => `
+                <tr>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <img class="thumb-cell" src="${escapeHtml(item.thumbnail || '/images/isometric-house.jpg')}" onerror="this.src='/images/isometric-house.jpg'" />
+                            <div>
+                                <div style="font-weight:600;">${escapeHtml(item.title)}</div>
+                                <div style="font-size:12px;color:#787E8A;">${escapeHtml(item.subCategory)}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${escapeHtml(item.categoryLabel)}</td>
+                    <td><div>${escapeHtml(item.host?.name)}</div><div style="font-size:12px;color:#787E8A;">${escapeHtml(item.host?.email)}</div></td>
+                    <td>${escapeHtml(item.location)}</td>
+                    <td style="font-variant-numeric:tabular-nums;">₹${Number(item.price || 0).toLocaleString('en-IN')} / ${escapeHtml(item.pricingUnit)}</td>
+                    <td>${formatStatusBadge(item.status)}</td>
+                    <td style="text-align:right;white-space:nowrap;">
+                        <a href="/admin/listings/${item.category}/${item._id}" class="btn btn-sm">Details</a>
+                        ${item.status === 'SUSPENDED'
+                            ? `<button type="button" class="btn btn-sm btn-success" onclick='openRestoreModal(${JSON.stringify(item.category)}, ${JSON.stringify(item._id)}, ${JSON.stringify(item.title)})'>Restore</button>`
+                            : `<button type="button" class="btn btn-sm btn-danger" onclick='openSuspendModal(${JSON.stringify(item.category)}, ${JSON.stringify(item._id)}, ${JSON.stringify(item.title)})'>Suspend</button>`
+                        }
+                    </td>
+                </tr>
+            `).join('');
+        } catch (err) {
+            tbody.innerHTML = `<tr><td colspan="7" class="error-state">${escapeHtml(err.message)}</td></tr>`;
+        }
+    }
+
+    ['list-category', 'list-status', 'list-sort'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => { page = 1; loadListings(); });
+    });
+    let t = null;
+    document.getElementById('list-q').addEventListener('input', () => {
+        clearTimeout(t);
+        t = setTimeout(() => { page = 1; loadListings(); }, 250);
+    });
+    document.getElementById('listings-refresh-btn').addEventListener('click', loadListings);
+    document.getElementById('list-prev-btn').addEventListener('click', () => { if (page > 1) { page--; loadListings(); } });
+    document.getElementById('list-next-btn').addEventListener('click', () => { if (page < totalPages) { page++; loadListings(); } });
+
+    loadListings();
+});
+</script>

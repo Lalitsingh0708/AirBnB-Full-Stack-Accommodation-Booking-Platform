@@ -1,0 +1,162 @@
+<section class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Reports &amp; Complaints</h2>
+            <div style="font-size:12px;color:var(--admin-ink-muted);margin-top:2px;">Investigate guest reports, review flagged listings, and enforce Trust &amp; Safety suspensions.</div>
+        </div>
+        <button type="button" class="btn btn-sm" id="reports-refresh-btn">Refresh</button>
+    </div>
+
+    <div class="filter-toolbar">
+        <input type="search" id="rep-q" class="control-input" placeholder="Search reported listing or description..." style="flex:1;min-width:220px;" />
+        <select id="rep-status" class="control-select">
+            <option value="all">All Statuses</option>
+            <option value="OPEN">Open</option>
+            <option value="INVESTIGATING">Investigating</option>
+            <option value="RESOLVED">Resolved</option>
+            <option value="DISMISSED">Dismissed</option>
+        </select>
+        <select id="rep-severity" class="control-select">
+            <option value="all">All Severities</option>
+            <option value="CRITICAL">Critical</option>
+            <option value="HIGH">High</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="LOW">Low</option>
+        </select>
+    </div>
+
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Reported Listing</th>
+                    <th>Reason &amp; Severity</th>
+                    <th>Reporter</th>
+                    <th>Submitted</th>
+                    <th>Status</th>
+                    <th style="text-align:right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="reports-tbody">
+                <tr><td colspan="6" class="empty-state">Loading reports...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<div class="modal-backdrop" id="report-modal">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3 class="modal-title">Investigate &amp; Resolve Report</h3>
+            <button type="button" class="btn btn-sm" onclick="closeReportModal()">Close</button>
+        </div>
+        <div class="modal-body" id="report-modal-body"></div>
+        <div class="modal-footer" id="report-modal-footer"></div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    let reportItems = [];
+
+    window.closeReportModal = () => document.getElementById('report-modal').classList.remove('open');
+
+    window.openReportModal = (id) => {
+        const r = reportItems.find(x => x._id === id);
+        if (!r) return;
+        const listingLink = r.listingCategory && r.listingId
+            ? `<a href="/admin/listings/${r.listingCategory}/${r.listingId}" style="color:var(--admin-bronze);font-weight:600;">Inspect Listing</a>`
+            : '';
+
+        document.getElementById('report-modal-body').innerHTML = `
+            <div style="margin-bottom:14px;">
+                <div style="font-weight:600;font-size:15px;">${escapeHtml(r.listingTitle || 'Reported Listing')} ${listingLink}</div>
+                <div style="font-size:12px;color:#787E8A;margin-top:3px;">${escapeHtml(r.reasonCategory)} &bull; Severity: ${escapeHtml(r.severity)} &bull; Reporter: ${escapeHtml(r.reporterName)}</div>
+            </div>
+            <div style="background:#FAF8F5;border:1px solid #E6E1D6;border-radius:6px;padding:12px;font-size:13.5px;margin-bottom:14px;">
+                ${escapeHtml(r.description)}
+            </div>
+            <div class="form-field">
+                <label>Resolution Notes</label>
+                <textarea id="rep-res-notes" rows="3" placeholder="Document investigation findings and action taken...">${escapeHtml(r.resolutionNotes || '')}</textarea>
+            </div>
+        `;
+
+        document.getElementById('report-modal-footer').innerHTML = `
+            <button type="button" class="btn btn-sm" onclick="investigateReport('${r._id}')">Mark Investigating</button>
+            <button type="button" class="btn btn-sm" onclick="resolveReport('${r._id}', 'DISMISSED', false)">Dismiss</button>
+            <button type="button" class="btn btn-sm btn-bronze" onclick="resolveReport('${r._id}', 'RESOLVED', false)">Resolve Only</button>
+            ${r.listingId ? `<button type="button" class="btn btn-sm btn-danger" onclick="resolveReport('${r._id}', 'RESOLVED', true)">Resolve &amp; Suspend Listing</button>` : ''}
+        `;
+        document.getElementById('report-modal').classList.add('open');
+    };
+
+    window.investigateReport = async (id) => {
+        try {
+            await window.adminApi(`/admin/api/reports/${id}/investigate`, { method: 'POST' });
+            closeReportModal();
+            window.adminToast('Report marked as investigating.');
+            loadReports();
+        } catch (e) { window.adminToast(e.message, true); }
+    };
+
+    window.resolveReport = async (id, action, suspendListing) => {
+        const resolutionNotes = document.getElementById('rep-res-notes').value.trim();
+        if (suspendListing && !confirm('Suspend this reported listing immediately and remove it from guest visibility?')) return;
+        try {
+            await window.adminApi(`/admin/api/reports/${id}/resolve`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action, suspendListing, resolutionNotes }),
+            });
+            closeReportModal();
+            window.adminToast(suspendListing ? 'Report resolved and listing suspended.' : `Report ${action.toLowerCase()}.`);
+            window.refreshSidebarCounts();
+            loadReports();
+        } catch (e) { window.adminToast(e.message, true); }
+    };
+
+    async function loadReports() {
+        const tbody = document.getElementById('reports-tbody');
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Loading reports...</td></tr>';
+        const params = new URLSearchParams({
+            status: document.getElementById('rep-status').value,
+            severity: document.getElementById('rep-severity').value,
+            q: document.getElementById('rep-q').value.trim(),
+        });
+        try {
+            const data = await window.adminApi(`/admin/api/reports?${params.toString()}`);
+            reportItems = data.items || [];
+            if (!reportItems.length) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No reports or complaints matching current filters.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = reportItems.map(r => `
+                <tr>
+                    <td>
+                        <div style="font-weight:600;">${escapeHtml(r.listingTitle || 'Listing')}</div>
+                        <div style="font-size:12px;color:#787E8A;">${escapeHtml(r.description).slice(0, 75)}${r.description?.length > 75 ? '...' : ''}</div>
+                    </td>
+                    <td><div>${escapeHtml(r.reasonCategory.replace(/_/g, ' '))}</div><div style="font-size:12px;color:#787E8A;">Severity: ${escapeHtml(r.severity)}</div></td>
+                    <td><div>${escapeHtml(r.reporterName)}</div><div style="font-size:12px;color:#787E8A;">${escapeHtml(r.reporterEmail || '')}</div></td>
+                    <td>${formatDate(r.createdAt)}</td>
+                    <td>${formatStatusBadge(r.status)}</td>
+                    <td style="text-align:right;"><button type="button" class="btn btn-sm btn-primary" onclick="openReportModal('${r._id}')">Handle</button></td>
+                </tr>
+            `).join('');
+        } catch (err) {
+            tbody.innerHTML = `<tr><td colspan="6" class="error-state">${escapeHtml(err.message)}</td></tr>`;
+        }
+    }
+
+    ['rep-status', 'rep-severity'].forEach(id => document.getElementById(id).addEventListener('change', loadReports));
+    document.getElementById('reports-refresh-btn').addEventListener('click', loadReports);
+    let timer = null;
+    document.getElementById('rep-q').addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(loadReports, 250);
+    });
+
+    loadReports();
+});
+</script>

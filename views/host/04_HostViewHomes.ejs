@@ -2,464 +2,834 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <title>Manage Listings | StayNest</title>
-    <meta name="description" content="Manage your property listings, update prices, and view bookings on StayNest." />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your listings | StayNest Hosting</title>
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
 
     <style>
         :root {
-            --bg-beige: #FAF7F0;
-            --surface-card: #FFFFFF;
-            --emerald-dark: #0f261b;
-            --emerald-mid: #143528;
+            --bg-color: #FFFFFF;
+            --text-dark: #222222;
+            --text-muted: #717171;
+            --border-light: #EBEBEB;
+            --border-subtle: #DDDDDD;
+            --dot-submitted: #E05626;
+            --dot-in-progress: #E05626;
+            --dot-published: #008A05;
             --gold-accent: #D4AF6A;
-            --text-dark: #121A16;
-            --text-muted: #6B7770;
-            --border-light: #E8E2D5;
-            --danger-red: #B91C1C;
         }
 
-        *, *::before, *::after {
-            box-sizing: border-box;
+        * {
             margin: 0;
             padding: 0;
+            box-sizing: border-box;
         }
 
         body {
-            background-color: var(--bg-beige);
-            background-image: 
-                radial-gradient(ellipse 90% 40% at 50% -10%, rgba(212, 175, 106, 0.07), transparent 70%),
-                radial-gradient(circle at 95% 85%, rgba(20, 53, 40, 0.035), transparent 45%),
-                radial-gradient(rgba(180, 160, 135, 0.16) 0.75px, transparent 0.75px);
-            background-size: 100% 100%, 100% 100%, 22px 22px;
-            background-attachment: fixed;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
             color: var(--text-dark);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
         }
 
-        .hero-banner-wrap {
-            max-width: 1320px;
-            margin: 28px auto 0 auto;
-            padding: 0 24px;
+        /* ── Centered Floating Verification Banner (1:1 with Screenshot) ── */
+        .verification-banner-wrap {
+            max-width: 580px;
+            margin: 28px auto 16px auto;
+            padding: 0 16px;
             width: 100%;
         }
 
-        .hero-banner {
-            background: radial-gradient(ellipse 110% 100% at 75% 20%, #1D4333 0%, #132E22 55%, #0B1C14 100%);
-            border-radius: 28px;
-            padding: 44px 48px;
-            color: #FFFFFF;
-            box-shadow: 0 20px 50px -15px rgba(11, 28, 20, 0.45);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 24px;
-        }
-
-        .hero-eyebrow {
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.22em;
-            text-transform: uppercase;
-            color: var(--gold-accent);
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 8px;
-        }
-
-        .hero-eyebrow::before {
-            content: '';
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--gold-accent);
-            display: inline-block;
-        }
-
-        .hero-headline {
-            font-family: 'Playfair Display', Georgia, serif;
-            font-size: 38px;
-            font-weight: 500;
-            line-height: 1.2;
-            margin-bottom: 8px;
-        }
-
-        .hero-headline em {
-            font-style: italic;
-            color: var(--gold-accent);
-        }
-
-        .hero-sub {
-            font-size: 14.5px;
-            color: rgba(255, 255, 255, 0.76);
-            max-width: 560px;
-            line-height: 1.6;
-        }
-
-        .hero-actions {
-            display: flex;
-            gap: 12px;
-            align-items: center;
-        }
-
-        .btn-add-new {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 12px 26px;
-            background: #FAF7F0;
-            color: #122B20;
-            border-radius: 10px;
-            font-size: 13.5px;
-            font-weight: 600;
-            text-decoration: none;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
-            transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-        }
-
-        .btn-add-new:hover {
+        .verification-pill-card {
             background: #FFFFFF;
-            transform: translateY(-2px);
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
-        }
-
-        .btn-back-dash {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 12px 20px;
-            background: rgba(255, 255, 255, 0.1);
-            color: #FFFFFF;
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            border-radius: 10px;
-            font-size: 13.5px;
-            font-weight: 600;
-            text-decoration: none;
-            backdrop-filter: blur(8px);
-            transition: all 0.2s ease;
-        }
-
-        .btn-back-dash:hover {
-            background: rgba(255, 255, 255, 0.18);
-            transform: translateY(-1.5px);
-        }
-
-        /* Listings Grid */
-        .listings-container {
-            max-width: 1320px;
-            margin: 32px auto 60px auto;
-            padding: 0 24px;
-            width: 100%;
-        }
-
-        .cards-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-            gap: 28px;
-            list-style: none;
-            margin: 0;
-            padding: 0;
-        }
-
-        .card-item {
-            background: var(--surface-card);
-            border-radius: 24px;
             border: 1px solid var(--border-light);
-            box-shadow: 0 4px 18px rgba(18, 43, 32, 0.04);
-            padding: 16px;
+            border-radius: 20px;
+            padding: 14px 22px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.22s ease;
+        }
+
+        .verification-pill-card:hover {
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.09);
+            transform: translateY(-1.5px);
+            border-color: var(--border-subtle);
+        }
+
+        .shield-icon-badge-wrap {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: #FFF0F3;
+            border: 1px solid #FFE0E6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .shield-counter-badge {
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #222222;
+            color: #FFFFFF;
+            font-size: 10.5px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #FFFFFF;
+        }
+
+        .verification-text-block {
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
-            transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease;
         }
 
-        .card-item:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 16px 36px -8px rgba(18, 43, 32, 0.12);
-            border-color: rgba(212, 175, 106, 0.6);
-        }
-
-        .image-box {
-            position: relative;
-            width: 100%;
-            height: 210px;
-            border-radius: 18px;
+        .verify-listing-name {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+            white-space: nowrap;
             overflow: hidden;
-            background: #EFE9DC;
-            margin-bottom: 16px;
+            text-overflow: ellipsis;
+            max-width: 420px;
         }
 
-        .image-box img {
+        .verify-main-title {
+            font-size: 15.5px;
+            font-weight: 700;
+            color: var(--text-dark);
+            letter-spacing: -0.01em;
+        }
+
+        .verify-sub-note {
+            font-size: 12.5px;
+            font-weight: 400;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        /* ── Main Stage Container ── */
+        .listings-stage {
+            max-width: 1280px;
             width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.4s ease;
+            margin: 0 auto;
+            padding: 20px 36px 80px 36px;
+            flex: 1 1 0;
         }
 
-        .card-item:hover .image-box img {
+        /* ── Heading Row: Title & Action Controls ── */
+        .listings-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .listings-page-title {
+            font-size: 34px;
+            font-weight: 700;
+            color: var(--text-dark);
+            letter-spacing: -0.02em;
+        }
+
+        .listings-actions-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+        }
+
+        .btn-circle-action {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 1px solid var(--border-subtle);
+            background: #FFFFFF;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn-circle-action:hover {
+            border-color: #222222;
+            background: #F7F7F7;
             transform: scale(1.04);
         }
 
-        .type-badge {
+        .btn-add-circle {
+            font-size: 24px;
+            font-weight: 300;
+            line-height: 1;
+        }
+
+        /* Add Dropdown Menu */
+        .add-dropdown-menu {
             position: absolute;
-            top: 12px;
-            left: 12px;
-            background: rgba(18, 43, 32, 0.82);
-            backdrop-filter: blur(8px);
-            color: #FAF7F0;
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            padding: 4px 10px;
-            border-radius: 9999px;
-            border: 1px solid rgba(212, 175, 106, 0.4);
+            top: 50px;
+            right: 0;
+            background: #FFFFFF;
+            border-radius: 16px;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.12);
+            border: 1px solid var(--border-light);
+            padding: 8px;
+            width: 220px;
+            display: none;
+            flex-direction: column;
+            z-index: 50;
         }
 
-        .title-text {
-            font-size: 17px;
-            font-weight: 700;
+        .add-dropdown-menu.show {
+            display: flex;
+        }
+
+        .add-dropdown-item {
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
             color: var(--text-dark);
-            margin: 0 0 6px 0;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .location-text {
-            font-size: 13.5px;
-            color: var(--text-muted);
-            margin: 0 0 16px 0;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            text-decoration: none;
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 10px;
+            transition: background 0.15s;
         }
 
-        .loc-icon {
-            color: var(--emerald-mid);
-            flex-shrink: 0;
+        .add-dropdown-item:hover {
+            background: #F7F7F7;
         }
 
-        .card-footer {
-            border-top: 1px solid var(--border-light);
-            padding-top: 14px;
+        /* ── Filter Pills Row ── */
+        .filter-pills-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 32px;
+        }
+
+        .filter-pill {
+            padding: 8px 18px;
+            border-radius: 24px;
+            font-size: 13.5px;
+            font-weight: 600;
+            border: 1px solid var(--border-subtle);
+            background: #FFFFFF;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: all 0.18s ease;
+            user-select: none;
+        }
+
+        .filter-pill:hover {
+            border-color: #222222;
+        }
+
+        .filter-pill.active {
+            background: #222222;
+            color: #FFFFFF;
+            border-color: #222222;
+        }
+
+        /* ── Listings Grid ── */
+        .listings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 28px;
+            list-style: none;
+        }
+
+        /* Listing Card */
+        .listing-card-item {
+            display: flex;
+            flex-direction: column;
+            border-radius: 22px;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .listing-card-item:hover {
+            transform: translateY(-4px);
+        }
+
+        .card-media-box {
+            width: 100%;
+            height: 330px;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            background: #EBEBEB;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-media-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.35s ease;
+        }
+
+        .listing-card-item:hover .card-media-box img {
+            transform: scale(1.03);
+        }
+
+        /* Status Badge (e.g. • Submitted or • In progress) */
+        .status-badge-pill {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background: #FFFFFF;
+            border-radius: 20px;
+            padding: 6px 14px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #222222;
+            z-index: 5;
+        }
+
+        .status-dot-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-dot-indicator.submitted {
+            background: var(--dot-submitted);
+        }
+
+        .status-dot-indicator.in-progress {
+            background: var(--dot-in-progress);
+        }
+
+        .status-dot-indicator.published {
+            background: var(--dot-published);
+        }
+
+        .card-bottom-info {
+            padding: 12px 4px 0 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .card-title-text {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-dark);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-subtitle-text {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-actions-quick {
+            display: flex;
+            align-items: center;
+            gap: 8px;
             margin-top: 6px;
         }
 
-        .price-row {
-            display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-            margin-bottom: 14px;
-        }
-
-        .price-tag {
-            font-size: 19px;
-            font-weight: 800;
-            color: var(--emerald-dark);
-        }
-
-        .night-tag {
+        .btn-quick-preview {
+            padding: 6px 14px;
+            border-radius: 8px;
+            background: #F7F7F7;
+            border: 1px solid var(--border-subtle);
             font-size: 12.5px;
-            color: var(--text-muted);
-            font-weight: 400;
-        }
-
-        .action-row {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-        }
-
-        .btn-action {
-            flex: 1;
-            height: 38px;
-            border-radius: 10px;
-            font-size: 13px;
             font-weight: 600;
+            color: #222222;
             text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            border: none;
-            cursor: pointer;
-            font-family: inherit;
-            transition: all 0.2s ease;
+            transition: all 0.15s;
         }
 
-        .btn-preview {
-            background: var(--emerald-mid);
+        .btn-quick-preview:hover {
+            background: #222222;
             color: #FFFFFF;
+            border-color: #222222;
         }
 
-        .btn-preview:hover {
-            background: #0B1C14;
-            transform: translateY(-1px);
-        }
-
-        .btn-edit {
-            background: #EBF2ED;
-            color: var(--emerald-mid);
-        }
-
-        .btn-edit:hover {
-            background: #D8E6DC;
-            color: var(--emerald-dark);
-            transform: translateY(-1px);
-        }
-
-        .btn-delete {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            background: #FEE2E2;
-            color: var(--danger-red);
-            border: none;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s ease;
-            flex-shrink: 0;
-        }
-
-        .btn-delete:hover {
-            background: #FCA5A5;
-            transform: scale(1.05);
-        }
-
-        /* Empty State */
-        .empty-host-state {
-            background: var(--surface-card);
-            border: 1px dashed var(--border-light);
-            border-radius: 28px;
-            padding: 64px 32px;
+        /* ── Empty State ── */
+        .empty-listings-box {
             text-align: center;
-            max-width: 580px;
-            margin: 20px auto;
+            padding: 60px 24px;
+            background: #FAF8F5;
+            border-radius: 24px;
+            border: 1px dashed var(--border-subtle);
+            grid-column: 1 / -1;
         }
 
-        .empty-icon-wrap {
-            width: 64px;
-            height: 64px;
-            border-radius: 20px;
-            background: #EBF2ED;
-            color: var(--emerald-mid);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 20px auto;
-        }
-
-        .empty-title {
-            font-family: 'Playfair Display', Georgia, serif;
-            font-size: 26px;
-            font-weight: 600;
-            color: var(--emerald-dark);
+        .empty-listings-box h3 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-dark);
             margin-bottom: 8px;
         }
 
-        .empty-text {
-            font-size: 14.5px;
+        .empty-listings-box p {
+            font-size: 14px;
             color: var(--text-muted);
-            line-height: 1.6;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .listings-stage {
+                padding: 16px 20px 60px 20px;
+            }
+            .listings-page-title {
+                font-size: 28px;
+            }
+            .card-media-box {
+                height: 280px;
+            }
         }
     </style>
 </head>
 <body>
+    
+    <!-- ── StayNest Standard Top Navigation Header ── -->
     <%- include("../partials/01_header.ejs") %>
 
-    <section class="hero-banner-wrap">
-        <div class="hero-banner">
-            <div>
-                <p class="hero-eyebrow">Property Portfolio &bull; StayNest</p>
-                <h1 class="hero-headline">My Listed <em>Stays.</em></h1>
-                <p class="hero-sub">Review your published accommodations, modify nightly tariffs, adjust amenities, or unlist spaces.</p>
+    <!-- ── 1. Centered Floating Verification Banner (Matching Screenshot 100%) ── -->
+    <% 
+        const hostIdStatus = (typeof hostVerification !== 'undefined' && hostVerification)
+            ? hostVerification.status
+            : (user?.hostProfile?.identityVerificationStatus || 'unverified').toUpperCase();
+        const verifyTitleMap = {
+            VERIFIED: 'Identity verified',
+            PENDING: 'Verification in review',
+            UNDER_REVIEW: 'Verification in review',
+            REJECTED: 'Verification needs attention',
+            ADDITIONAL_DOCS_REQUIRED: 'Additional documents requested',
+            UNVERIFIED: 'Verify your identity'
+        };
+        const verifySubMap = {
+            VERIFIED: 'Your host identity has been confirmed by StayNest',
+            PENDING: 'Our Trust & Safety team is reviewing your documents',
+            UNDER_REVIEW: 'Our Trust & Safety team is reviewing your documents',
+            REJECTED: 'Click to view feedback and resubmit your ID',
+            ADDITIONAL_DOCS_REQUIRED: 'Upload requested verification files',
+            UNVERIFIED: 'Required to verify your host profile'
+        };
+        const statusLabel = (s) => {
+            const up = String(s || 'DRAFT').toUpperCase();
+            if (up === 'UNDER_REVIEW') return 'Under Review';
+            if (up === 'CHANGES_REQUIRED') return 'Changes Required';
+            if (up === 'PENDING') return 'Pending Approval';
+            if (up === 'APPROVED') return 'Approved (Ready)';
+            if (up === 'PUBLISHED') return 'Published';
+            if (up === 'REJECTED') return 'Rejected';
+            if (up === 'SUSPENDED' || up === 'PAUSED') return 'Suspended';
+            return 'In progress';
+        };
+        const statusDotClass = (s) => {
+            const up = String(s || 'DRAFT').toUpperCase();
+            if (up === 'PUBLISHED' || up === 'APPROVED') return 'published';
+            if (up === 'PENDING' || up === 'UNDER_REVIEW') return 'submitted';
+            return 'in-progress';
+        };
+    %>
+    <section class="verification-banner-wrap">
+        <a href="/host/verification" class="verification-pill-card">
+            <div class="shield-icon-badge-wrap">
+                <span class="shield-counter-badge"><%= (typeof unreadNotificationCount !== 'undefined' && unreadNotificationCount > 0) ? unreadNotificationCount : '!' %></span>
+                <!-- Shield Icon SVG in Red/Rose -->
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="<%= hostIdStatus === 'VERIFIED' ? '#059669' : '#E51D50' %>" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    <path d="m9 12 2 2 4-4"></path>
+                </svg>
             </div>
-            <div class="hero-actions">
-                <a href="/host" class="btn-back-dash">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                    <span>Dashboard</span>
-                </a>
-                <a href="/host/add-home" class="btn-add-new">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                    <span>Add New Stay</span>
-                </a>
+            <div class="verification-text-block">
+                <span class="verify-listing-name">Host Trust &amp; Safety</span>
+                <span class="verify-main-title"><%= verifyTitleMap[hostIdStatus] || 'Verify your identity' %></span>
+                <span class="verify-sub-note"><%= verifySubMap[hostIdStatus] || 'Submit KYC documents' %></span>
             </div>
-        </div>
+        </a>
     </section>
 
-    <main class="listings-container">
-        <% if (registeredHome && registeredHome.length > 0) { %>
-            <ul class="cards-grid">
-                <% registeredHome.forEach((home) => { %>
-                    <li class="card-item">
-                        <div>
-                            <div class="image-box">
-                                <span class="type-badge"><%= home.propertyType || "Villa" %></span>
-                                <img 
-                                    src="<%= home.housePhoto %>" 
-                                    alt="<%= home.houseName %>"
-                                    onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=600&auto=format&fit=crop&q=80';" 
-                                />
+    <!-- ── 2. Main Listings Stage ── -->
+    <main class="listings-stage">
+        
+        <!-- Header Row: Title & Action Controls -->
+        <div class="listings-header-row">
+            <h1 class="listings-page-title">
+                Your listings
+            </h1>
+
+            <div class="listings-actions-right">
+                <!-- Layout switch button (table/grid) -->
+                <button type="button" class="btn-circle-action" title="View options" aria-label="View options">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="8" y1="6" x2="21" y2="6"></line>
+                        <line x1="8" y1="12" x2="21" y2="12"></line>
+                        <line x1="8" y1="18" x2="21" y2="18"></line>
+                        <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                        <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                        <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                    </svg>
+                </button>
+
+                <!-- Add listing button '+' with dropdown -->
+                <button type="button" class="btn-circle-action btn-add-circle" onclick="toggleAddDropdown()" title="Create a new listing" aria-label="Create a new listing">
+                    +
+                </button>
+
+                <div class="add-dropdown-menu" id="add-dropdown-menu">
+                    <a href="/host/add-home" class="add-dropdown-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+                        <span>Add New Stay</span>
+                    </a>
+                    <a href="/host/add-experience" class="add-dropdown-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        <span>Add Experience</span>
+                    </a>
+                    <a href="/host/add-service" class="add-dropdown-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                        <span>Add Service</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Pills Row -->
+        <div class="filter-pills-row">
+            <button type="button" class="filter-pill active" onclick="filterListings('all', this)">All</button>
+            <button type="button" class="filter-pill" onclick="filterListings('homes', this)">Homes</button>
+            <button type="button" class="filter-pill" onclick="filterListings('experiences', this)">Experiences</button>
+            <button type="button" class="filter-pill" onclick="filterListings('services', this)">Services</button>
+        </div>
+
+        <!-- Listings Grid (Experiences, Services & Homes) -->
+        <div class="listings-grid" id="listings-grid">
+            
+            <!-- ── 1. EXPERIENCES LISTINGS ── -->
+            <%
+                const expFallbackImgs = {
+                    'Art and design': 'https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=600&q=80',
+                    'Food and drink': 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=600&q=80',
+                    'Fitness and wellness': 'https://images.unsplash.com/photo-1545205597-3d9d02c29597?auto=format&fit=crop&w=600&q=80',
+                    'History and culture': 'https://images.unsplash.com/photo-1518684079-3c830dcef090?auto=format&fit=crop&w=600&q=80',
+                    'Nature and outdoors': 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80',
+                };
+                const svcFallbackImgs = {
+                    'Catering': 'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=600&q=80',
+                    'Chef': 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=600&q=80',
+                    'Hairstyling': 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=600&q=80',
+                    'Make-up': 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=600&q=80',
+                    'Massage': 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=600&q=80',
+                    'Personal training': 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&w=600&q=80',
+                    'Photography': 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=600&q=80',
+                    'Prepared meals': 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80',
+                    'Spa treatments': 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=600&q=80',
+                };
+            %>
+            <% if (typeof hostServices !== 'undefined' && hostServices && hostServices.length > 0) { %>
+                <% hostServices.forEach((svc) => { %>
+                    <% const svcStatus = String(svc.status || 'DRAFT').toUpperCase(); %>
+                    <% const svcImg = (svc.photos && svc.photos.length > 0) ? svc.photos[0] : (svcFallbackImgs[svc.category] || svcFallbackImgs['Chef']); %>
+                    <% const svcResumeUrl = svcStatus === 'DRAFT'
+                        ? ('/setup/services/' + svc._id + '/' + (svc.currentStep >= 5 ? 'photos' : svc.currentStep === 4 ? 'location' : svc.currentStep === 3 ? 'online-profiles' : svc.currentStep === 2 ? 'host-qualifications' : 'host-experience'))
+                        : ('/setup/services/' + svc._id + '/details'); %>
+                    <div class="listing-card-item item-service" onclick="window.location.href='<%= svcResumeUrl %>'">
+                        <div class="card-media-box">
+                            <div class="status-badge-pill">
+                                <span class="status-dot-indicator <%= statusDotClass(svcStatus) %>"></span>
+                                <%= statusLabel(svcStatus) %>
                             </div>
-                            <h2 class="title-text" title="<%= home.houseName %>"><%= home.houseName %></h2>
-                            <p class="location-text">
-                                <svg class="loc-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                                    <circle cx="12" cy="10" r="3"></circle>
-                                </svg>
-                                <span><%= home.houseAddress %></span>
-                            </p>
+
+                            <img src="<%= svcImg %>" alt="<%= svc.title || svc.category %>">
                         </div>
-                        <div class="card-footer">
-                            <div class="price-row">
-                                <span class="price-tag">₹<%= Number(home.housePrice).toLocaleString('en-IN') %> <span class="night-tag">/ night</span></span>
+
+                        <div class="card-bottom-info">
+                            <h3 class="card-title-text"><%= svc.title || (svc.category + ' Service') %></h3>
+                            <p class="card-subtitle-text">
+                                Service &bull; <%= svc.category || 'Service' %> &bull; ₹<%= (svc.pricePerGuest || svc.price) ? Number(svc.pricePerGuest || svc.price).toLocaleString('en-IN') : '999' %> / guest
+                            </p>
+                            <% if (svcStatus === 'REJECTED' && svc.rejectionReason) { %>
+                                <p style="font-size:12px;color:#B91C1C;margin-top:4px;">Reason: <%= svc.rejectionReason %></p>
+                            <% } else if (svcStatus === 'CHANGES_REQUIRED' && svc.requestedChanges && svc.requestedChanges.length) { %>
+                                <p style="font-size:12px;color:#92400E;margin-top:4px;">Action needed: <%= svc.requestedChanges[0].message %></p>
+                            <% } %>
+                            <div class="card-actions-quick" onclick="event.stopPropagation()">
+                                <% if (svcStatus === 'APPROVED') { %>
+                                    <button type="button" class="btn-quick-preview" style="background:#143528;color:#fff;border-color:#143528;" onclick="hostModerationAction('service', '<%= svc._id %>', 'publish')">Publish</button>
+                                <% } else if (svcStatus === 'CHANGES_REQUIRED' || svcStatus === 'REJECTED') { %>
+                                    <button type="button" class="btn-quick-preview" onclick="hostModerationAction('service', '<%= svc._id %>', 'resubmit')">Resubmit</button>
+                                <% } %>
+                                <button type="button" class="btn-quick-preview" onclick="openDocUploadModal('service', '<%= svc._id %>')">Docs (<%= (svc.verificationDocs || []).length %>)</button>
                             </div>
-                            <div class="action-row">
-                                <a href="/homes/<%= home.id %>" class="btn-action btn-preview">Preview</a>
-                                <a href="/host/edit/<%= home.id %>" class="btn-action btn-edit">Edit</a>
-                                
-                                <form action="/host/delete/<%= home.id %>" method="POST" onsubmit="return confirm('Are you sure you want to remove <%= home.houseName.replace(/'/g, '\\\'') %> from your StayNest listings?');" style="margin: 0;">
-                                    <button type="submit" class="btn-delete" title="Delete listing" aria-label="Delete listing">
-                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <polyline points="3 6 5 6 21 6"></polyline>
-                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                                        </svg>
-                                    </button>
+                        </div>
+                    </div>
+                <% }) %>
+            <% } %>
+            <% if (typeof hostExperiences !== 'undefined' && hostExperiences && hostExperiences.length > 0) { %>
+                <% hostExperiences.forEach((exp, idx) => { %>
+                    <% const expStatus = String(exp.status || 'DRAFT').toUpperCase(); %>
+                    <% const expImg = (exp.photos && exp.photos.length > 0) ? exp.photos[0] : (expFallbackImgs[exp.category] || expFallbackImgs['Art and design']); %>
+                    <div class="listing-card-item item-experience" onclick="window.location.href='/host/experience/<%= exp._id %>/details'">
+                        <div class="card-media-box">
+                            <!-- Status Pill Badge -->
+                            <div class="status-badge-pill">
+                                <span class="status-dot-indicator <%= statusDotClass(expStatus) %>"></span>
+                                <%= statusLabel(expStatus) %>
+                            </div>
+
+                            <img src="<%= expImg %>" alt="<%= exp.title || 'Experience' %>">
+                        </div>
+
+                        <div class="card-bottom-info">
+                            <h3 class="card-title-text"><%= exp.title || (exp.category + ' Experience with local host') %></h3>
+                            <p class="card-subtitle-text">
+                                <%= exp.category || 'Experience' %> &bull; ₹<%= exp.price ? Number(exp.price).toLocaleString('en-IN') : '1,500' %> / guest
+                            </p>
+                            <% if (expStatus === 'REJECTED' && exp.rejectionReason) { %>
+                                <p style="font-size:12px;color:#B91C1C;margin-top:4px;">Reason: <%= exp.rejectionReason %></p>
+                            <% } else if (expStatus === 'CHANGES_REQUIRED' && exp.requestedChanges && exp.requestedChanges.length) { %>
+                                <p style="font-size:12px;color:#92400E;margin-top:4px;">Action needed: <%= exp.requestedChanges[0].message %></p>
+                            <% } %>
+                            <div class="card-actions-quick" onclick="event.stopPropagation()">
+                                <% if (expStatus === 'APPROVED') { %>
+                                    <button type="button" class="btn-quick-preview" style="background:#143528;color:#fff;border-color:#143528;" onclick="hostModerationAction('experience', '<%= exp._id %>', 'publish')">Publish</button>
+                                <% } else if (expStatus === 'CHANGES_REQUIRED' || expStatus === 'REJECTED') { %>
+                                    <button type="button" class="btn-quick-preview" onclick="hostModerationAction('experience', '<%= exp._id %>', 'resubmit')">Resubmit</button>
+                                <% } %>
+                                <button type="button" class="btn-quick-preview" onclick="openDocUploadModal('experience', '<%= exp._id %>')">Docs (<%= (exp.verificationDocs || []).length %>)</button>
+                            </div>
+                        </div>
+                    </div>
+                <% }) %>
+            <% } %>
+
+            <!-- In progress second card placeholder if only 1 experience exists and no services/homes -->
+            <% if ((typeof hostExperiences === 'undefined' || !hostExperiences || hostExperiences.length <= 1) && (typeof hostServices === 'undefined' || !hostServices || hostServices.length === 0) && (!registeredHome || registeredHome.length === 0)) { %>
+                <div class="listing-card-item item-experience" onclick="window.location.href='/host/add-experience'">
+                    <div class="card-media-box" style="background: #E0E0E0; display: flex; align-items: center; justify-content: center;">
+                        <div class="status-badge-pill">
+                            <span class="status-dot-indicator in-progress"></span>
+                            In progress
+                        </div>
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#A0A0A0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                    </div>
+
+                    <div class="card-bottom-info">
+                        <h3 class="card-title-text">Draft experience</h3>
+                        <p class="card-subtitle-text">Complete details to publish</p>
+                    </div>
+                </div>
+            <% } %>
+
+            <!-- ── 2. HOMES LISTINGS ── -->
+            <% if (registeredHome && registeredHome.length > 0) { %>
+                <% registeredHome.forEach((home) => { %>
+                    <% const homeStatus = String(home.status || 'PUBLISHED').toUpperCase(); %>
+                    <div class="listing-card-item item-home" onclick="window.location.href='/homes/<%= home.id %>'">
+                        <div class="card-media-box">
+                            <div class="status-badge-pill">
+                                <span class="status-dot-indicator <%= statusDotClass(homeStatus) %>"></span>
+                                <%= statusLabel(homeStatus) %>
+                            </div>
+                            <img 
+                                src="<%= home.housePhoto %>" 
+                                alt="<%= home.houseName %>"
+                                onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=600&auto=format&fit=crop&q=80';"
+                            >
+                        </div>
+
+                        <div class="card-bottom-info">
+                            <h3 class="card-title-text"><%= home.houseName %></h3>
+                            <p class="card-subtitle-text"><%= home.houseAddress %> &bull; ₹<%= Number(home.housePrice).toLocaleString('en-IN') %> / night</p>
+                            <% if (homeStatus === 'REJECTED' && home.rejectionReason) { %>
+                                <p style="font-size:12px;color:#B91C1C;margin-top:4px;">Reason: <%= home.rejectionReason %></p>
+                            <% } else if (homeStatus === 'CHANGES_REQUIRED' && home.requestedChanges && home.requestedChanges.length) { %>
+                                <p style="font-size:12px;color:#92400E;margin-top:4px;">Action needed: <%= home.requestedChanges[0].message %></p>
+                            <% } else if (homeStatus === 'SUSPENDED' && home.suspensionReason) { %>
+                                <p style="font-size:12px;color:#B91C1C;margin-top:4px;">Suspended: <%= home.suspensionReason %></p>
+                            <% } %>
+                            <div class="card-actions-quick" onclick="event.stopPropagation()">
+                                <a href="/host/edit/<%= home.id %>" class="btn-quick-preview">Edit</a>
+                                <% if (homeStatus === 'APPROVED') { %>
+                                    <button type="button" class="btn-quick-preview" style="background:#143528;color:#fff;border-color:#143528;" onclick="hostModerationAction('property', '<%= home._id || home.id %>', 'publish')">Publish</button>
+                                <% } else if (homeStatus === 'CHANGES_REQUIRED' || homeStatus === 'REJECTED') { %>
+                                    <button type="button" class="btn-quick-preview" onclick="hostModerationAction('property', '<%= home._id || home.id %>', 'resubmit')">Resubmit</button>
+                                <% } %>
+                                <button type="button" class="btn-quick-preview" onclick="openDocUploadModal('property', '<%= home._id || home.id %>')">Docs</button>
+                                <form action="/host/delete/<%= home.id %>" method="POST" onsubmit="return confirm('Remove <%= home.houseName %>?');" style="display: inline;">
+                                    <button type="submit" class="btn-quick-preview" style="color: #B91C1C;">Delete</button>
                                 </form>
                             </div>
                         </div>
-                    </li>
+                    </div>
                 <% }) %>
-            </ul>
-        <% } else { %>
-            <div class="empty-host-state">
-                <div class="empty-icon-wrap">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-                </div>
-                <h3 class="empty-title">No accommodations listed yet</h3>
-                <p class="empty-text">You have not published any properties under your StayNest host account yet. Add your first listing to start welcoming guests.</p>
-                <a href="/host/add-home" class="btn-add-new" style="display: inline-flex;">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                    <span>Publish Your First Stay</span>
-                </a>
-            </div>
-        <% } %>
+            <% } %>
+
+        </div>
+
     </main>
 
-    <!-- Global Luxury Footer -->
+    <!-- Supporting Document Upload Modal (Host Private Verification Docs) -->
+    <div id="doc-upload-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:2000;align-items:center;justify-content:center;padding:16px;">
+        <div style="background:#fff;border-radius:14px;max-width:420px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.2);">
+            <h3 style="margin:0 0 8px;font-size:18px;font-weight:700;">Upload Supporting Document</h3>
+            <p style="margin:0 0 16px;font-size:13px;color:#666;">Attach property deeds, licenses, or safety certificates for admin review (stored privately).</p>
+            <form id="doc-upload-form" enctype="multipart/form-data">
+                <input type="hidden" id="doc-target-cat" />
+                <input type="hidden" id="doc-target-id" />
+                <div style="margin-bottom:12px;">
+                    <label style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px;">Document Type</label>
+                    <select name="docType" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:8px;">
+                        <option value="PROPERTY_DEED">Property Deed / Lease</option>
+                        <option value="SAFETY_CERTIFICATE">Safety Certificate</option>
+                        <option value="LICENSE_PERMIT">Business License / Permit</option>
+                        <option value="QUALIFICATION">Qualification / Certificate</option>
+                        <option value="INSURANCE">Liability Insurance</option>
+                        <option value="OTHER">Other Supporting Document</option>
+                    </select>
+                </div>
+                <div style="margin-bottom:12px;">
+                    <label style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px;">Label</label>
+                    <input type="text" name="label" placeholder="e.g. Municipal Fire Safety Certificate" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box;" />
+                </div>
+                <div style="margin-bottom:16px;">
+                    <label style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px;">File (PDF, JPG, PNG, WEBP)</label>
+                    <input type="file" name="document" accept=".pdf,.jpg,.jpeg,.png,.webp" required style="width:100%;" />
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:8px;">
+                    <button type="button" class="btn-quick-preview" id="doc-upload-cancel">Cancel</button>
+                    <button type="submit" class="btn-quick-preview" style="background:#143528;color:#fff;border-color:#143528;">Upload Document</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ── Footer ── -->
     <%- include("../partials/03_footer.ejs") %>
+
+    <script>
+        // Toggle Add Listing dropdown
+        function toggleAddDropdown() {
+            const menu = document.getElementById('add-dropdown-menu');
+            menu.classList.toggle('show');
+        }
+
+        window.addEventListener('click', (e) => {
+            const btn = document.querySelector('.btn-add-circle');
+            const menu = document.getElementById('add-dropdown-menu');
+            if (menu && !menu.contains(e.target) && e.target !== btn) {
+                menu.classList.remove('show');
+            }
+        });
+
+        // Filter pills logic (All, Homes, Experiences, Services)
+        function filterListings(type, pillEl) {
+            document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+            if (pillEl) pillEl.classList.add('active');
+
+            const expItems = document.querySelectorAll('.item-experience');
+            const svcItems = document.querySelectorAll('.item-service');
+            const homeItems = document.querySelectorAll('.item-home');
+
+            expItems.forEach(el => el.style.display = (type === 'all' || type === 'experiences') ? 'flex' : 'none');
+            svcItems.forEach(el => el.style.display = (type === 'all' || type === 'services') ? 'flex' : 'none');
+            homeItems.forEach(el => el.style.display = (type === 'all' || type === 'homes') ? 'flex' : 'none');
+        }
+
+        async function hostModerationAction(category, id, action) {
+            try {
+                const res = await fetch(`/host/listings/${category}/${id}/${action}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({}),
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    alert(data.message || 'Action failed.');
+                    return;
+                }
+                window.location.reload();
+            } catch (e) {
+                alert('Network error executing action.');
+            }
+        }
+
+        function openDocUploadModal(category, id) {
+            document.getElementById('doc-target-cat').value = category;
+            document.getElementById('doc-target-id').value = id;
+            document.getElementById('doc-upload-modal').style.display = 'flex';
+        }
+
+        function closeDocUploadModal() {
+            document.getElementById('doc-upload-modal').style.display = 'none';
+            document.getElementById('doc-upload-form').reset();
+        }
+
+        document.getElementById('doc-upload-cancel').addEventListener('click', closeDocUploadModal);
+        document.getElementById('doc-upload-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'doc-upload-modal') closeDocUploadModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('doc-upload-modal');
+            if (e.key === 'Escape' && modal.style.display === 'flex') closeDocUploadModal();
+        });
+
+        document.getElementById('doc-upload-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const cat = document.getElementById('doc-target-cat').value;
+            const id = document.getElementById('doc-target-id').value;
+            const fd = new FormData(e.target);
+            try {
+                const res = await fetch(`/host/listings/${cat}/${id}/documents`, { method: 'POST', body: fd });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    alert(data.message || 'Upload failed.');
+                    return;
+                }
+                closeDocUploadModal();
+                window.location.reload();
+            } catch {
+                alert('Failed to upload document.');
+            }
+        });
+    </script>
 </body>
 </html>

@@ -21,6 +21,10 @@ const messageSubSchema = new mongoose.Schema(
             type: Boolean,
             default: false,
         },
+        readAt: {
+            type: Date,
+            default: null,
+        },
     },
     {
         timestamps: true,
@@ -39,9 +43,36 @@ const conversationSchema = new mongoose.Schema(
             ref: "User",
             required: true,
         },
+        // Canonical listing-centric identifiers
+        listingId: {
+            type: mongoose.Schema.Types.ObjectId,
+            default: null,
+            index: true,
+        },
+        listingType: {
+            type: String,
+            enum: ["property", "experience", "service"],
+            default: "property",
+            index: true,
+        },
+        legacyListingId: {
+            type: String,
+            default: null,
+            index: true,
+        },
+        listingTitle: {
+            type: String,
+            default: "StayNest Listing",
+        },
+        listingThumbnail: {
+            type: String,
+            default: "",
+        },
+
+        // Legacy compatibility fields preserved for older queries/data
         property: {
             type: String,
-            required: true,
+            default: "",
         },
         propertyTitle: {
             type: String,
@@ -51,6 +82,7 @@ const conversationSchema = new mongoose.Schema(
             type: String,
             default: "",
         },
+
         booking: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "Booking",
@@ -65,15 +97,40 @@ const conversationSchema = new mongoose.Schema(
             type: Date,
             default: Date.now,
         },
+        unreadByHost: {
+            type: Number,
+            default: 0,
+        },
+        unreadByGuest: {
+            type: Number,
+            default: 0,
+        },
+        hostLastReadAt: {
+            type: Date,
+            default: null,
+        },
+        guestLastReadAt: {
+            type: Date,
+            default: null,
+        },
     },
     {
         timestamps: true,
     }
 );
 
-// Indexes for fast lookup
-conversationSchema.index({ host: 1, lastMessageAt: -1 });
+// Fast inbox lookup indexes
+conversationSchema.index({ host: 1, listingType: 1, listingId: 1, lastMessageAt: -1 });
 conversationSchema.index({ guest: 1, lastMessageAt: -1 });
 
-const Conversation = mongoose.model("Conversation", conversationSchema);
+// Enforce uniqueness per (host, guest, listingId, listingType) whenever listingId is present
+conversationSchema.index(
+    { host: 1, guest: 1, listingId: 1, listingType: 1 },
+    {
+        unique: true,
+        partialFilterExpression: { listingId: { $type: "objectId" } },
+    }
+);
+
+const Conversation = mongoose.models.Conversation || mongoose.model("Conversation", conversationSchema);
 export default Conversation;

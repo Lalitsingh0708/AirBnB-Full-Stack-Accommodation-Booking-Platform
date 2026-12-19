@@ -1,0 +1,224 @@
+<section id="admin-overview-root">
+    <section class="overview-welcome-panel" aria-label="Admin workspace welcome">
+        <div class="overview-welcome-copy">
+            <div class="overview-welcome-eyebrow"><span class="overview-live-dot"></span> MODERATION DESK &bull; LIVE WORKSPACE</div>
+            <h2>Thoughtful stays start with thoughtful decisions.</h2>
+            <p>Keep quality, trust, and host support in balance. Your moderation activity and platform health are summarized below.</p>
+        </div>
+        <div class="overview-welcome-actions">
+            <a href="/admin/pending" class="btn btn-bronze">
+                Review approval queue
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+            </a>
+            <a href="/admin/verifications" class="overview-secondary-link">Host identity reviews <span aria-hidden="true">&rarr;</span></a>
+        </div>
+        <span class="overview-welcome-orb" aria-hidden="true"></span>
+    </section>
+
+    <!-- KPI Statistics Grid -->
+    <div class="kpi-grid" id="overview-kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Total Listings</div><div class="kpi-value" id="kpi-total">—</div><div class="kpi-sub">Properties, Experiences &amp; Services</div></div>
+        <div class="kpi-card"><div class="kpi-label">Pending Approvals</div><div class="kpi-value" id="kpi-pending" style="color:var(--admin-warning);">—</div><div class="kpi-sub">Awaiting moderation decision</div></div>
+        <div class="kpi-card"><div class="kpi-label">Approved Listings</div><div class="kpi-value" id="kpi-approved" style="color:var(--admin-success);">—</div><div class="kpi-sub">Ready for host publication</div></div>
+        <div class="kpi-card"><div class="kpi-label">Published Listings</div><div class="kpi-value" id="kpi-published">—</div><div class="kpi-sub">Live in public guest search</div></div>
+        <div class="kpi-card"><div class="kpi-label">Rejected Listings</div><div class="kpi-value" id="kpi-rejected" style="color:var(--admin-danger);">—</div><div class="kpi-sub">Returned with rejection reason</div></div>
+        <div class="kpi-card"><div class="kpi-label">Suspended Listings</div><div class="kpi-value" id="kpi-suspended">—</div><div class="kpi-sub">Removed from guest visibility</div></div>
+        <div class="kpi-card"><div class="kpi-label">Pending Host Verifications</div><div class="kpi-value" id="kpi-verifications">—</div><div class="kpi-sub">Identity &amp; KYC queue</div></div>
+        <div class="kpi-card"><div class="kpi-label">Total Hosts</div><div class="kpi-value" id="kpi-hosts">—</div><div class="kpi-sub">Active hosting accounts</div></div>
+    </div>
+
+    <!-- Trends & Category Breakdown -->
+    <div class="two-col-grid" style="margin-bottom:22px;">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">7-Day Approval &amp; Submission Trends</h2>
+                <span style="font-size:12px;color:var(--admin-ink-muted);">Submitted vs Approved vs Rejected</span>
+            </div>
+            <div class="card-body">
+                <div id="trends-chart-container" style="min-height:210px;display:flex;align-items:center;justify-content:center;color:var(--admin-ink-muted);">Loading metrics...</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Listings by Category</h2>
+                <a href="/admin/listings" class="btn btn-sm">View Catalog</a>
+            </div>
+            <div class="card-body" id="category-breakdown-container">
+                <div style="color:var(--admin-ink-muted);">Loading breakdown...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Latest Pending Requests -->
+    <div class="card" style="margin-bottom:22px;">
+        <div class="card-header">
+            <h2 class="card-title">Latest Pending Approval Requests</h2>
+            <a href="/admin/pending" class="btn btn-sm btn-bronze">Open Full Queue</a>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Listing</th>
+                        <th>Category</th>
+                        <th>Host</th>
+                        <th>Location</th>
+                        <th>Submitted</th>
+                        <th>Status</th>
+                        <th style="text-align:right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="overview-pending-tbody">
+                    <tr><td colspan="7" class="empty-state">Loading pending requests...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Recently Submitted & Recent Admin Activity -->
+    <div class="equal-two-grid">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Recently Submitted Listings</h2>
+            </div>
+            <div class="card-body" id="overview-recent-submissions" style="padding:0;">
+                <div class="empty-state">Loading...</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Recent Admin Activities</h2>
+                <a href="/admin/audit-logs" class="btn btn-sm">Audit Logs</a>
+            </div>
+            <div class="card-body" id="overview-recent-activities" style="padding:0;">
+                <div class="empty-state">Loading...</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    try {
+        const data = await window.adminApi('/admin/api/overview');
+        const s = data.stats || {};
+        document.getElementById('kpi-total').textContent = s.totalListings ?? 0;
+        document.getElementById('kpi-pending').textContent = s.pendingApprovals ?? 0;
+        document.getElementById('kpi-approved').textContent = s.approvedListings ?? 0;
+        document.getElementById('kpi-published').textContent = s.publishedListings ?? 0;
+        document.getElementById('kpi-rejected').textContent = s.rejectedListings ?? 0;
+        document.getElementById('kpi-suspended').textContent = s.suspendedListings ?? 0;
+        document.getElementById('kpi-verifications').textContent = s.pendingHostVerifications ?? 0;
+        document.getElementById('kpi-hosts').textContent = s.totalHosts ?? 0;
+
+        // Render the last-week trend in a compact responsive bar chart.
+        const trends = data.trends || [];
+        const totals = trends.map(t => Number(t.submitted || 0) + Number(t.approved || 0) + Number(t.rejected || 0));
+        const maxVal = Math.max(1, ...totals);
+        const chartEl = document.getElementById('trends-chart-container');
+        chartEl.innerHTML = trends.length ? `
+            <div class="trend-chart">
+                <div class="trend-bars-grid" style="grid-template-columns:repeat(${trends.length}, minmax(0, 1fr));">
+                    ${trends.map((t, index) => {
+                        const submitted = Number(t.submitted || 0);
+                        const approved = Number(t.approved || 0);
+                        const rejected = Number(t.rejected || 0);
+                        const subH = Math.round((submitted / maxVal) * 130);
+                        const appH = Math.round((approved / maxVal) * 130);
+                        const rejH = Math.round((rejected / maxVal) * 130);
+                        return `<div class="trend-day-column" aria-label="${escapeHtml(t.label)}: ${submitted} submitted, ${approved} approved, ${rejected} rejected or returned">
+                            <span class="trend-day-total">${totals[index] || ''}</span>
+                            <div class="trend-bar-set">
+                                <span class="trend-bar trend-bar--submitted" title="Submitted: ${submitted}" style="height:${Math.max(submitted ? 8 : 3, subH)}px;"></span>
+                                <span class="trend-bar trend-bar--approved" title="Approved: ${approved}" style="height:${Math.max(approved ? 8 : 3, appH)}px;"></span>
+                                <span class="trend-bar trend-bar--rejected" title="Rejected/Changes: ${rejected}" style="height:${Math.max(rejected ? 8 : 3, rejH)}px;"></span>
+                            </div>
+                        </div>`;
+                    }).join('')}
+                </div>
+                <div class="trend-date-labels" style="grid-template-columns:repeat(${trends.length}, minmax(0, 1fr));">
+                    ${trends.map(t => `<div>${escapeHtml(t.label)}</div>`).join('')}
+                </div>
+                <div class="trend-legend">
+                    <span><i class="trend-legend-dot trend-bar--submitted"></i>Submitted</span>
+                    <span><i class="trend-legend-dot trend-bar--approved"></i>Approved</span>
+                    <span><i class="trend-legend-dot trend-bar--rejected"></i>Rejected / Changes</span>
+                </div>
+            </div>
+        ` : '<div class="empty-state">No trend data available yet.</div>';
+
+        // Category breakdown
+        const cats = data.byCategory || {};
+        const catTotal = Math.max(1, s.totalListings || 1);
+        const catEntries = [
+            { key: 'property', label: 'Properties', data: cats.property || {} },
+            { key: 'experience', label: 'Experiences', data: cats.experience || {} },
+            { key: 'service', label: 'Services', data: cats.service || {} },
+        ];
+        document.getElementById('category-breakdown-container').innerHTML = catEntries.map(c => {
+            const total = c.data.total || 0;
+            const pct = Math.round((total / catTotal) * 100);
+            return `<div style="margin-bottom:16px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;">
+                    <strong>${c.label}</strong>
+                    <span style="color:#4D535E;font-variant-numeric:tabular-nums;">${total} total &bull; ${c.data.pending || 0} pending &bull; ${c.data.published || 0} live</span>
+                </div>
+                <div style="height:8px;background:#EFECE4;border-radius:4px;overflow:hidden;">
+                    <div style="width:${pct}%;height:100%;background:#143528;"></div>
+                </div>
+            </div>`;
+        }).join('');
+
+        // Pending table
+        const pendingTbody = document.getElementById('overview-pending-tbody');
+        const pendingItems = data.latestPending || [];
+        if (!pendingItems.length) {
+            pendingTbody.innerHTML = '<tr><td colspan="7" class="empty-state">No listings currently pending approval.</td></tr>';
+        } else {
+            pendingTbody.innerHTML = pendingItems.map(item => `
+                <tr>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <img class="thumb-cell" src="${escapeHtml(item.thumbnail || '/images/isometric-house.jpg')}" onerror="this.src='/images/isometric-house.jpg'" />
+                            <div>
+                                <div style="font-weight:600;">${escapeHtml(item.title)}</div>
+                                <div style="font-size:12px;color:#787E8A;">${escapeHtml(item.subCategory)}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${escapeHtml(item.categoryLabel)}</td>
+                    <td><div>${escapeHtml(item.host?.name)}</div><div style="font-size:12px;color:#787E8A;">${escapeHtml(item.host?.email)}</div></td>
+                    <td>${escapeHtml(item.location)}</td>
+                    <td>${formatDate(item.submittedAt)}</td>
+                    <td>${formatStatusBadge(item.status)}</td>
+                    <td style="text-align:right;"><a href="/admin/listings/${item.category}/${item._id}" class="btn btn-sm btn-primary">Review</a></td>
+                </tr>
+            `).join('');
+        }
+
+        // Recently submitted
+        const recentEl = document.getElementById('overview-recent-submissions');
+        const recent = data.recentlySubmitted || [];
+        recentEl.innerHTML = recent.length
+            ? recent.map(r => `<a href="/admin/listings/${r.category}/${r._id}" style="display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid #EFECE4;text-decoration:none;color:inherit;">
+                <div><div style="font-weight:600;font-size:13.5px;">${escapeHtml(r.title)}</div><div style="font-size:12px;color:#787E8A;">${escapeHtml(r.categoryLabel)} &bull; ${escapeHtml(r.host?.name)}</div></div>
+                <div>${formatStatusBadge(r.status)}</div>
+            </a>`).join('')
+            : '<div class="empty-state">No recent submissions.</div>';
+
+        // Recent audit activities
+        const actEl = document.getElementById('overview-recent-activities');
+        const acts = data.recentActivities || [];
+        actEl.innerHTML = acts.length
+            ? acts.map(a => `<div style="padding:12px 20px;border-bottom:1px solid #EFECE4;">
+                <div style="font-size:13px;font-weight:500;">${escapeHtml(a.summary)}</div>
+                <div style="font-size:11.5px;color:#787E8A;margin-top:2px;">${escapeHtml(a.actorEmail)} &bull; ${new Date(a.createdAt).toLocaleString()}</div>
+            </div>`).join('')
+            : '<div class="empty-state">No recorded admin activities yet.</div>';
+    } catch (err) {
+        window.adminToast(err.message || 'Failed to load overview metrics', true);
+    }
+});
+</script>

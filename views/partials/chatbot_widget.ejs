@@ -1,0 +1,436 @@
+<%
+    const hideChatbotOnPage = typeof currentPage !== 'undefined' && ['host-messages', 'guest-messages', 'checkout'].includes(currentPage);
+%>
+<% if (!hideChatbotOnPage) { %>
+<style>
+    .sn-bot-launcher {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        z-index: 9980;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 12px 18px;
+        border-radius: 999px;
+        border: 1px solid rgba(212, 175, 106, 0.55);
+        background: linear-gradient(135deg, #143528 0%, #0B1C14 100%);
+        color: #FAF8F5;
+        font-family: inherit;
+        font-size: 13.5px;
+        font-weight: 650;
+        cursor: pointer;
+        box-shadow: 0 12px 28px rgba(11, 28, 20, 0.28);
+        transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .sn-bot-launcher:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 16px 34px rgba(11, 28, 20, 0.36);
+    }
+
+    .sn-bot-launcher-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #D4AF6A;
+        box-shadow: 0 0 0 3px rgba(212, 175, 106, 0.25);
+    }
+
+    .sn-bot-panel {
+        position: fixed;
+        right: 24px;
+        bottom: 84px;
+        z-index: 9985;
+        width: 376px;
+        max-width: calc(100vw - 28px);
+        height: 520px;
+        max-height: calc(100vh - 118px);
+        background: #FFFFFF;
+        border: 1px solid rgba(212, 175, 106, 0.38);
+        border-radius: 22px;
+        box-shadow: 0 24px 60px rgba(11, 28, 20, 0.22);
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .sn-bot-panel.is-open {
+        display: flex;
+    }
+
+    .sn-bot-header {
+        padding: 15px 18px;
+        background: linear-gradient(135deg, #143528 0%, #0B1C14 100%);
+        color: #FFFFFF;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .sn-bot-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .sn-bot-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 11px;
+        background: rgba(212, 175, 106, 0.18);
+        border: 1px solid rgba(212, 175, 106, 0.55);
+        color: #D4AF6A;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .sn-bot-title {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: #FAF8F5;
+    }
+
+    .sn-bot-sub {
+        font-size: 11.5px;
+        color: rgba(250, 248, 245, 0.72);
+    }
+
+    .sn-bot-hdr-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .sn-bot-hdr-btn {
+        border: none;
+        background: rgba(255, 255, 255, 0.12);
+        color: #FAF8F5;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 5px 9px;
+        border-radius: 999px;
+        cursor: pointer;
+        font-family: inherit;
+    }
+
+    .sn-bot-hdr-btn:hover {
+        background: rgba(255, 255, 255, 0.22);
+    }
+
+    .sn-bot-messages {
+        flex: 1;
+        padding: 16px;
+        overflow-y: auto;
+        background: #FAF8F5;
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+        scrollbar-width: thin;
+    }
+
+    .sn-bot-msg {
+        max-width: 86%;
+        padding: 10px 13px;
+        border-radius: 15px;
+        font-size: 13.5px;
+        line-height: 1.5;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+
+    .sn-bot-msg--model {
+        align-self: flex-start;
+        background: #FFFFFF;
+        color: #1F2421;
+        border: 1px solid #EAE5DC;
+        border-bottom-left-radius: 4px;
+    }
+
+    .sn-bot-msg--user {
+        align-self: flex-end;
+        background: #143528;
+        color: #FFFFFF;
+        border-bottom-right-radius: 4px;
+    }
+
+    .sn-bot-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+    }
+
+    .sn-bot-link-chip {
+        display: inline-block;
+        font-size: 11.5px;
+        font-weight: 650;
+        color: #143528;
+        background: #E9F3EE;
+        border: 1px solid rgba(20, 53, 40, 0.2);
+        padding: 4px 10px;
+        border-radius: 999px;
+        text-decoration: none;
+    }
+
+    .sn-bot-link-chip:hover {
+        background: #143528;
+        color: #FFFFFF;
+    }
+
+    .sn-bot-starters {
+        padding: 8px 14px 4px;
+        background: #FFFFFF;
+        border-top: 1px solid #EFECE5;
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    .sn-bot-starters::-webkit-scrollbar {
+        display: none;
+    }
+
+    .sn-bot-starter-btn {
+        border: 1px solid #E5E0D5;
+        background: #FAF8F5;
+        color: #143528;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+        white-space: nowrap;
+        font-family: inherit;
+    }
+
+    .sn-bot-starter-btn:hover {
+        background: #E9F3EE;
+        border-color: #143528;
+    }
+
+    .sn-bot-form {
+        padding: 10px 12px 12px;
+        background: #FFFFFF;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .sn-bot-input {
+        flex: 1;
+        border: 1px solid #DCD7CD;
+        border-radius: 999px;
+        padding: 9px 14px;
+        font-size: 13.5px;
+        font-family: inherit;
+        outline: none;
+    }
+
+    .sn-bot-input:focus {
+        border-color: #143528;
+    }
+
+    .sn-bot-send-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: none;
+        background: #143528;
+        color: #FFFFFF;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .sn-bot-send-btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+</style>
+
+<button type="button" class="sn-bot-launcher" id="sn-bot-launcher" onclick="toggleStayNestChatbot()" aria-label="Open StayNest AI Concierge">
+    <span class="sn-bot-launcher-dot" aria-hidden="true"></span>
+    <span>StayNest AI</span>
+</button>
+
+<section class="sn-bot-panel" id="sn-bot-panel" aria-label="StayNest AI Concierge">
+    <header class="sn-bot-header">
+        <div class="sn-bot-title-wrap">
+            <div class="sn-bot-avatar">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L15 8.5L22 9.5L17 14L18.2 21L12 17.5L5.8 21L7 14L2 9.5L9 8.5L12 2Z"/></svg>
+            </div>
+            <div>
+                <div class="sn-bot-title">StayNest Concierge</div>
+                <div class="sn-bot-sub">Ask about stays, pricing &amp; bookings</div>
+            </div>
+        </div>
+        <div class="sn-bot-hdr-actions">
+            <button type="button" class="sn-bot-hdr-btn" onclick="resetStayNestChatbot()">Clear</button>
+            <button type="button" class="sn-bot-hdr-btn" onclick="toggleStayNestChatbot(false)" aria-label="Close">✕</button>
+        </div>
+    </header>
+
+    <div class="sn-bot-messages" id="sn-bot-messages"></div>
+
+    <div class="sn-bot-starters">
+        <button type="button" class="sn-bot-starter-btn" onclick="sendStarterPrompt('Show stays in New Delhi or Gurugram')">Stays in Delhi/NCR</button>
+        <button type="button" class="sn-bot-starter-btn" onclick="sendStarterPrompt('What are my bookings?')">My bookings</button>
+        <button type="button" class="sn-bot-starter-btn" onclick="sendStarterPrompt('How do I message a host?')">Contact a host</button>
+    </div>
+
+    <form class="sn-bot-form" id="sn-bot-form" onsubmit="handleStayNestBotSubmit(event)">
+        <input
+            type="text"
+            id="sn-bot-input"
+            class="sn-bot-input"
+            placeholder="Ask StayNest AI..."
+            autocomplete="off"
+            required
+        />
+        <button type="submit" class="sn-bot-send-btn" id="sn-bot-send-btn" title="Send">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+    </form>
+</section>
+
+<script>
+    (function () {
+        const STORAGE_KEY = 'staynest_chatbot_history_v1';
+        let botHistory = [];
+
+        try {
+            const saved = sessionStorage.getItem(STORAGE_KEY);
+            if (saved) botHistory = JSON.parse(saved) || [];
+        } catch {}
+
+        function saveHistory() {
+            try {
+                sessionStorage.setItem(STORAGE_KEY, JSON.stringify(botHistory.slice(-14)));
+            } catch {}
+        }
+
+        function escapeBotHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatBotText(str) {
+            return escapeBotHtml(str)
+                .replace(/`([^`]+)`/g, '$1')
+                .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+                .replace(/\[([^\]]+)\]\((\/[A-Za-z0-9\-_\/?=&%#]*)\)/g, '<a href="$2" style="color:inherit;font-weight:600;text-decoration:underline;">$1</a>');
+        }
+
+        function renderBotMessages() {
+            const box = document.getElementById('sn-bot-messages');
+            if (!box) return;
+
+            if (botHistory.length === 0) {
+                box.innerHTML = `
+                    <div class="sn-bot-msg sn-bot-msg--model">
+                        Namaste! I'm your StayNest AI Concierge. Ask me about available stays, nightly rates, or your bookings.
+                    </div>
+                `;
+                return;
+            }
+
+            box.innerHTML = botHistory.map(item => {
+                const cls = item.role === 'user' ? 'sn-bot-msg--user' : 'sn-bot-msg--model';
+                const bodyHtml = item.role === 'model' ? formatBotText(item.text) : escapeBotHtml(item.text);
+                const linksHtml = (item.links && item.links.length > 0)
+                    ? `<div class="sn-bot-links">${item.links.map(l => `<a class="sn-bot-link-chip" href="${escapeBotHtml(l.url)}">${escapeBotHtml(l.label)} &rarr;</a>`).join('')}</div>`
+                    : '';
+                return `<div class="sn-bot-msg ${cls}">${bodyHtml}${linksHtml}</div>`;
+            }).join('');
+
+            box.scrollTop = box.scrollHeight;
+        }
+
+        window.toggleStayNestChatbot = function (forceOpen) {
+            const panel = document.getElementById('sn-bot-panel');
+            if (!panel) return;
+            const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !panel.classList.contains('is-open');
+            panel.classList.toggle('is-open', shouldOpen);
+            if (shouldOpen) {
+                renderBotMessages();
+                setTimeout(() => document.getElementById('sn-bot-input')?.focus(), 100);
+            }
+        };
+
+        window.resetStayNestChatbot = function () {
+            botHistory = [];
+            saveHistory();
+            renderBotMessages();
+        };
+
+        window.sendStarterPrompt = function (text) {
+            const input = document.getElementById('sn-bot-input');
+            const form = document.getElementById('sn-bot-form');
+            if (input && form) {
+                input.value = text;
+                form.requestSubmit();
+            }
+        };
+
+        window.handleStayNestBotSubmit = async function (e) {
+            e.preventDefault();
+            const input = document.getElementById('sn-bot-input');
+            const sendBtn = document.getElementById('sn-bot-send-btn');
+            const box = document.getElementById('sn-bot-messages');
+            const text = input ? input.value.trim() : '';
+            if (!text) return;
+
+            botHistory.push({ role: 'user', text });
+            saveHistory();
+            renderBotMessages();
+            if (input) input.value = '';
+            if (sendBtn) sendBtn.disabled = true;
+
+            const typingEl = document.createElement('div');
+            typingEl.className = 'sn-bot-msg sn-bot-msg--model';
+            typingEl.textContent = 'Thinking...';
+            box?.appendChild(typingEl);
+            if (box) box.scrollTop = box.scrollHeight;
+
+            try {
+                const res = await fetch('/api/chatbot/message', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({
+                        message: text,
+                        history: botHistory.slice(0, -1),
+                        currentPath: window.location.pathname,
+                    }),
+                });
+                const data = await res.json();
+                typingEl.remove();
+
+                if (data.success && data.reply) {
+                    botHistory.push({ role: 'model', text: data.reply, links: data.links || [] });
+                } else {
+                    botHistory.push({ role: 'model', text: data.message || 'Sorry, please try again in a moment.' });
+                }
+            } catch {
+                typingEl.remove();
+                botHistory.push({ role: 'model', text: 'Connection issue. Please try again.' });
+            } finally {
+                saveHistory();
+                renderBotMessages();
+                if (sendBtn) sendBtn.disabled = false;
+                input?.focus();
+            }
+        };
+
+        renderBotMessages();
+    })();
+</script>
+<% } %>

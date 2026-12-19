@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= pageTitle %> | StayNest Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+    <div class="admin-shell" id="admin-shell">
+        <%- include("./partials/sidebar.ejs", { activeNav, badgeCounts }) %>
+        <button type="button" class="admin-sidebar-scrim" id="admin-sidebar-scrim" aria-label="Close navigation" tabindex="-1"></button>
+
+        <div class="admin-main">
+            <%- include("./partials/topbar.ejs", { pageTitle, user }) %>
+
+            <main class="admin-content">
+                <%- include("./" + view + ".ejs") %>
+            </main>
+        </div>
+    </div>
+
+    <div class="admin-toast" id="admin-toast" role="status" aria-live="polite"></div>
+
+    <script src="/js/admin.js"></script>
+</body>
+</html>

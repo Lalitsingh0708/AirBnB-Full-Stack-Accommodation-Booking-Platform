@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Profile | StayNest</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: #FAF8F5;
+            background-image: radial-gradient(ellipse 90% 40% at 50% -10%, rgba(212, 175, 106, 0.08), transparent 70%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #1F2421;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .pr-stage {
+            max-width: 760px;
+            width: 100%;
+            margin: 34px auto 68px;
+            padding: 0 22px;
+            flex: 1;
+        }
+        .pr-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 32px;
+            color: #0B1C14;
+            margin-bottom: 6px;
+        }
+        .pr-sub {
+            font-size: 14px;
+            color: #5C6760;
+            margin-bottom: 22px;
+        }
+        .pr-banner {
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+        .pr-banner--ok { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
+        .pr-banner--err { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
+        .pr-card {
+            background: #FFFFFF;
+            border: 1px solid #EAE4D8;
+            border-radius: 22px;
+            padding: 28px;
+            box-shadow: 0 10px 30px rgba(11, 28, 20, 0.06);
+        }
+        .pr-avatar-row {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding-bottom: 22px;
+            margin-bottom: 22px;
+            border-bottom: 1px solid #EFECE5;
+            flex-wrap: wrap;
+        }
+        .pr-avatar-circle {
+            width: 78px;
+            height: 78px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #143528, #0B1C14);
+            color: #FAF8F5;
+            border: 2px solid #D4AF6A;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 800;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .pr-avatar-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .pr-role-pill {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: #E9F3EE;
+            color: #143528;
+            margin-top: 4px;
+        }
+        .pr-label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #143528;
+            margin-bottom: 6px;
+        }
+        .pr-input {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1px solid #D8D0C2;
+            font-family: inherit;
+            font-size: 14px;
+            color: #1F2421;
+            margin-bottom: 16px;
+            background: #FFFFFF;
+        }
+        .pr-input[readonly] {
+            background: #FAF8F5;
+            color: #6B7280;
+        }
+        .pr-input:focus {
+            outline: none;
+            border-color: #143528;
+            box-shadow: 0 0 0 3px rgba(20, 53, 40, 0.1);
+        }
+        .pr-btn-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        .pr-btn-primary {
+            border: none;
+            background: linear-gradient(135deg, #143528, #0B1C14);
+            color: #FAF8F5;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 12px 24px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+        .pr-btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+            background: #FAF8F5;
+            color: #143528;
+            border: 1px solid #D8D0C2;
+            font-size: 13.5px;
+            font-weight: 600;
+            padding: 11px 18px;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body>
+    <%- include("../partials/01_header.ejs") %>
+
+    <main class="pr-stage">
+        <h1 class="pr-title">Account Profile</h1>
+        <p class="pr-sub">Keep your contact details and profile photo up to date for seamless check-ins and host messaging.</p>
+
+        <% if (saved) { %>
+            <div class="pr-banner pr-banner--ok">&#10003; Profile updated successfully!</div>
+        <% } %>
+        <% if (typeof pwSaved !== 'undefined' && pwSaved) { %>
+            <div class="pr-banner pr-banner--ok">&#10003; Password updated successfully!</div>
+        <% } %>
+        <% if (errorMessage) { %>
+            <div class="pr-banner pr-banner--err"><%= errorMessage %></div>
+        <% } %>
+
+        <% if (typeof tripStats !== 'undefined' && tripStats) { %>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px;">
+                <div style="background:#FFFFFF;border:1px solid #EAE4D8;border-radius:16px;padding:14px 16px;">
+                    <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:#5C6760;">Total Bookings</div>
+                    <div style="font-size:22px;font-weight:800;color:#0B1C14;margin-top:4px;"><%= tripStats.totalBookings %></div>
+                </div>
+                <div style="background:#FFFFFF;border:1px solid #EAE4D8;border-radius:16px;padding:14px 16px;">
+                    <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:#5C6760;">Active / Completed</div>
+                    <div style="font-size:22px;font-weight:800;color:#0B1C14;margin-top:4px;"><%= tripStats.activeOrCompleted %></div>
+                </div>
+                <div style="background:#FFFFFF;border:1px solid #EAE4D8;border-radius:16px;padding:14px 16px;">
+                    <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:#5C6760;">Total Spent</div>
+                    <div style="font-size:22px;font-weight:800;color:#0B1C14;margin-top:4px;">&#8377;<%= Number(tripStats.totalSpent || 0).toLocaleString('en-IN') %></div>
+                </div>
+                <div style="background:#FFFFFF;border:1px solid #EAE4D8;border-radius:16px;padding:14px 16px;">
+                    <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:#5C6760;">Reviews Written</div>
+                    <div style="font-size:22px;font-weight:800;color:#0B1C14;margin-top:4px;"><%= tripStats.reviewsWritten %></div>
+                </div>
+            </div>
+        <% } %>
+
+        <form class="pr-card" action="/profile" method="POST" enctype="multipart/form-data" onsubmit="var b=document.getElementById('pr-save-btn');if(b){setTimeout(function(){b.disabled=true;b.textContent='Uploading & Saving...';},0);}">
+            <%
+                const pName = profileUser.name || 'StayNest User';
+                const pInitial = pName.trim().charAt(0).toUpperCase();
+                const pPhone = profileUser.phone || profileUser.customerProfile?.phone || profileUser.hostProfile?.phone || '';
+            %>
+            <div class="pr-avatar-row">
+                <div class="pr-avatar-circle" style="cursor:pointer;" onclick="document.getElementById('pr-photo').click()" title="Click to choose profile photo">
+                    <img
+                        id="pr-avatar-img"
+                        src="<%= profileUser.profilePhoto || '' %>"
+                        alt="<%= pInitial %>"
+                        style="<%= profileUser.profilePhoto ? 'display:block;' : 'display:none;' %>"
+                        onerror="this.style.display='none'; var fb=document.getElementById('pr-avatar-initial'); if(fb) fb.style.display='flex';"
+                    />
+                    <span
+                        id="pr-avatar-initial"
+                        style="<%= profileUser.profilePhoto ? 'display:none;' : 'display:flex;' %>width:100%;height:100%;align-items:center;justify-content:center;"
+                    ><%= pInitial %></span>
+                </div>
+                <div style="flex:1;min-width:200px;">
+                    <div style="font-size:17px;font-weight:700;color:#0B1C14;"><%= pName %></div>
+                    <div style="font-size:13px;color:#5C6760;"><%= profileUser.email %></div>
+                    <span class="pr-role-pill"><%= profileUser.role %> Account</span>
+                </div>
+                <button type="button" class="pr-btn-secondary" style="cursor:pointer;" onclick="document.getElementById('pr-photo').click()">Change Photo</button>
+            </div>
+
+            <label class="pr-label" for="pr-name">Full Name</label>
+            <input type="text" id="pr-name" name="name" class="pr-input" required minlength="2" maxlength="80" value="<%= pName %>" />
+
+            <label class="pr-label" for="pr-email">Email Address</label>
+            <input type="email" id="pr-email" class="pr-input" readonly value="<%= profileUser.email %>" />
+
+            <label class="pr-label" for="pr-phone">Phone Number (used for check-in &amp; booking contact)</label>
+            <input type="tel" id="pr-phone" name="phone" class="pr-input" placeholder="+91 98XXXXXXXX" value="<%= pPhone %>" />
+
+            <label class="pr-label" for="pr-currency">Preferred Display Currency</label>
+            <% const userCur = profileUser.customerProfile?.preferredCurrency || 'INR'; %>
+            <select id="pr-currency" name="preferredCurrency" class="pr-input">
+                <option value="INR" <%= userCur === 'INR' ? 'selected' : '' %>>INR (₹) — Indian Rupee</option>
+                <option value="USD" <%= userCur === 'USD' ? 'selected' : '' %>>USD ($) — US Dollar</option>
+                <option value="EUR" <%= userCur === 'EUR' ? 'selected' : '' %>>EUR (€) — Euro</option>
+            </select>
+
+            <label class="pr-label" for="pr-photo">Upload New Profile Photo (JPG, PNG, WEBP — click Save Changes after choosing)</label>
+            <input type="file" id="pr-photo" name="profilePhoto" accept="image/*" class="pr-input" style="padding:8px 12px;margin-bottom:6px;" onchange="previewProfilePhoto(this)" />
+            <div id="pr-photo-hint" style="font-size:12px;color:#5C6760;margin-bottom:14px;display:none;"></div>
+
+            <% if (profileUser.profilePhoto) { %>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#6B7280;margin-bottom:16px;cursor:pointer;">
+                    <input type="checkbox" name="removePhoto" />
+                    <span>Remove current profile photo and show letter initial instead</span>
+                </label>
+            <% } %>
+
+            <div class="pr-btn-row">
+                <button type="submit" id="pr-save-btn" class="pr-btn-primary">Save Changes</button>
+                <a href="/bookings" class="pr-btn-secondary">My Bookings</a>
+                <% if (profileUser.role === 'host') { %>
+                    <a href="/host/bookings" class="pr-btn-secondary">Host Bookings</a>
+                <% } %>
+            </div>
+        </form>
+
+        <form class="pr-card" action="/profile/change-password" method="POST" style="margin-top:20px;">
+            <h2 style="font-size:18px;font-weight:700;color:#0B1C14;margin-bottom:6px;">Account Security &amp; Password</h2>
+            <p style="font-size:13px;color:#5C6760;margin-bottom:16px;">Update your password anytime to keep your StayNest account protected.</p>
+
+            <% if (typeof hasLocalPassword === 'undefined' || hasLocalPassword) { %>
+                <label class="pr-label" for="pr-cur-pw">Current Password</label>
+                <input type="password" id="pr-cur-pw" name="currentPassword" class="pr-input" required placeholder="Enter current password" />
+            <% } %>
+
+            <label class="pr-label" for="pr-new-pw">New Password</label>
+            <input type="password" id="pr-new-pw" name="newPassword" class="pr-input" required minlength="6" placeholder="At least 6 characters" />
+
+            <label class="pr-label" for="pr-conf-pw">Confirm New Password</label>
+            <input type="password" id="pr-conf-pw" name="confirmPassword" class="pr-input" required minlength="6" placeholder="Repeat new password" />
+
+            <button type="submit" class="pr-btn-primary">Update Password</button>
+        </form>
+    </main>
+
+    <%- include("../partials/03_footer.ejs") %>
+
+    <script>
+        function previewProfilePhoto(input) {
+            const file = input && input.files && input.files[0];
+            const img = document.getElementById('pr-avatar-img');
+            const initial = document.getElementById('pr-avatar-initial');
+            const hint = document.getElementById('pr-photo-hint');
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                if (img && e.target && e.target.result) {
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                }
+                if (initial) initial.style.display = 'none';
+                if (hint) {
+                    hint.style.display = 'block';
+                    hint.textContent = `Selected "${file.name}" — click Save Changes below to upload and save it.`;
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+    </script>
+</body>
+</html>

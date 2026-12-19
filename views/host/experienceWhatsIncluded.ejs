@@ -1,0 +1,913 @@
+<% const isSvc = (typeof isService !== 'undefined' && isService); %>
+<% const baseRoute = isSvc ? ('/setup/services/' + experience._id) : ('/host/experience/' + experience._id); %>
+<% const aboutRoute = isSvc ? ('/setup/services/' + experience._id + '/host-experience') : ('/host/experience/' + experience._id + '/host'); %>
+<% const exitRoute = isSvc ? '/host/listings' : '/host/today'; %>
+<% const stepDisplay = isSvc ? 'Step 4 of 6' : 'Step 5 of 7'; %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Share what's included — Pricing <%= stepDisplay %> | StayNest <%= isSvc ? 'Services' : 'Experiences' %></title>
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark-sidebar: #0B1C14;
+            --bg-sidebar-panel: #121413;
+            --gold-accent: #D4AF6A;
+            --cream-bg: #FAF7F0;
+            --beige-grading-card: #FAF8F5;
+            --text-dark: #222222;
+            --text-muted: #717171;
+            --border-subtle: #DDDDDD;
+            --border-dark: #222222;
+            --card-hover-bg: #F7F5F0;
+            --pill-inactive: #F2EFE9;
+            --pill-inactive-text: #929292;
+            --danger-red: #C13515;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark-sidebar);
+            color: var(--text-dark);
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Left Sidebar Navigation (Matching screenshots) ── */
+        .sidebar-icon-bar {
+            width: 80px;
+            height: 100vh;
+            background: var(--bg-dark-sidebar);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 0 24px 0;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .sidebar-brand-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .sidebar-brand-logo:hover {
+            transform: scale(1.06);
+        }
+
+        .sidebar-steps-nav {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* Step 1: Avatar Circle (Completed) */
+        .step-avatar-btn {
+            background: transparent;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            position: relative;
+            outline: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        .step-avatar-btn .avatar-ring-outer {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            transition: all 0.25s ease;
+        }
+
+        .step-avatar-btn .avatar-inner-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #DFF1E6;
+            color: #143528;
+            font-size: 19px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .step-avatar-btn:hover .avatar-inner-circle {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        /* Steps Squircle Buttons */
+        .step-squircle-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            color: rgba(255, 255, 255, 0.38);
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .step-squircle-btn:hover {
+            color: #FAF7F0;
+            background: rgba(255, 255, 255, 0.16);
+            transform: scale(1.05);
+        }
+
+        /* Step 2 (Completed): Mini Map Preview */
+        .step-squircle-btn.completed-map {
+            background: #FFFFFF;
+            color: #222222;
+            padding: 2px;
+            overflow: hidden;
+        }
+
+        .sidebar-mini-map-preview {
+            width: 100%;
+            height: 100%;
+            border-radius: 11px;
+            background: #CBE2D4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-mini-map-preview::before {
+            content: '';
+            position: absolute;
+            width: 45px;
+            height: 9px;
+            background: #FFFFFF;
+            transform: rotate(35deg);
+            opacity: 0.85;
+        }
+
+        .mini-map-pin {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #222222;
+            z-index: 2;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+        }
+
+        /* Step 3 (Completed): Cover Photo Thumbnail */
+        .step-squircle-btn.completed-photo {
+            padding: 0;
+            overflow: hidden;
+            background: #FFFFFF;
+        }
+
+        .sidebar-cover-thumb-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 13px;
+            display: block;
+        }
+
+        /* Step 4 (Completed): Itinerary Thumbnail */
+        .step-squircle-btn.completed-itinerary {
+            padding: 0;
+            overflow: hidden;
+            background: #222222;
+            color: #FFFFFF;
+        }
+
+        .sidebar-itinerary-thumb-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 13px;
+            display: block;
+        }
+
+        /* Step 5 (ACTIVE): Pricing Squircle Button with White Ring */
+        .step-squircle-btn.active {
+            color: #FAF7F0;
+            background: rgba(255, 255, 255, 0.16);
+            box-shadow: 0 0 0 2px #FFFFFF;
+        }
+
+        .sidebar-bottom-action {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-sidebar-exit {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.5);
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-sidebar-exit:hover {
+            color: #FAF7F0;
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(1.05);
+        }
+
+        /* ── Main Canvas (White Floating Shell with Strict Layout) ── */
+        .main-stage-container {
+            flex-grow: 1;
+            height: calc(100vh - 24px);
+            margin: 12px 12px 12px 0;
+            background-color: #FFFFFF;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden; /* Strict overflow containment */
+            animation: canvasEnter 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes canvasEnter {
+            from { opacity: 0; transform: scale(0.98) translateX(10px); }
+            to { opacity: 1; transform: scale(1) translateX(0); }
+        }
+
+        /* ── 1. FIXED TOP HEADER (Never scrolls, never overlaps content) ── */
+        .canvas-header {
+            flex-shrink: 0;
+            height: 68px;
+            padding: 0 36px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            background: #FFFFFF;
+            position: relative;
+            z-index: 25;
+        }
+
+        .btn-header-back-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #F2EFE9;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #222222;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            z-index: 2;
+        }
+
+        .btn-header-back-circle:hover {
+            background: #E5E0D6;
+            transform: scale(1.06);
+        }
+
+        /* Mathematical dead center */
+        .header-step-indicator {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 14.5px;
+            font-weight: 600;
+            color: #222222;
+            letter-spacing: -0.01em;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .btn-save-exit {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #222222;
+            padding: 8px 18px;
+            border-radius: 24px;
+            border: 1px solid transparent;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            z-index: 2;
+        }
+
+        .btn-save-exit:hover {
+            background: #F7F5F0;
+            border-color: #E2DBD0;
+        }
+
+        /* ── 2. SCROLLABLE MIDDLE BODY (Only this area scrolls!) ── */
+        .canvas-scroll-content {
+            flex: 1 1 0;
+            min-height: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 24px 36px 80px 36px;
+            position: relative;
+            scroll-behavior: smooth;
+        }
+
+        .canvas-scroll-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .canvas-scroll-content::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.12);
+            border-radius: 4px;
+        }
+
+        .canvas-scroll-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .included-main-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 620px;
+            margin: 0 auto;
+        }
+
+        .included-heading {
+            font-size: 36px;
+            font-weight: 700;
+            color: #222222;
+            text-align: center;
+            letter-spacing: -0.025em;
+            line-height: 1.25;
+            margin-bottom: 10px;
+        }
+
+        .included-subheading {
+            font-size: 15px;
+            font-weight: 400;
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 34px;
+            max-width: 520px;
+            line-height: 1.45;
+        }
+
+        /* ── 9 Cards List ── */
+        .included-items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            max-width: 580px;
+            margin: 0 auto;
+        }
+
+        .included-item-card {
+            width: 100%;
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 18px 24px;
+            background: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .included-item-card:hover {
+            border-color: #222222;
+            background: var(--beige-grading-card);
+        }
+
+        .included-item-card.selected {
+            border: 2px solid #222222;
+            background: var(--beige-grading-card);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .card-left-group {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .card-item-icon {
+            width: 24px;
+            height: 24px;
+            color: #222222;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .card-item-title {
+            font-size: 15.5px;
+            font-weight: 500;
+            color: #222222;
+            letter-spacing: -0.01em;
+        }
+
+        .card-check-pill {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #222222;
+            color: #FFFFFF;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .included-item-card.selected .card-check-pill {
+            display: flex;
+        }
+
+        .included-footer-note {
+            font-size: 14px;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 24px;
+            margin-bottom: 24px;
+        }
+
+        /* ── 3. FIXED BOTTOM FOOTER (Differentiated with crisp horizontal divider) ── */
+        .canvas-footer {
+            flex-shrink: 0;
+            height: 78px;
+            padding: 0 36px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            background: #FFFFFF;
+            border-top: 1px solid #EBEBEB;
+            position: relative;
+            z-index: 20;
+        }
+
+        .btn-skip-link {
+            font-size: 15px;
+            font-weight: 600;
+            color: #222222;
+            text-decoration: underline;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 8px 4px;
+            transition: opacity 0.2s ease;
+        }
+
+        .btn-skip-link:hover {
+            opacity: 0.75;
+        }
+
+        .btn-footer-next {
+            height: 48px;
+            padding: 0 32px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #222222;
+            color: #FFFFFF;
+        }
+
+        .btn-footer-next:hover {
+            background: #000000;
+            transform: scale(1.02);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar-icon-bar {
+                display: none;
+            }
+            .main-stage-container {
+                margin: 0;
+                border-radius: 0;
+                height: 100vh;
+            }
+            .canvas-header {
+                padding: 0 20px;
+            }
+            .canvas-scroll-content {
+                padding: 16px 20px 50px 20px;
+            }
+            .canvas-footer {
+                padding: 0 20px;
+            }
+            .included-heading {
+                font-size: 28px;
+            }
+            .included-item-card {
+                padding: 16px 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── Left Sidebar Navigation (Matching screenshots) ── -->
+    <aside class="sidebar-icon-bar">
+        <!-- StayNest Logo Mark -->
+        <a href="/host" class="sidebar-brand-logo" aria-label="StayNest Dashboard">
+            <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M17 5L5 15V27C5 27.5523 5.44772 28 6 28H13V20H21V28H28C28.5523 28 29 27.5523 29 27V15L17 5Z" stroke="#FAF7F0" stroke-width="2.2" stroke-linejoin="round"/>
+                <circle cx="17" cy="14" r="2.5" fill="#D4AF6A"/>
+            </svg>
+        </a>
+
+        <!-- Main Process Step Icons -->
+        <nav class="sidebar-steps-nav" aria-label="Setup Steps">
+            <!-- 1. Profile / About you (COMPLETED) -->
+            <a href="<%= aboutRoute %>" class="step-avatar-btn" data-tooltip="About you">
+                <div class="avatar-ring-outer">
+                    <div class="avatar-inner-circle">
+                        <%= (user && user.name) ? user.name.trim().charAt(0).toUpperCase() : 'L' %>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 2. Location / Venue (COMPLETED - Mini Map Thumbnail) -->
+            <a href="<%= baseRoute %>/location" class="step-squircle-btn completed-map" data-tooltip="Location">
+                <div class="sidebar-mini-map-preview">
+                    <div class="mini-map-pin"></div>
+                </div>
+            </a>
+
+            <!-- 3. Photos (COMPLETED - Cover Photo Thumbnail) -->
+            <a href="<%= baseRoute %>/photos" class="step-squircle-btn completed-photo" data-tooltip="Photos">
+                <% if (experience.photos && experience.photos.length > 0) { %>
+                    <img src="<%= experience.photos[0] %>" alt="Cover photo" class="sidebar-cover-thumb-img">
+                <% } else { %>
+                    <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=80&q=80" alt="Cover photo" class="sidebar-cover-thumb-img">
+                <% } %>
+            </a>
+
+            <!-- 4. Story & Itinerary / Service Offerings (COMPLETED) -->
+            <% const itinArr = (experience.itinerary && experience.itinerary.length > 0) ? experience.itinerary : (experience.offerings || []); %>
+            <a href="<%= baseRoute %>/agenda" class="step-squircle-btn completed-itinerary" data-tooltip="<%= isSvc ? 'Service Offerings' : 'Story & Itinerary' %>">
+                <% if (itinArr && itinArr.length > 0 && itinArr[0].photo) { %>
+                    <img src="<%= itinArr[0].photo %>" alt="Offerings thumbnail" class="sidebar-itinerary-thumb-img">
+                <% } else { %>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                <% } %>
+            </a>
+
+            <!-- 5. Pricing & Availability (ACTIVE) -->
+            <button type="button" class="step-squircle-btn active" data-tooltip="Pricing & Group Size">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M14.8 9A2 2 0 0 0 13 8h-2a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4h-2a2 2 0 0 1-1.8-1"></path>
+                    <path d="M12 6v2m0 8v2"></path>
+                </svg>
+            </button>
+
+            <!-- 6. Requirements (Squircle) -->
+            <button type="button" class="step-squircle-btn" data-tooltip="Requirements">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                </svg>
+            </button>
+
+            <% if (!isSvc) { %>
+            <!-- 7. Review & Submit (Squircle) -->
+            <button type="button" class="step-squircle-btn" data-tooltip="Review & Submit">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+            </button>
+            <% } %>
+        </nav>
+
+        <!-- Exit / Back button -->
+        <div class="sidebar-bottom-action">
+            <a href="<%= exitRoute %>" class="btn-sidebar-exit" aria-label="Exit setup">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" y1="12" x2="16" y2="12"></line>
+                    <polyline points="11 7 16 12 11 17"></polyline>
+                    <line x1="20" y1="4" x2="20" y2="20"></line>
+                </svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ── Main Canvas (White Floating Shell with Absolute Layout Control) ── -->
+    <main class="main-stage-container">
+        <!-- 1. FIXED TOP HEADER BAR -->
+        <header class="canvas-header">
+            <a href="<%= baseRoute %>/price" class="btn-header-back-circle" aria-label="Go Back to Pricing">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+            </a>
+
+            <div class="header-step-indicator">
+                Pricing <span style="font-weight: 500; color: #717171;"><%= stepDisplay %></span>
+            </div>
+
+            <button type="button" onclick="handleSaveAndExit()" class="btn-save-exit">
+                Save and exit
+            </button>
+        </header>
+
+        <!-- Form Wrapping Middle and Bottom -->
+        <form id="experience-included-form" action="<%= baseRoute %>/whats_included" method="POST" style="display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; overflow: hidden; position: relative;">
+            <input type="hidden" id="input-items-provided" name="itemsProvided" value='<%- JSON.stringify(experience.itemsProvided || []) %>'>
+
+            <!-- 2. SCROLLABLE MIDDLE CONTENT (Only this scrolls!) -->
+            <div class="canvas-scroll-content">
+                <div class="included-main-stage">
+                    <h1 class="included-heading">Share what's included</h1>
+                    <p class="included-subheading">Let guests know exactly what's covered in the price.</p>
+
+                    <!-- Items List -->
+                    <div class="included-items-list">
+                        <% if (isSvc) { %>
+                            <% const serviceInclusions = [
+                                'Ingredients & groceries',
+                                'Professional tools & gear',
+                                'Setup & clean-up',
+                                'Skincare & wellness kit',
+                                'Refreshments & drinks',
+                                'Digital copies & editing',
+                                'Custom consultation',
+                                'Travel to your location',
+                                'Take-home keepsake'
+                            ]; %>
+                            <% serviceInclusions.forEach((itemTitle) => { %>
+                                <div class="included-item-card" data-key="<%= itemTitle %>" onclick="toggleItem('<%= itemTitle %>', this)">
+                                    <div class="card-left-group">
+                                        <div class="card-item-icon">
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7z"></path>
+                                            </svg>
+                                        </div>
+                                        <span class="card-item-title"><%= itemTitle %></span>
+                                    </div>
+                                    <div class="card-check-pill">✓</div>
+                                </div>
+                            <% }) %>
+                        <% } else { %>
+                        <!-- 1. Attraction tickets -->
+                        <div class="included-item-card" data-key="Attraction tickets" onclick="toggleItem('Attraction tickets', this)">
+                            <div class="card-left-group">
+                                <div class="card-item-icon">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                                        <line x1="6" y1="12" x2="6.01" y2="12" stroke-width="3"></line>
+                                        <line x1="10" y1="12" x2="14" y2="12"></line>
+                                        <line x1="18" y1="12" x2="18.01" y2="12" stroke-width="3"></line>
+                                    </svg>
+                                </div>
+                                <span class="card-item-title">Attraction tickets</span>
+                            </div>
+                            <div class="card-check-pill">✓</div>
+                        </div>
+
+                        <!-- 2. A full meal -->
+                        <div class="included-item-card" data-key="A full meal" onclick="toggleItem('A full meal', this)">
+                            <div class="card-left-group">
+                                <div class="card-item-icon">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+                                        <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                                        <line x1="6" y1="1" x2="6" y2="4"></line>
+                                        <line x1="10" y1="1" x2="10" y2="4"></line>
+                                        <line x1="14" y1="1" x2="14" y2="4"></line>
+                                    </svg>
+                                </div>
+                                <span class="card-item-title">A full meal</span>
+                            </div>
+                            <div class="card-check-pill">✓</div>
+                        </div>
+
+                        <!-- 3. Light bites -->
+                        <div class="included-item-card" data-key="Light bites" onclick="toggleItem('Light bites', this)">
+                            <div class="card-left-group">
+                                <div class="card-item-icon">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10c0-1.5-.3-2.9-.85-4.15A2 2 0 0 1 18 8a2 2 0 0 1-1.4-3.4A9.97 9.97 0 0 0 12 2z"></path>
+                                        <circle cx="8" cy="9" r="1.5" fill="currentColor"></circle>
+                                        <circle cx="8" cy="14" r="1.5" fill="currentColor"></circle>
+                                        <circle cx="13" cy="15" r="1.5" fill="currentColor"></circle>
+                                    </svg>
+                                </div>
+                                <span class="card-item-title">Light bites</span>
+                            </div>
+                            <div class="card-check-pill">✓</div>
+                        </div>
+
+                        <!-- 4. Speciality drinks -->
+                        <div class="included-item-card" data-key="Speciality drinks" onclick="toggleItem('Speciality drinks', this)">
+                            <div class="card-left-group">
+                                <div class="card-item-icon">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M8 22h8"></path>
+                                        <path d="M12 15v7"></path>
+                                        <path d="M4 3h16l-8 9-8-9z"></path>
+                                    </svg>
+                                </div>
+                                <span class="card-item-title">Speciality drinks</span>
+                            </div>
+                            <div class="card-check-pill">✓</div>
+                        </div>
+
+                        <!-- 5. Pickup & drop-off -->
+                        <div class="included-item-card" data-key="Pickup & drop-off" onclick="toggleItem('Pickup & drop-off', this)">
+                            <div class="card-left-group">
+                                <div class="card-item-icon">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="7" r="4"></circle>
+                                        <path d="M5.5 21v-2a6.5 6.5 0 0 1 13 0v2"></path>
+                                        <path d="M8 3.5h8"></path>
+                                    </svg>
+                                </div>
+                                <span class="card-item-title">Pickup & drop-off</span>
+                            </div>
+                            <div class="card-check-pill">✓</div>
+                        </div>
+
+                        <!-- 6. Public transport fares -->
+                        <div class="included-item-card" data-key="Public transport fares" onclick="toggleItem('Public transport fares', this)">
+                            <div class="card-left-group">
+                                <div class="card-item-icon">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="3" width="18" height="15" rx="2"></rect>
+                                        <path d="M3 9h18"></path>
+                                        <circle cx="7" cy="14" r="1.5" fill="currentColor"></circle>
+                                        <circle cx="17" cy="14" r="1.5" fill="currentColor"></circle>
+                                        <path d="M6 18l-2 3"></path>
+                                        <path d="M18 18l2 3"></path>
+                                    </svg>
+                                </div>
+                                <span class="card-item-title">Public transport fares</span>
+                            </div>
+                            <div class="card-check-pill">✓</div>
+                        </div>
+
+                        <!-- 7. Parking -->
+                        <div class="included-item-card" data-key="Parking" onclick="toggleItem('Parking', this)">
+                            <div class="card-left-group">
+                                <div class="card-item-icon">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <path d="M9 17V7h4a3 3 0 0 1 0 6H9"></path>
+                                    </svg>
+                                </div>
+                                <span class="card-item-title">Parking</span>
+                            </div>
+                            <div class="card-check-pill">✓</div>
+                        </div>
+
+                        <!-- 8. Equipment hire -->
+                        <div class="included-item-card" data-key="Equipment hire" onclick="toggleItem('Equipment hire', this)">
+                            <div class="card-left-group">
+                                <div class="card-item-icon">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7z"></path>
+                                    </svg>
+                                </div>
+                                <span class="card-item-title">Equipment hire</span>
+                            </div>
+                            <div class="card-check-pill">✓</div>
+                        </div>
+
+                        <!-- 9. Unique keepsakes -->
+                        <div class="included-item-card" data-key="Unique keepsakes" onclick="toggleItem('Unique keepsakes', this)">
+                            <div class="card-left-group">
+                                <div class="card-item-icon">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                                    </svg>
+                                </div>
+                                <span class="card-item-title">Unique keepsakes</span>
+                            </div>
+                            <div class="card-check-pill">✓</div>
+                        </div>
+                        <% } %>
+                    </div>
+
+                    <div class="included-footer-note">
+                        You'll be able to add more later
+                    </div>
+                </div>
+            </div>
+
+            <!-- FIXED BOTTOM FOOTER (Differentiated with crisp horizontal divider) -->
+            <footer class="canvas-footer">
+                <button type="button" class="btn-skip-link" onclick="handleSkip()">
+                    Skip
+                </button>
+
+                <button type="submit" id="btn-footer-next" class="btn-footer-next">
+                    Next
+                </button>
+            </footer>
+        </form>
+    </main>
+
+    <script>
+        let selectedItems = <%- JSON.stringify(experience.itemsProvided || []) %>;
+        if (!Array.isArray(selectedItems)) selectedItems = [];
+
+        const inputHidden = document.getElementById('input-items-provided');
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // Mark previously selected cards
+            document.querySelectorAll('.included-item-card').forEach(card => {
+                const key = card.getAttribute('data-key');
+                if (selectedItems.includes(key)) {
+                    card.classList.add('selected');
+                }
+            });
+            syncHiddenInput();
+        });
+
+        function toggleItem(key, cardEl) {
+            const index = selectedItems.indexOf(key);
+            if (index > -1) {
+                selectedItems.splice(index, 1);
+                cardEl.classList.remove('selected');
+            } else {
+                selectedItems.push(key);
+                cardEl.classList.add('selected');
+            }
+            syncHiddenInput();
+        }
+
+        function syncHiddenInput() {
+            inputHidden.value = JSON.stringify(selectedItems);
+        }
+
+        function handleSkip() {
+            inputHidden.value = JSON.stringify([]);
+            document.getElementById('experience-included-form').submit();
+        }
+
+        async function handleSaveAndExit() {
+            try {
+                await fetch('<%= baseRoute %>/whats_included', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ itemsProvided: selectedItems })
+                });
+            } catch (e) {}
+            window.location.href = '<%= exitRoute %>';
+        }
+    </script>
+</body>
+</html>

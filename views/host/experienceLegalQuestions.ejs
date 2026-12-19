@@ -1,0 +1,1031 @@
+<% const isSvc = (typeof isService !== 'undefined' && isService); %>
+<% const baseRoute = isSvc ? ('/setup/services/' + experience._id) : ('/host/experience/' + experience._id); %>
+<% const aboutRoute = isSvc ? ('/setup/services/' + experience._id + '/host-experience') : ('/host/experience/' + experience._id + '/host'); %>
+<% const exitRoute = isSvc ? '/host/listings' : '/host/today'; %>
+<% const stepDisplay = isSvc ? 'Step 5 of 6' : 'Step 6 of 7'; %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Share what you’ll provide — <%= isSvc ? 'Requirements' : 'Details' %> <%= stepDisplay %> | StayNest <%= isSvc ? 'Services' : 'Experiences' %></title>
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark-sidebar: #0B1C14;
+            --bg-sidebar-panel: #121413;
+            --gold-accent: #D4AF6A;
+            --cream-bg: #FAF7F0;
+            --beige-grading-card: #FAF8F5;
+            --text-dark: #222222;
+            --text-muted: #717171;
+            --border-subtle: #DDDDDD;
+            --border-divider: #EBEBEB;
+            --card-hover-bg: #F7F5F0;
+            --disabled-btn-bg: #F2F2F2;
+            --disabled-btn-text: #C2C2C2;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark-sidebar);
+            color: var(--text-dark);
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Left Sidebar Navigation ── */
+        .sidebar-icon-bar {
+            width: 80px;
+            height: 100vh;
+            background: var(--bg-dark-sidebar);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 0;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .sidebar-brand-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .sidebar-brand-logo:hover {
+            transform: scale(1.06);
+        }
+
+        .sidebar-steps-nav {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .step-avatar-btn {
+            background: transparent;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        .step-avatar-btn .avatar-ring-outer {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            transition: all 0.25s ease;
+        }
+
+        .step-avatar-btn .avatar-inner-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #DFF1E6;
+            color: #143528;
+            font-size: 19px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+        }
+
+        .step-squircle-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            color: rgba(255, 255, 255, 0.38);
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+        }
+
+        .step-squircle-btn:hover {
+            color: #FAF7F0;
+            background: rgba(255, 255, 255, 0.16);
+            transform: scale(1.05);
+        }
+
+        .step-squircle-btn.completed-map {
+            background: #FFFFFF;
+            color: #222222;
+            padding: 2px;
+            overflow: hidden;
+        }
+
+        .sidebar-mini-map-preview {
+            width: 100%;
+            height: 100%;
+            border-radius: 11px;
+            background: #CBE2D4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-mini-map-preview::before {
+            content: '';
+            position: absolute;
+            width: 45px;
+            height: 9px;
+            background: #FFFFFF;
+            transform: rotate(35deg);
+            opacity: 0.85;
+        }
+
+        .mini-map-pin {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #222222;
+            z-index: 2;
+        }
+
+        .step-squircle-btn.completed-photo {
+            padding: 0;
+            overflow: hidden;
+            background: #FFFFFF;
+        }
+
+        .sidebar-cover-thumb-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 13px;
+            display: block;
+        }
+
+        .step-squircle-btn.completed-itinerary {
+            padding: 0;
+            overflow: hidden;
+            background: #222222;
+            color: #FFFFFF;
+        }
+
+        .sidebar-itinerary-thumb-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 13px;
+            display: block;
+        }
+
+        /* Step 6 (ACTIVE): Details / Clipboard Squircle with White Ring */
+        .step-squircle-btn.active {
+            color: #FAF7F0;
+            background: rgba(255, 255, 255, 0.16);
+            box-shadow: 0 0 0 2px #FFFFFF;
+        }
+
+        .sidebar-bottom-action {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-sidebar-exit {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.5);
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-sidebar-exit:hover {
+            color: #FAF7F0;
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(1.05);
+        }
+
+        /* ── Main Canvas (White Floating Shell with Strict 3-Tier Layout) ── */
+        .main-stage-container {
+            flex-grow: 1;
+            height: calc(100vh - 24px);
+            margin: 12px 12px 12px 0;
+            background-color: #FFFFFF;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            animation: canvasEnter 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes canvasEnter {
+            from { opacity: 0; transform: scale(0.98) translateX(10px); }
+            to { opacity: 1; transform: scale(1) translateX(0); }
+        }
+
+        /* ── 1. FIXED TOP HEADER (Never scrolls) ── */
+        .canvas-header {
+            flex-shrink: 0;
+            height: 68px;
+            padding: 0 36px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            background: #FFFFFF;
+            position: relative;
+            z-index: 25;
+        }
+
+        .btn-header-back-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #F2EFE9;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #222222;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            z-index: 2;
+        }
+
+        .btn-header-back-circle:hover {
+            background: #E5E0D6;
+            transform: scale(1.06);
+        }
+
+        .header-step-indicator {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 14.5px;
+            font-weight: 600;
+            color: #222222;
+            letter-spacing: -0.01em;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .btn-save-exit {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #222222;
+            padding: 8px 18px;
+            border-radius: 24px;
+            border: 1px solid transparent;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            z-index: 2;
+        }
+
+        .btn-save-exit:hover {
+            background: #F7F5F0;
+            border-color: #E2DBD0;
+        }
+
+        /* ── 2. SCROLLABLE MIDDLE CONTENT ── */
+        .canvas-scroll-content {
+            flex: 1 1 0;
+            min-height: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 36px 36px 40px 36px;
+            position: relative;
+            scroll-behavior: smooth;
+        }
+
+        .canvas-scroll-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .canvas-scroll-content::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.12);
+            border-radius: 4px;
+        }
+
+        .canvas-scroll-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .legal-main-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 540px;
+            margin: 0 auto;
+        }
+
+        .legal-heading {
+            font-size: 36px;
+            font-weight: 700;
+            color: #222222;
+            text-align: center;
+            letter-spacing: -0.025em;
+            line-height: 1.25;
+            margin-bottom: 12px;
+        }
+
+        .legal-subheading {
+            font-size: 14.5px;
+            color: var(--text-muted);
+            text-align: center;
+            line-height: 1.45;
+            max-width: 480px;
+            margin-bottom: 46px;
+        }
+
+        /* Questions container */
+        .legal-questions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 36px;
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .question-block {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            width: 100%;
+        }
+
+        .question-text {
+            font-size: 15px;
+            font-weight: 500;
+            color: #222222;
+            line-height: 1.45;
+            text-align: left;
+        }
+
+        .binary-options-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            width: 100%;
+        }
+
+        .btn-binary-choice {
+            flex: 1;
+            height: 48px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background: #FFFFFF;
+            font-size: 15px;
+            font-weight: 500;
+            color: #222222;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .btn-binary-choice:hover {
+            border-color: #222222;
+            background: var(--card-hover-bg);
+        }
+
+        .btn-binary-choice.selected {
+            border: 2px solid #222222;
+            background: var(--beige-grading-card);
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        /* ── Dynamic Vehicle Types Grid (Matching Screenshot) ── */
+        .vehicles-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .btn-vehicle-choice {
+            height: 48px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background: #FFFFFF;
+            font-size: 14.5px;
+            font-weight: 500;
+            color: #222222;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            font-family: inherit;
+        }
+
+        .btn-vehicle-choice:hover {
+            border-color: #222222;
+            background: var(--card-hover-bg);
+        }
+
+        .btn-vehicle-choice.selected {
+            border: 2px solid #222222;
+            background: var(--beige-grading-card);
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        @keyframes fadeInVehicle {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #vehicle-type-section {
+            animation: fadeInVehicle 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* ── Requirements & Terms Section (Matching Screenshot) ── */
+        .terms-section {
+            margin-top: 4px;
+            width: 100%;
+        }
+
+        .terms-divider {
+            border: none;
+            border-top: 1px solid var(--border-divider);
+            margin: 28px 0 24px 0;
+            width: 100%;
+        }
+
+        .terms-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #222222;
+            margin-bottom: 10px;
+        }
+
+        .terms-paragraph {
+            font-size: 13px;
+            color: #222222;
+            line-height: 1.5;
+            margin-bottom: 14px;
+        }
+
+        .terms-link {
+            color: #222222;
+            text-decoration: underline;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .terms-link:hover {
+            color: #000000;
+        }
+
+        .terms-bullets {
+            list-style-type: disc;
+            padding-left: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 13px;
+            color: #222222;
+            line-height: 1.45;
+            margin-bottom: 20px;
+        }
+
+        .terms-bullets li {
+            padding-left: 4px;
+        }
+
+        /* Reading cue badge */
+        .terms-read-notice {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ── 3. FIXED BOTTOM FOOTER (Differentiated with crisp horizontal divider) ── */
+        .canvas-footer {
+            flex-shrink: 0;
+            height: 78px;
+            padding: 0 36px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            width: 100%;
+            background: #FFFFFF;
+            border-top: 1px solid var(--border-divider);
+            position: relative;
+            z-index: 20;
+        }
+
+        .btn-footer-agree {
+            height: 48px;
+            padding: 0 36px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            background: var(--disabled-btn-bg);
+            color: var(--disabled-btn-text);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .btn-footer-agree.enabled {
+            background: #222222;
+            color: #FFFFFF;
+            cursor: pointer;
+        }
+
+        .btn-footer-agree.enabled:hover {
+            background: #000000;
+            transform: scale(1.02);
+        }
+
+        /* Highlight animation when a question needs to be answered */
+        .question-highlight {
+            border-radius: 12px;
+            padding: 10px;
+            animation: highlightPulse 1.4s ease;
+        }
+
+        @keyframes highlightPulse {
+            0% { background: rgba(212, 175, 106, 0.18); box-shadow: 0 0 0 3px rgba(212, 175, 106, 0.45); }
+            50% { background: rgba(212, 175, 106, 0.08); box-shadow: 0 0 0 2px rgba(212, 175, 106, 0.25); }
+            100% { background: transparent; box-shadow: none; }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar-icon-bar {
+                display: none;
+            }
+            .main-stage-container {
+                margin: 0;
+                height: 100vh;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── Left Sidebar Navigation ── -->
+    <aside class="sidebar-icon-bar" aria-label="Experience Onboarding Navigation">
+        <!-- StayNest Logo Mark -->
+        <a href="/host" class="sidebar-brand-logo" aria-label="StayNest Dashboard">
+            <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M17 5L5 15V27C5 27.5523 5.44772 28 6 28H13V20H21V28H28C28.5523 28 29 27.5523 29 27V15L17 5Z" stroke="#FAF7F0" stroke-width="2.2" stroke-linejoin="round"/>
+                <circle cx="17" cy="14" r="2.5" fill="#D4AF6A"/>
+            </svg>
+        </a>
+
+        <!-- Main Process Step Icons -->
+        <nav class="sidebar-steps-nav" aria-label="Setup Steps">
+            <!-- 1. Profile / About you (COMPLETED) -->
+            <a href="<%= aboutRoute %>" class="step-avatar-btn" data-tooltip="About you">
+                <div class="avatar-ring-outer">
+                    <div class="avatar-inner-circle">
+                        <%= (user && user.name) ? user.name.trim().charAt(0).toUpperCase() : 'L' %>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 2. Location / Venue (COMPLETED - Mini Map Thumbnail) -->
+            <a href="<%= baseRoute %>/location" class="step-squircle-btn completed-map" data-tooltip="Location">
+                <div class="sidebar-mini-map-preview">
+                    <div class="mini-map-pin"></div>
+                </div>
+            </a>
+
+            <!-- 3. Photos (COMPLETED - Cover Photo Thumbnail) -->
+            <a href="<%= baseRoute %>/photos" class="step-squircle-btn completed-photo" data-tooltip="Photos">
+                <% if (experience.photos && experience.photos.length > 0) { %>
+                    <img src="<%= experience.photos[0] %>" alt="Cover photo" class="sidebar-cover-thumb-img">
+                <% } else { %>
+                    <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=80&q=80" alt="Cover photo" class="sidebar-cover-thumb-img">
+                <% } %>
+            </a>
+
+            <!-- 4. Story & Itinerary / Service Offerings (COMPLETED) -->
+            <% const itinArr = (experience.itinerary && experience.itinerary.length > 0) ? experience.itinerary : (experience.offerings || []); %>
+            <a href="<%= baseRoute %>/agenda" class="step-squircle-btn completed-itinerary" data-tooltip="<%= isSvc ? 'Service Offerings' : 'Story & Itinerary' %>">
+                <% if (itinArr && itinArr.length > 0 && itinArr[0].photo) { %>
+                    <img src="<%= itinArr[0].photo %>" alt="Offerings thumbnail" class="sidebar-itinerary-thumb-img">
+                <% } else { %>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                <% } %>
+            </a>
+
+            <% if (!isSvc) { %>
+            <!-- 5. Pricing & Availability (COMPLETED - Squircle) -->
+            <a href="<%= baseRoute %>/discounts" class="step-squircle-btn" data-tooltip="Pricing & Group Size">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M14.8 9A2 2 0 0 0 13 8h-2a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4h-2a2 2 0 0 1-1.8-1"></path>
+                    <path d="M12 6v2m0 8v2"></path>
+                </svg>
+            </a>
+            <% } %>
+
+            <!-- 6. Details / Requirements / Legal (ACTIVE) -->
+            <button type="button" class="step-squircle-btn active" data-tooltip="<%= isSvc ? 'Requirements' : 'Details & Legal Questions' %>">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                </svg>
+            </button>
+
+            <!-- 7. Review & Submit (Squircle) -->
+            <button type="button" class="step-squircle-btn" data-tooltip="Review & Submit">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+            </button>
+        </nav>
+
+        <!-- Exit / Back button -->
+        <div class="sidebar-bottom-action">
+            <a href="<%= exitRoute %>" class="btn-sidebar-exit" aria-label="Exit setup">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" y1="12" x2="16" y2="12"></line>
+                    <polyline points="11 7 16 12 11 17"></polyline>
+                    <line x1="20" y1="4" x2="20" y2="20"></line>
+                </svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ── Main Canvas (White Floating Shell with Strict 3-Tier Layout) ── -->
+    <main class="main-stage-container">
+        <!-- 1. FIXED TOP HEADER BAR -->
+        <header class="canvas-header">
+            <a href="<%= baseRoute %>/discounts" class="btn-header-back-circle" aria-label="Go Back to Discounts">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+            </a>
+
+            <div class="header-step-indicator">
+                <%= isSvc ? 'Requirements' : 'Details' %> <span style="font-weight: 500; color: #717171;"><%= stepDisplay %></span>
+            </div>
+
+            <button type="button" onclick="handleSaveAndExit()" class="btn-save-exit">
+                Save and exit
+            </button>
+        </header>
+
+        <!-- Form Wrapping Middle and Bottom -->
+        <form id="experience-legal-form" action="<%= baseRoute %>/legal_questions" method="POST" style="display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; overflow: hidden; position: relative;">
+            
+            <% const legal = experience.legalQuestions || {}; %>
+            <% const q1Initial = isSvc ? (legal.hasLicenseOrPermit || '') : (legal.operatesVehicle || ''); %>
+            <% const q1TypesInitial = isSvc ? (legal.certificationTypes || []) : (legal.vehicleTypes || []); %>
+            <% const q2Initial = isSvc ? (legal.bringsEquipmentOrConsumables || '') : (legal.thirdPartyTransport || ''); %>
+
+            <input type="hidden" id="input-operates-vehicle" name="operatesVehicle" value="<%= q1Initial %>">
+            <input type="hidden" id="input-vehicle-types" name="vehicleTypes" value='<%- JSON.stringify(q1TypesInitial) %>'>
+            <input type="hidden" id="input-third-party-transport" name="thirdPartyTransport" value="<%= q2Initial %>">
+
+            <!-- 2. SCROLLABLE MIDDLE CONTENT -->
+            <div class="canvas-scroll-content">
+                <div class="legal-main-stage">
+                    <h1 class="legal-heading"><%= isSvc ? 'Share safety & compliance details' : 'Share what you’ll provide' %></h1>
+                    <p class="legal-subheading">This helps us to know if we need to do licence, insurance, quality and standards checks.</p>
+
+                    <!-- Questions List -->
+                    <div class="legal-questions-list">
+                        
+                        <!-- Question 1 -->
+                        <div class="question-block" id="question-1-block">
+                            <p class="question-text">
+                                <% if (isSvc) { %>
+                                    Do you hold any required professional licences, certifications, or health and hygiene permits for your service?
+                                <% } else { %>
+                                    Will you or your co-host(s) operate a vehicle to transport guests or provide them with vehicles that they’ll operate themselves?
+                                <% } %>
+                            </p>
+                            <div class="binary-options-row">
+                                <button type="button" 
+                                        class="btn-binary-choice <%= q1Initial === 'yes' ? 'selected' : '' %>" 
+                                        onclick="selectChoice('operatesVehicle', 'yes', this)">
+                                    Yes
+                                </button>
+                                <button type="button" 
+                                        class="btn-binary-choice <%= q1Initial === 'no' ? 'selected' : '' %>" 
+                                        onclick="selectChoice('operatesVehicle', 'no', this)">
+                                    No
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Question 1.5 -->
+                        <div id="vehicle-type-section" class="question-block" style="display: <%= q1Initial === 'yes' ? 'flex' : 'none' %>;">
+                            <p class="question-text">
+                                <%= isSvc ? 'Which certifications or permits apply? Select all that apply.' : 'Which type of vehicle will be used? Select all that apply.' %>
+                            </p>
+                            <div class="vehicles-grid">
+                                <% const typeChoices = isSvc
+                                    ? ['Food & Culinary Permit', 'Health & Hygiene', 'Beauty & Wellness', 'Fitness Certification', 'Trade / Business Licence']
+                                    : ['Car', 'Motorbike', 'Boat 10m & up', 'Boat under 10m', 'Plane']; %>
+                                <% typeChoices.forEach((choiceLabel) => { %>
+                                    <button type="button" 
+                                            class="btn-vehicle-choice <%= q1TypesInitial.includes(choiceLabel) ? 'selected' : '' %>" 
+                                            data-val="<%= choiceLabel %>" 
+                                            onclick="toggleVehicleType('<%= choiceLabel %>', this)">
+                                        <%= choiceLabel %>
+                                    </button>
+                                <% }) %>
+                            </div>
+                        </div>
+
+                        <!-- Question 2 -->
+                        <div class="question-block" id="question-2-block">
+                            <p class="question-text">
+                                <% if (isSvc) { %>
+                                    Will you bring your own tools, equipment, ingredients, or products that require allergy or safety guidelines?
+                                <% } else { %>
+                                    Are you hiring a licensed third-party transport provider?
+                                <% } %>
+                            </p>
+                            <div class="binary-options-row">
+                                <button type="button" 
+                                        class="btn-binary-choice <%= q2Initial === 'yes' ? 'selected' : '' %>" 
+                                        onclick="selectChoice('thirdPartyTransport', 'yes', this)">
+                                    Yes
+                                </button>
+                                <button type="button" 
+                                        class="btn-binary-choice <%= q2Initial === 'no' ? 'selected' : '' %>" 
+                                        onclick="selectChoice('thirdPartyTransport', 'no', this)">
+                                    No
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Requirements and Terms Section -->
+                        <div class="terms-section" id="terms-section">
+                            <hr class="terms-divider">
+                            <h3 class="terms-title">Requirements and terms</h3>
+                            
+                            <p class="terms-paragraph">
+                                You have read, understand and agree to the <a href="javascript:void(0)" class="terms-link"><%= isSvc ? 'services terms' : 'experiences terms' %></a>, <a href="javascript:void(0)" class="terms-link">supplemental terms for adding business personnel</a>, <a href="javascript:void(0)" class="terms-link">host cancellation policy</a> for experiences and services, and <a href="javascript:void(0)" class="terms-link">cancellation policies</a> for experiences and services. You also acknowledge the <a href="javascript:void(0)" class="terms-link">privacy policy</a>.
+                            </p>
+
+                            <p class="terms-paragraph">
+                                By selecting "I agree", you authorise StayNest to conduct <a href="javascript:void(0)" class="terms-link">quality and standards checks</a> and you attest that you will maintain all necessary licences, authorisations and customary commercial liability insurance.
+                            </p>
+
+                            <p class="terms-paragraph">
+                                You attest that you will comply with the <a href="javascript:void(0)" class="terms-link"><%= isSvc ? 'services standards and requirements' : 'experiences standards and requirements' %></a>, all laws and other requirements that apply to your <%= isSvc ? 'service' : 'experience' %>, including those specific to:
+                            </p>
+
+                            <ul class="terms-bullets">
+                                <% if (isSvc) { %>
+                                    <li>Preparing, handling, or serving food and adhering to <a href="javascript:void(0)" class="terms-link">food hygiene &amp; allergen guidelines</a></li>
+                                    <li>Maintaining <a href="javascript:void(0)" class="terms-link">sanitation &amp; tool sterilisation</a> for massage, spa, hairstyling, and make-up services</li>
+                                    <li>Verifying guest health considerations or consent before <a href="javascript:void(0)" class="terms-link">fitness or wellness sessions</a></li>
+                                    <li>Respecting guest residences, property, and local noise or building rules</li>
+                                    <li>Holding valid professional certifications and commercial liability coverage where required</li>
+                                <% } else { %>
+                                    <li>Handling, serving or selling food, plus our <a href="javascript:void(0)" class="terms-link">food safety guidelines</a></li>
+                                    <li>Serving <a href="javascript:void(0)" class="terms-link">alcohol</a>, like requirements for a licensed location and checking valid guest IDs</li>
+                                    <li><a href="javascript:void(0)" class="terms-link">Tour guiding</a> or otherwise accompanying guests in locations that require permits</li>
+                                    <li>Operating on <a href="javascript:void(0)" class="terms-link">public land, like a park</a>, which may require permits</li>
+                                    <li><a href="javascript:void(0)" class="terms-link">Transporting guests</a>, which may require licences, and motor carrier operating authority, and ensuring any hired third-party providers hold all required licences and insurance</li>
+                                <% } %>
+                            </ul>
+
+                            <!-- Reading Sentinel (Scroll all the way down to unlock) -->
+                            <div id="terms-bottom-sentinel" style="height: 4px; width: 100%;"></div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. FIXED BOTTOM FOOTER (Differentiated with crisp horizontal divider) -->
+            <footer class="canvas-footer">
+                <button type="button" id="btn-footer-agree" class="btn-footer-agree" onclick="handleAgreeClick(event)">
+                    I agree
+                </button>
+            </footer>
+        </form>
+    </main>
+
+    <script>
+        let operatesVehicle = "<%= q1Initial %>";
+        let thirdPartyTransport = "<%= q2Initial %>";
+        let selectedVehicles = <%- JSON.stringify(q1TypesInitial) %>;
+        if (!Array.isArray(selectedVehicles)) selectedVehicles = [];
+
+        // Track whether user has scrolled/viewed terms
+        let hasReadTerms = <%= legal.agreedToTerms ? 'true' : 'false' %>;
+
+        const formEl = document.getElementById('experience-legal-form');
+        const inputVehicle = document.getElementById('input-operates-vehicle');
+        const inputVehicleTypes = document.getElementById('input-vehicle-types');
+        const inputTransport = document.getElementById('input-third-party-transport');
+        const vehicleSection = document.getElementById('vehicle-type-section');
+        const btnAgree = document.getElementById('btn-footer-agree');
+        const scrollContainer = document.querySelector('.canvas-scroll-content');
+        const termsSection = document.getElementById('terms-section');
+
+        function selectChoice(questionKey, val, btnEl) {
+            const parentRow = btnEl.parentElement;
+            parentRow.querySelectorAll('.btn-binary-choice').forEach(b => b.classList.remove('selected'));
+            btnEl.classList.add('selected');
+
+            if (questionKey === 'operatesVehicle') {
+                operatesVehicle = val;
+                inputVehicle.value = val;
+
+                if (val === 'yes') {
+                    vehicleSection.style.display = 'flex';
+                } else {
+                    vehicleSection.style.display = 'none';
+                    selectedVehicles = [];
+                    inputVehicleTypes.value = JSON.stringify([]);
+                    document.querySelectorAll('.btn-vehicle-choice').forEach(b => b.classList.remove('selected'));
+                }
+            } else if (questionKey === 'thirdPartyTransport') {
+                thirdPartyTransport = val;
+                inputTransport.value = val;
+            }
+
+            checkIfTermsScrolled();
+            validateForm();
+        }
+
+        function toggleVehicleType(val, btnEl) {
+            const idx = selectedVehicles.indexOf(val);
+            if (idx > -1) {
+                selectedVehicles.splice(idx, 1);
+                btnEl.classList.remove('selected');
+            } else {
+                selectedVehicles.push(val);
+                btnEl.classList.add('selected');
+            }
+            inputVehicleTypes.value = JSON.stringify(selectedVehicles);
+            checkIfTermsScrolled();
+            validateForm();
+        }
+
+        // Instant & robust scroll detection
+        function checkIfTermsScrolled() {
+            if (hasReadTerms) return;
+
+            if (termsSection) {
+                const rect = termsSection.getBoundingClientRect();
+                // If top of terms section is within viewport or user has scrolled down
+                if (rect.top <= window.innerHeight || scrollContainer.scrollTop > 15) {
+                    hasReadTerms = true;
+                    validateForm();
+                }
+            }
+        }
+
+        function validateForm() {
+            let questionsValid = false;
+            if (operatesVehicle === 'no') {
+                questionsValid = (thirdPartyTransport === 'yes' || thirdPartyTransport === 'no');
+            } else if (operatesVehicle === 'yes') {
+                questionsValid = (selectedVehicles.length > 0) && (thirdPartyTransport === 'yes' || thirdPartyTransport === 'no');
+            }
+
+            // Also check if terms are visible right now
+            if (!hasReadTerms) {
+                checkIfTermsScrolled();
+            }
+
+            if (questionsValid && hasReadTerms) {
+                btnAgree.classList.add('enabled');
+            } else {
+                btnAgree.classList.remove('enabled');
+            }
+        }
+
+        function handleAgreeClick(e) {
+            e.preventDefault();
+
+            // Check Question 1
+            if (!operatesVehicle) {
+                const q1 = document.getElementById('question-1-block');
+                if (q1) {
+                    q1.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    flashHighlight(q1);
+                }
+                return;
+            }
+
+            // If Question 1 is yes, ensure at least 1 vehicle is selected
+            if (operatesVehicle === 'yes' && selectedVehicles.length === 0) {
+                if (vehicleSection) {
+                    vehicleSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    flashHighlight(vehicleSection);
+                }
+                return;
+            }
+
+            // Check Question 2
+            if (!thirdPartyTransport) {
+                const q2 = document.getElementById('question-2-block');
+                if (q2) {
+                    q2.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    flashHighlight(q2);
+                }
+                return;
+            }
+
+            // Check terms read
+            if (!hasReadTerms) {
+                if (termsSection) {
+                    termsSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    hasReadTerms = true;
+                    validateForm();
+                }
+                return;
+            }
+
+            // All valid - submit form
+            formEl.submit();
+        }
+
+        function flashHighlight(el) {
+            el.classList.add('question-highlight');
+            setTimeout(() => el.classList.remove('question-highlight'), 1400);
+        }
+
+        async function handleSaveAndExit() {
+            try {
+                await fetch('<%= baseRoute %>/legal_questions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        operatesVehicle,
+                        vehicleTypes: selectedVehicles,
+                        thirdPartyTransport
+                    })
+                });
+            } catch (e) {}
+            window.location.href = '<%= exitRoute %>';
+        }
+
+        // Initialize on load & attach listeners
+        window.addEventListener('DOMContentLoaded', () => {
+            if (scrollContainer) {
+                scrollContainer.addEventListener('scroll', checkIfTermsScrolled, { passive: true });
+            }
+            // Initial check
+            setTimeout(() => {
+                checkIfTermsScrolled();
+                validateForm();
+            }, 100);
+        });
+    </script>
+</body>
+</html>

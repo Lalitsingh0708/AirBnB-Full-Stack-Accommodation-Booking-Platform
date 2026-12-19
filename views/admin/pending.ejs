@@ -1,0 +1,159 @@
+<section class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Listings Awaiting Review</h2>
+            <div style="font-size:12px;color:var(--admin-ink-muted);margin-top:2px;">Only listings actively submitted for moderation appear in this queue.</div>
+        </div>
+        <button type="button" class="btn btn-sm" id="pending-refresh-btn">Refresh</button>
+    </div>
+
+    <div class="filter-toolbar">
+        <input type="search" id="filter-q" class="control-input" placeholder="Search title or host name/email..." style="min-width:240px;flex:1;" />
+        <select id="filter-category" class="control-select">
+            <option value="all">All Categories</option>
+            <option value="property">Properties</option>
+            <option value="experience">Experiences</option>
+            <option value="service">Services</option>
+        </select>
+        <select id="filter-status" class="control-select">
+            <option value="pending_queue">Pending &amp; Under Review</option>
+            <option value="PENDING">Pending Only</option>
+            <option value="UNDER_REVIEW">Under Review Only</option>
+        </select>
+        <select id="filter-host" class="control-select">
+            <option value="">All Hosts</option>
+        </select>
+        <input type="date" id="filter-date-from" class="control-input" title="Submitted from date" />
+        <input type="date" id="filter-date-to" class="control-input" title="Submitted to date" />
+        <select id="filter-sort" class="control-select">
+            <option value="submittedAt:desc">Newest Submitted</option>
+            <option value="submittedAt:asc">Oldest Submitted</option>
+            <option value="title:asc">Title (A-Z)</option>
+            <option value="price:desc">Price (High-Low)</option>
+        </select>
+    </div>
+
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Thumbnail</th>
+                    <th>Listing</th>
+                    <th>Category</th>
+                    <th>Host</th>
+                    <th>Submission Date</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th style="text-align:right;">Action</th>
+                </tr>
+            </thead>
+            <tbody id="pending-table-body">
+                <tr><td colspan="8" class="empty-state">Loading pending listings...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination-bar">
+        <div id="pending-page-info">Showing 0 results</div>
+        <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-sm" id="pending-prev-btn">Previous</button>
+            <button type="button" class="btn btn-sm" id="pending-next-btn">Next</button>
+        </div>
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    let page = 1;
+    let totalPages = 1;
+
+    async function loadHostOptions() {
+        try {
+            const data = await window.adminApi('/admin/api/hosts');
+            const sel = document.getElementById('filter-host');
+            (data.hosts || []).forEach(h => {
+                const opt = document.createElement('option');
+                opt.value = h._id;
+                opt.textContent = `${h.name} (${h.email})`;
+                sel.appendChild(opt);
+            });
+        } catch {}
+    }
+
+    async function loadQueue() {
+        const tbody = document.getElementById('pending-table-body');
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-state">Loading submissions...</td></tr>';
+
+        const [sortBy, sortDir] = document.getElementById('filter-sort').value.split(':');
+        const params = new URLSearchParams({
+            category: document.getElementById('filter-category').value,
+            status: document.getElementById('filter-status').value,
+            hostId: document.getElementById('filter-host').value,
+            q: document.getElementById('filter-q').value.trim(),
+            dateFrom: document.getElementById('filter-date-from').value,
+            dateTo: document.getElementById('filter-date-to').value,
+            sortBy,
+            sortDir,
+            page: String(page),
+            limit: '15',
+        });
+
+        try {
+            const data = await window.adminApi(`/admin/api/listings?${params.toString()}`);
+            const items = data.items || [];
+            totalPages = data.pagination?.totalPages || 1;
+            page = data.pagination?.page || 1;
+
+            document.getElementById('pending-page-info').textContent =
+                `Page ${page} of ${totalPages} (${data.pagination?.total || 0} pending listings)`;
+            document.getElementById('pending-prev-btn').disabled = page <= 1;
+            document.getElementById('pending-next-btn').disabled = page >= totalPages;
+
+            if (!items.length) {
+                tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No submitted listings match the current filters.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = items.map(item => `
+                <tr>
+                    <td><img class="thumb-cell" src="${escapeHtml(item.thumbnail || '/images/isometric-house.jpg')}" onerror="this.src='/images/isometric-house.jpg'" /></td>
+                    <td>
+                        <div style="font-weight:600;">${escapeHtml(item.title)}</div>
+                        <div style="font-size:12px;color:#787E8A;">₹${Number(item.price || 0).toLocaleString('en-IN')} / ${escapeHtml(item.pricingUnit)}</div>
+                    </td>
+                    <td>${escapeHtml(item.categoryLabel)}</td>
+                    <td>
+                        <div>${escapeHtml(item.host?.name)}</div>
+                        <div style="font-size:12px;color:#787E8A;">${escapeHtml(item.host?.email)}</div>
+                    </td>
+                    <td>${formatDate(item.submittedAt)}</td>
+                    <td>${escapeHtml(item.location)}</td>
+                    <td>${formatStatusBadge(item.status)}</td>
+                    <td style="text-align:right;">
+                        <a href="/admin/listings/${item.category}/${item._id}" class="btn btn-sm btn-primary">Review Listing</a>
+                    </td>
+                </tr>
+            `).join('');
+        } catch (err) {
+            tbody.innerHTML = `<tr><td colspan="8" class="error-state">${escapeHtml(err.message)}</td></tr>`;
+        }
+    }
+
+    ['filter-category', 'filter-status', 'filter-host', 'filter-date-from', 'filter-date-to', 'filter-sort'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => { page = 1; loadQueue(); });
+    });
+
+    let qTimer = null;
+    document.getElementById('filter-q').addEventListener('input', () => {
+        clearTimeout(qTimer);
+        qTimer = setTimeout(() => { page = 1; loadQueue(); }, 250);
+    });
+
+    document.getElementById('pending-refresh-btn').addEventListener('click', loadQueue);
+    document.getElementById('pending-prev-btn').addEventListener('click', () => { if (page > 1) { page--; loadQueue(); } });
+    document.getElementById('pending-next-btn').addEventListener('click', () => { if (page < totalPages) { page++; loadQueue(); } });
+
+    await loadHostOptions();
+    await loadQueue();
+});
+</script>

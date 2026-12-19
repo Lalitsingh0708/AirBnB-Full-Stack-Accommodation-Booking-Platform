@@ -566,6 +566,106 @@
                 padding: 16px;
             }
         }
+
+        /* ── Luxury Search Filters Modal & Sort Select ── */
+        .sort-chip-select {
+            border: 1px solid #DDDDDD;
+            background: #FFFFFF;
+            color: #222222;
+            border-radius: 9999px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            outline: none;
+        }
+        .sf-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(11, 28, 20, 0.56);
+            backdrop-filter: blur(4px);
+            z-index: 950;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .sf-modal-backdrop.is-open { display: flex; }
+        .sf-modal-box {
+            width: 100%;
+            max-width: 560px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: #FFFFFF;
+            border-radius: 22px;
+            border: 1px solid #E8E2D5;
+            box-shadow: 0 24px 60px rgba(11, 28, 20, 0.25);
+        }
+        .sf-modal-hdr {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 24px;
+            border-bottom: 1px solid #EAE4D8;
+            background: #FAF8F5;
+        }
+        .sf-modal-hdr h2 { font-size: 18px; font-weight: 700; color: #143528; }
+        .sf-close-btn {
+            border: none;
+            background: #EFECE4;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            color: #143528;
+        }
+        .sf-modal-body { padding: 22px 24px; display: flex; flex-direction: column; gap: 20px; }
+        .sf-sec-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #143528; margin-bottom: 10px; }
+        .sf-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .sf-input, .sf-select {
+            width: 100%;
+            height: 42px;
+            border: 1.5px solid #DDD6C8;
+            border-radius: 10px;
+            padding: 0 12px;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+        .sf-input:focus, .sf-select:focus { border-color: #143528; }
+        .sf-amen-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .sf-amen-opt {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 12px;
+            border: 1px solid #E8E2D5;
+            border-radius: 10px;
+            font-size: 13.5px;
+            cursor: pointer;
+        }
+        .sf-modal-ftr {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px;
+            border-top: 1px solid #EAE4D8;
+            background: #FAF8F5;
+        }
+        .sf-clear-link { color: #526058; font-size: 13.5px; font-weight: 600; text-decoration: underline; }
+        .sf-apply-btn {
+            background: #143528;
+            color: #FAF8F5;
+            border: none;
+            border-radius: 999px;
+            padding: 11px 24px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
     </style>
 </head>
 <body>
@@ -577,7 +677,7 @@
     <div class="search-filter-subbar" role="toolbar" aria-label="Filters">
         
         <!-- Filters Button -->
-        <a href="javascript:void(0)" class="filter-chip-btn filter-chip-btn--main" id="btn-open-filter-modal" onclick="alert('Filters drawer: Adjust price, property types, and amenities!')">
+        <button type="button" class="filter-chip-btn filter-chip-btn--main <%= (query.minPrice || query.maxPrice || query.minRating || query.propertyType || query.amenities) ? 'active' : '' %>" id="btn-open-filter-modal" onclick="openSearchFiltersModal()">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="4" y1="21" x2="4" y2="14"></line>
                 <line x1="4" y1="10" x2="4" y2="3"></line>
@@ -590,7 +690,15 @@
                 <line x1="17" y1="16" x2="23" y2="16"></line>
             </svg>
             <span>Filters</span>
-        </a>
+        </button>
+
+        <select class="sort-chip-select" aria-label="Sort search results" onchange="applySortSelection(this.value)">
+            <option value="recommended" <%= (!query.sort || query.sort === 'recommended') ? 'selected' : '' %>>Sort: Recommended</option>
+            <option value="price_asc" <%= query.sort === 'price_asc' ? 'selected' : '' %>>Price: Low to High</option>
+            <option value="price_desc" <%= query.sort === 'price_desc' ? 'selected' : '' %>>Price: High to Low</option>
+            <option value="rating_desc" <%= query.sort === 'rating_desc' ? 'selected' : '' %>>Top Rated</option>
+            <option value="newest" <%= query.sort === 'newest' ? 'selected' : '' %>>Newest Listed</option>
+        </select>
 
         <!-- Washing machine -->
         <a href="/search?<%= new URLSearchParams({ ...query, amenity: (query.amenity === 'washing_machine' ? '' : 'washing_machine') }).toString() %>" 
@@ -633,7 +741,7 @@
             <!-- Header Row: Title & Price Tag Pill (Matching Screenshot 1) -->
             <div class="results-header-row">
                 <h1 class="results-count-title">
-                    Over <%= (homesList.length > 5 ? '1,000' : (homesList.length || '0')) %> homes in <%= dest %>
+                    <%= homesList.length %> stay<%= homesList.length === 1 ? '' : 's' %> in <%= dest %>
                 </h1>
                 <div class="all-fees-pill">
                     <svg class="all-fees-tag-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
@@ -660,11 +768,9 @@
                             <div class="card-img-wrapper" onclick="window.location.href='/homes/<%= home.id %>'">
                                 <img src="<%= home.housePhoto %>" alt="<%= home.houseName %>" loading="lazy" />
                                 
-                                <!-- Superhost or Guest Favourite Badge (Screenshot 1) -->
-                                <% if (index % 2 === 0 || home.isGuestFavourite) { %>
+                                <!-- Real Guest Favourite Badge (only when verified reviews qualify) -->
+                                <% if (home.reviewCount >= 3 && home.avgRating >= 4.8) { %>
                                     <div class="card-badge-pill">Guest favourite</div>
-                                <% } else if (home.isSuperhost || index === 1) { %>
-                                    <div class="card-badge-pill card-badge-pill--superhost">Superhost</div>
                                 <% } %>
 
                                 <!-- Favourite Heart Button -->
@@ -696,7 +802,7 @@
                                         <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
                                             <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                                         </svg>
-                                        <span><%= (index % 3 === 0) ? 'New' : (4.9 + (index % 10) * 0.01).toFixed(2) %></span>
+                                        <span><%= (home.reviewCount && home.reviewCount > 0) ? Number(home.avgRating).toFixed(2) : 'New' %></span>
                                     </span>
                                 </div>
 
@@ -930,7 +1036,110 @@
         document.addEventListener('DOMContentLoaded', () => {
             initMap();
         });
+
+        function openSearchFiltersModal() {
+            const m = document.getElementById('sf-filter-modal');
+            if (m) m.classList.add('is-open');
+        }
+        function closeSearchFiltersModal() {
+            const m = document.getElementById('sf-filter-modal');
+            if (m) m.classList.remove('is-open');
+        }
+        function applySortSelection(val) {
+            const url = new URL(window.location.href);
+            if (!val || val === 'recommended') url.searchParams.delete('sort');
+            else url.searchParams.set('sort', val);
+            window.location.href = url.toString();
+        }
+        function submitSearchFilterModal(e) {
+            e.preventDefault();
+            const url = new URL(window.location.href);
+            const minP = document.getElementById('sf-min-price').value.trim();
+            const maxP = document.getElementById('sf-max-price').value.trim();
+            const pType = document.getElementById('sf-prop-type').value;
+            const minR = document.getElementById('sf-min-rating').value;
+            const sortVal = document.getElementById('sf-sort').value;
+            const checkedAms = Array.from(document.querySelectorAll('input[name="sfAmenity"]:checked')).map(el => el.value);
+
+            minP ? url.searchParams.set('minPrice', minP) : url.searchParams.delete('minPrice');
+            maxP ? url.searchParams.set('maxPrice', maxP) : url.searchParams.delete('maxPrice');
+            pType ? url.searchParams.set('propertyType', pType) : url.searchParams.delete('propertyType');
+            minR ? url.searchParams.set('minRating', minR) : url.searchParams.delete('minRating');
+            (sortVal && sortVal !== 'recommended') ? url.searchParams.set('sort', sortVal) : url.searchParams.delete('sort');
+            url.searchParams.delete('amenity');
+            checkedAms.length ? url.searchParams.set('amenities', checkedAms.join(',')) : url.searchParams.delete('amenities');
+
+            window.location.href = url.toString();
+        }
     </script>
+
+    <!-- Advanced Search Filters Modal -->
+    <div class="sf-modal-backdrop" id="sf-filter-modal" onclick="if (event.target === this) closeSearchFiltersModal()">
+        <div class="sf-modal-box" role="dialog" aria-modal="true" aria-label="Search Filters">
+            <div class="sf-modal-hdr">
+                <h2>Filters &amp; Sorting</h2>
+                <button type="button" class="sf-close-btn" onclick="closeSearchFiltersModal()" aria-label="Close">&times;</button>
+            </div>
+            <form onsubmit="submitSearchFilterModal(event)">
+                <div class="sf-modal-body">
+                    <div>
+                        <div class="sf-sec-title">Price Per Night (INR)</div>
+                        <div class="sf-grid-2">
+                            <input type="number" id="sf-min-price" class="sf-input" min="0" placeholder="Min price (e.g. 1500)" value="<%= query.minPrice || '' %>" />
+                            <input type="number" id="sf-max-price" class="sf-input" min="0" placeholder="Max price (e.g. 15000)" value="<%= query.maxPrice || '' %>" />
+                        </div>
+                    </div>
+                    <div class="sf-grid-2">
+                        <div>
+                            <div class="sf-sec-title">Property Type</div>
+                            <select id="sf-prop-type" class="sf-select">
+                                <option value="">Any type</option>
+                                <option value="villa" <%= query.propertyType === 'villa' ? 'selected' : '' %>>Villa</option>
+                                <option value="apartment" <%= query.propertyType === 'apartment' ? 'selected' : '' %>>Apartment</option>
+                                <option value="cottage" <%= query.propertyType === 'cottage' ? 'selected' : '' %>>Cottage</option>
+                                <option value="resort" <%= query.propertyType === 'resort' ? 'selected' : '' %>>Resort</option>
+                                <option value="house" <%= query.propertyType === 'house' ? 'selected' : '' %>>Entire House</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div class="sf-sec-title">Minimum Rating</div>
+                            <select id="sf-min-rating" class="sf-select">
+                                <option value="">Any rating</option>
+                                <option value="4" <%= query.minRating === '4' ? 'selected' : '' %>>4.0+ Stars</option>
+                                <option value="4.5" <%= query.minRating === '4.5' ? 'selected' : '' %>>4.5+ Stars</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="sf-sec-title">Sort Order</div>
+                        <select id="sf-sort" class="sf-select">
+                            <option value="recommended" <%= (!query.sort || query.sort === 'recommended') ? 'selected' : '' %>>Recommended</option>
+                            <option value="price_asc" <%= query.sort === 'price_asc' ? 'selected' : '' %>>Price: Low to High</option>
+                            <option value="price_desc" <%= query.sort === 'price_desc' ? 'selected' : '' %>>Price: High to Low</option>
+                            <option value="rating_desc" <%= query.sort === 'rating_desc' ? 'selected' : '' %>>Top Rated</option>
+                            <option value="newest" <%= query.sort === 'newest' ? 'selected' : '' %>>Newest Listed</option>
+                        </select>
+                    </div>
+                    <div>
+                        <div class="sf-sec-title">Amenities</div>
+                        <% const activeAmSet = new Set(String(query.amenities || query.amenity || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean)); %>
+                        <div class="sf-amen-grid">
+                            <label class="sf-amen-opt"><input type="checkbox" name="sfAmenity" value="wifi" <%= activeAmSet.has('wifi') ? 'checked' : '' %> /> Wi-Fi</label>
+                            <label class="sf-amen-opt"><input type="checkbox" name="sfAmenity" value="ac" <%= activeAmSet.has('ac') ? 'checked' : '' %> /> Air Conditioning</label>
+                            <label class="sf-amen-opt"><input type="checkbox" name="sfAmenity" value="kitchen" <%= activeAmSet.has('kitchen') ? 'checked' : '' %> /> Kitchen</label>
+                            <label class="sf-amen-opt"><input type="checkbox" name="sfAmenity" value="washing_machine" <%= activeAmSet.has('washing_machine') ? 'checked' : '' %> /> Washing Machine</label>
+                            <label class="sf-amen-opt"><input type="checkbox" name="sfAmenity" value="pool" <%= activeAmSet.has('pool') ? 'checked' : '' %> /> Pool / Jacuzzi</label>
+                            <label class="sf-amen-opt"><input type="checkbox" name="sfAmenity" value="parking" <%= activeAmSet.has('parking') ? 'checked' : '' %> /> Free Parking</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="sf-modal-ftr">
+                    <a href="/search<%= query.destination ? ('?destination=' + encodeURIComponent(query.destination)) : '' %>" class="sf-clear-link">Clear all filters</a>
+                    <button type="submit" class="sf-apply-btn">Show Filtered Stays</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
 </body>
 </html>

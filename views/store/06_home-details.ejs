@@ -689,40 +689,236 @@
             margin-bottom: 16px;
         }
 
-        .calendar-day-cell {
-            height: 40px;
-            width: 40px;
-            margin: 0 auto;
-            border-radius: 50%;
+        /* ── Spacious Card-Grid Guest Calendar (Matching Image 1 Layout) ── */
+        .guest-cal-controls {
             display: flex;
             align-items: center;
-            justify-content: center;
-            font-size: 13.5px;
-            font-weight: 500;
-            color: #222222;
+            gap: 8px;
+        }
+
+        .guest-month-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #FFFFFF;
+            border: 1px solid #E7E2D8;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 14px;
+            color: #18201C;
+        }
+
+        .guest-month-label {
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .guest-today-btn {
+            border: 1px solid #E7E2D8;
+            background: #FFFFFF;
+            color: #18201C;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 7px 13px;
+            border-radius: 999px;
             cursor: pointer;
-            transition: all 0.15s ease;
+        }
+
+        .guest-today-btn:hover {
+            border-color: #143528;
+            color: #143528;
+        }
+
+        .guest-cal-shell {
+            border: 1px solid #E7E2D8;
+            border-radius: 18px;
+            overflow: hidden;
+            background: #FFFFFF;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
+            margin-top: 14px;
+        }
+
+        .guest-cal-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            background: #FAF7F0;
+            border-bottom: 1px solid #E7E2D8;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: #717171;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 11px 0;
+        }
+
+        .guest-cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+        }
+
+        .calendar-day-cell {
+            border-right: 1px solid #F0ECE3;
+            border-bottom: 1px solid #F0ECE3;
+            padding: 9px 8px;
+            min-height: 82px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: background 0.14s ease, box-shadow 0.14s ease;
+            background: #FFFFFF;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .calendar-day-cell:nth-child(7n) {
+            border-right: none;
+        }
+
+        .calendar-day-cell.empty-day {
+            background: #FCFAF6;
+            cursor: default;
         }
 
         .calendar-day-cell:hover:not(.empty-day):not(.disabled-day) {
-            border: 1px solid #222222;
+            background: #FAF8F3;
+        }
+
+        .calendar-day-cell.is-today {
+            box-shadow: inset 0 0 0 1.5px #C9A255;
         }
 
         .calendar-day-cell.selected-day {
-            background: #222222;
-            color: #FFFFFF;
-            font-weight: 700;
+            background: #F1F8F4 !important;
+            box-shadow: inset 0 0 0 2px #143528;
         }
 
         .calendar-day-cell.range-day {
-            background: #F2F2F2;
-            border-radius: 0;
+            background: #E9F3EE;
         }
 
         .calendar-day-cell.disabled-day {
-            color: #DDDDDD;
-            text-decoration: line-through;
+            background: #FAF9F6;
+            opacity: 0.55;
             cursor: not-allowed;
+        }
+
+        .guest-cell-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .guest-cell-num {
+            font-size: 13px;
+            font-weight: 700;
+            color: #18201C;
+        }
+
+        .calendar-day-cell.is-today .guest-cell-num {
+            background: #143528;
+            color: #FFFFFF;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11.5px;
+        }
+
+        .calendar-day-cell.disabled-day .guest-cell-num {
+            text-decoration: line-through;
+            color: #9A9A9A;
+        }
+
+        .guest-cell-status {
+            font-size: 10px;
+            font-weight: 600;
+            color: #2E7D32;
+        }
+
+        .calendar-day-cell.selected-day .guest-cell-status {
+            color: #143528;
+            font-weight: 700;
+        }
+
+        .calendar-day-cell.disabled-day .guest-cell-status {
+            color: #9A9A9A;
+        }
+
+        .calendar-day-price {
+            display: inline-block;
+            align-self: flex-start;
+            font-size: 11px;
+            font-weight: 700;
+            color: #222222;
+            background: #F6F4EF;
+            padding: 3px 6px;
+            border-radius: 6px;
+        }
+
+        .calendar-day-price.is-weekend {
+            background: #FFF8E7;
+            color: #8C6D1F;
+            border: 1px solid #F3E0B5;
+        }
+
+        .calendar-day-price.is-custom {
+            background: #EEF6FF;
+            color: #1D4ED8;
+            border: 1px solid #BFDBFE;
+        }
+
+        .calendar-day-cell.selected-day .calendar-day-price {
+            background: #143528;
+            color: #FFFFFF;
+            border-color: #143528;
+        }
+
+        .calendar-day-cell.disabled-day .calendar-day-price {
+            opacity: 0.55;
+        }
+
+        .calendar-nav-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #222222;
+        }
+
+        .calendar-nav-btn:hover {
+            background: #F2EFE9;
+        }
+
+        @media (max-width: 680px) {
+            .calendar-day-cell {
+                min-height: 66px;
+                padding: 5px 4px;
+            }
+            .guest-cell-status {
+                display: none;
+            }
+            .calendar-day-price {
+                font-size: 10px;
+                padding: 2px 4px;
+            }
+        }
+            cursor: pointer;
+            color: #222222;
+        }
+
+        .calendar-nav-btn:hover {
+            background: #F7F7F7;
         }
 
         .calendar-footer-bar {
@@ -2360,39 +2556,61 @@
                     </p>
                 </div>
 
-                <!-- "Guest favourite" Laurel Banner (Screenshots 1 & 2) -->
-                <div class="guest-favourite-card" role="region" aria-label="Guest favourite badge">
-                    <div class="laurel-left-badge">
-                        <div class="laurel-icon-wrap">
-                            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
-                            </svg>
-                        </div>
-                        <div>
-                            <span class="laurel-title-text">Guest<br/>favourite</span>
-                        </div>
-                    </div>
-
-                    <div class="laurel-middle-desc">
-                        One of the most loved homes on StayNest, according to guests
-                    </div>
-
-                    <div class="laurel-right-score">
-                        <div>
-                            <div class="score-number">5.0</div>
-                            <div class="score-stars-row">
-                                <% for (let i = 0; i < 5; i++) { %>
-                                    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
-                                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                                    </svg>
-                                <% } %>
+                <!-- Real Rating & Guest Favourite Banner (only when verified reviews exist) -->
+                <% const realReviewCount = (typeof totalReviews !== 'undefined') ? Number(totalReviews) : ((typeof reviews !== 'undefined' && Array.isArray(reviews)) ? reviews.length : 0); %>
+                <% const realAvgRating = (realReviewCount > 0 && typeof averageRating !== 'undefined') ? Number(averageRating) : 0; %>
+                <% if (realReviewCount >= 3 && realAvgRating >= 4.7) { %>
+                    <div class="guest-favourite-card" role="region" aria-label="Guest favourite badge">
+                        <div class="laurel-left-badge">
+                            <div class="laurel-icon-wrap">
+                                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <span class="laurel-title-text">Guest<br/>favourite</span>
                             </div>
                         </div>
-                        <div>
-                            <span class="reviews-count-badge">19<br/>Reviews</span>
+                        <div class="laurel-middle-desc">
+                            Loved by verified StayNest guests based on real stay reviews
+                        </div>
+                        <div class="laurel-right-score">
+                            <div>
+                                <div class="score-number"><%= realAvgRating.toFixed(1) %></div>
+                                <div class="score-stars-row">
+                                    <% for (let i = 0; i < Math.round(realAvgRating); i++) { %>
+                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+                                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                        </svg>
+                                    <% } %>
+                                </div>
+                            </div>
+                            <div>
+                                <span class="reviews-count-badge"><%= realReviewCount %><br/><%= realReviewCount === 1 ? 'Review' : 'Reviews' %></span>
+                            </div>
                         </div>
                     </div>
-                </div>
+                <% } else if (realReviewCount > 0) { %>
+                    <div class="guest-favourite-card" role="region" aria-label="Verified rating summary">
+                        <div class="laurel-middle-desc" style="font-weight: 600;">
+                            Rated by verified StayNest guests
+                        </div>
+                        <div class="laurel-right-score">
+                            <div>
+                                <div class="score-number"><%= realAvgRating.toFixed(1) %></div>
+                            </div>
+                            <div>
+                                <span class="reviews-count-badge"><%= realReviewCount %><br/><%= realReviewCount === 1 ? 'Review' : 'Reviews' %></span>
+                            </div>
+                        </div>
+                    </div>
+                <% } else { %>
+                    <div class="guest-favourite-card" role="region" aria-label="New listing">
+                        <div class="laurel-middle-desc">
+                            New listing on StayNest &bull; No guest reviews yet
+                        </div>
+                    </div>
+                <% } %>
 
                 <div class="section-divider"></div>
 
@@ -2563,77 +2781,53 @@
 
                 <div class="section-divider"></div>
 
-                <!-- Two-Month Interactive Calendar (Matching Screenshot 3) -->
-                <div class="calendar-section-wrap">
-                    <div class="calendar-section-header">
-                        <h3 class="calendar-section-title">1 night in <%= propertyCity %></h3>
-                        <p class="calendar-section-dates" id="calendar-date-display">6 Oct 2026 – 7 Oct 2026</p>
+                <!-- Dynamic Card-Grid Interactive Pricing & Availability Calendar -->
+                <div class="calendar-section-wrap" id="availability-calendar">
+                    <% if (typeof unavailableError !== 'undefined' && unavailableError) { %>
+                        <div style="margin-bottom: 14px; padding: 12px 16px; border-radius: 12px; background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; font-size: 13.5px; font-weight: 600;">
+                            Those dates are already booked or blocked by the host. Please select available dates below.
+                        </div>
+                    <% } %>
+
+                    <div class="calendar-section-header" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                        <div>
+                            <h3 class="calendar-section-title" id="calendar-nights-heading">Select check-in date</h3>
+                            <p class="calendar-section-dates" id="calendar-date-display">Live nightly rates &amp; availability in <%= propertyCity %></p>
+                        </div>
+                        <div class="guest-cal-controls">
+                            <button type="button" class="guest-today-btn" onclick="jumpGuestCalToToday()">Today</button>
+                            <div class="guest-month-pill">
+                                <button type="button" class="calendar-nav-btn" onclick="shiftGuestCalendarMonths(-1)" aria-label="Previous month">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                                </button>
+                                <span id="guest-month-display" class="guest-month-label"></span>
+                                <button type="button" class="calendar-nav-btn" onclick="shiftGuestCalendarMonths(1)" aria-label="Next month">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                                </button>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="calendar-double-month-container">
-                        <!-- Month 1: October 2026 -->
-                        <div>
-                            <div class="month-title-bar">October 2026</div>
-                            <table class="month-table">
-                                <thead>
-                                    <tr class="month-header-row">
-                                        <th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td></td><td></td><td></td><td></td><td><div class="calendar-day-cell">1</div></td><td><div class="calendar-day-cell">2</div></td><td><div class="calendar-day-cell">3</div></td>
-                                    </tr>
-                                    <tr>
-                                        <td><div class="calendar-day-cell">4</div></td><td><div class="calendar-day-cell">5</div></td>
-                                        <td><div class="calendar-day-cell selected-day" id="cal-day-6">6</div></td>
-                                        <td><div class="calendar-day-cell selected-day" id="cal-day-7">7</div></td>
-                                        <td><div class="calendar-day-cell">8</div></td><td><div class="calendar-day-cell">9</div></td><td><div class="calendar-day-cell">10</div></td>
-                                    </tr>
-                                    <tr>
-                                        <td><div class="calendar-day-cell">11</div></td><td><div class="calendar-day-cell">12</div></td><td><div class="calendar-day-cell">13</div></td><td><div class="calendar-day-cell">14</div></td><td><div class="calendar-day-cell">15</div></td><td><div class="calendar-day-cell">16</div></td><td><div class="calendar-day-cell">17</div></td>
-                                    </tr>
-                                    <tr>
-                                        <td><div class="calendar-day-cell disabled-day">18</div></td><td><div class="calendar-day-cell disabled-day">19</div></td><td><div class="calendar-day-cell disabled-day">20</div></td><td><div class="calendar-day-cell disabled-day">21</div></td><td><div class="calendar-day-cell disabled-day">22</div></td><td><div class="calendar-day-cell">23</div></td><td><div class="calendar-day-cell">24</div></td>
-                                    </tr>
-                                    <tr>
-                                        <td><div class="calendar-day-cell">25</div></td><td><div class="calendar-day-cell">26</div></td><td><div class="calendar-day-cell">27</div></td><td><div class="calendar-day-cell">28</div></td><td><div class="calendar-day-cell">29</div></td><td><div class="calendar-day-cell">30</div></td><td><div class="calendar-day-cell">31</div></td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                    <div class="guest-cal-shell">
+                        <div class="guest-cal-weekdays">
+                            <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
                         </div>
-
-                        <!-- Month 2: November 2026 -->
-                        <div>
-                            <div class="month-title-bar">November 2026</div>
-                            <table class="month-table">
-                                <thead>
-                                    <tr class="month-header-row">
-                                        <th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td><div class="calendar-day-cell">1</div></td><td><div class="calendar-day-cell">2</div></td><td><div class="calendar-day-cell">3</div></td><td><div class="calendar-day-cell">4</div></td><td><div class="calendar-day-cell">5</div></td><td><div class="calendar-day-cell">6</div></td><td><div class="calendar-day-cell">7</div></td>
-                                    </tr>
-                                    <tr>
-                                        <td><div class="calendar-day-cell">8</div></td><td><div class="calendar-day-cell">9</div></td><td><div class="calendar-day-cell">10</div></td><td><div class="calendar-day-cell">11</div></td><td><div class="calendar-day-cell">12</div></td><td><div class="calendar-day-cell">13</div></td><td><div class="calendar-day-cell">14</div></td>
-                                    </tr>
-                                    <tr>
-                                        <td><div class="calendar-day-cell">15</div></td><td><div class="calendar-day-cell">16</div></td><td><div class="calendar-day-cell">17</div></td><td><div class="calendar-day-cell">18</div></td><td><div class="calendar-day-cell">19</div></td><td><div class="calendar-day-cell">20</div></td><td><div class="calendar-day-cell">21</div></td>
-                                    </tr>
-                                    <tr>
-                                        <td><div class="calendar-day-cell">22</div></td><td><div class="calendar-day-cell">23</div></td><td><div class="calendar-day-cell">24</div></td><td><div class="calendar-day-cell">25</div></td><td><div class="calendar-day-cell">26</div></td><td><div class="calendar-day-cell">27</div></td><td><div class="calendar-day-cell">28</div></td>
-                                    </tr>
-                                    <tr>
-                                        <td><div class="calendar-day-cell">29</div></td><td><div class="calendar-day-cell">30</div></td><td></td><td></td><td></td><td></td><td></td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                        <div class="guest-cal-grid" id="guest-dynamic-calendars">
+                            <!-- Rendered dynamically in spacious card cells -->
                         </div>
                     </div>
 
                     <div class="calendar-footer-bar">
+                        <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:#717171;">
+                            <span style="display:inline-flex;align-items:center;gap:6px;">
+                                <span style="width:11px;height:11px;border-radius:3px;background:#F6F4EF;border:1px solid #DDD6C8;display:inline-block;"></span>
+                                Weekday (₹<%= basePrice.toLocaleString('en-IN') %>)
+                            </span>
+                            <span style="display:inline-flex;align-items:center;gap:6px;">
+                                <span style="width:11px;height:11px;border-radius:3px;background:#FFF8E7;border:1px solid #F3E0B5;display:inline-block;"></span>
+                                Weekend +<%= home.weekendAdjustment ?? 6 %>% (₹<%= (home.weekendPrice || Math.round(basePrice * (1 + (home.weekendAdjustment ?? 6) / 100))).toLocaleString('en-IN') %> on Fri &amp; Sat)
+                            </span>
+                        </div>
                         <button type="button" class="btn-clear-dates" onclick="clearSelectedDates()">Clear dates</button>
                     </div>
                 </div>
@@ -2653,7 +2847,7 @@
                         </svg>
 
                         <div class="laurel-grand-number">
-                            <%= (typeof averageRating !== 'undefined' ? averageRating : 5.0).toFixed(1) %>
+                            <%= realReviewCount > 0 ? realAvgRating.toFixed(1) : 'New' %>
                         </div>
 
                         <!-- Right Golden Laurel Branch -->
@@ -2666,16 +2860,20 @@
                         </svg>
                     </div>
 
-                    <h3 class="grand-review-subtitle">Guest favourite</h3>
+                    <h3 class="grand-review-subtitle"><%= realReviewCount >= 3 && realAvgRating >= 4.7 ? 'Guest favourite' : (realReviewCount > 0 ? 'Verified Guest Reviews' : 'No reviews yet') %></h3>
                     <p class="grand-review-note">
-                        One of the most loved homes on StayNest based on <%= (typeof totalReviews !== 'undefined' ? totalReviews : (reviews ? reviews.length : 6)) %> verified guest reviews and reliability
+                        <% if (realReviewCount > 0) { %>
+                            Based on <%= realReviewCount %> verified <%= realReviewCount === 1 ? 'review' : 'reviews' %> from registered StayNest guests
+                        <% } else { %>
+                            Only registered StayNest guests can submit reviews. Be the first to review this property!
+                        <% } %>
                     </p>
                 </div>
 
-                <!-- Airbnb Signature Category Ratings Breakdown Grid -->
+                <% if (realReviewCount > 0 && typeof categoryScores !== 'undefined') { %>
+                <!-- Category Ratings Breakdown Grid (real scores only) -->
                 <div class="rating-categories-breakdown-card">
                     <div class="rating-categories-grid">
-                        <!-- Cleanliness -->
                         <div class="rating-category-row">
                             <div class="category-meta-left">
                                 <span class="category-icon">✨</span>
@@ -2683,13 +2881,12 @@
                             </div>
                             <div class="category-bar-right">
                                 <div class="category-progress-track">
-                                    <div class="category-progress-fill" style="width: <%= (((typeof categoryScores !== 'undefined' && categoryScores.cleanliness) ? categoryScores.cleanliness : 4.9) / 5) * 100 %>%"></div>
+                                    <div class="category-progress-fill" style="width: <%= ((Number(categoryScores.cleanliness) || 0) / 5) * 100 %>%"></div>
                                 </div>
-                                <span class="category-score"><%= ((typeof categoryScores !== 'undefined' && categoryScores.cleanliness) ? categoryScores.cleanliness : 4.9).toFixed(1) %></span>
+                                <span class="category-score"><%= (Number(categoryScores.cleanliness) || 0).toFixed(1) %></span>
                             </div>
                         </div>
 
-                        <!-- Accuracy -->
                         <div class="rating-category-row">
                             <div class="category-meta-left">
                                 <span class="category-icon">🎯</span>
@@ -2697,13 +2894,12 @@
                             </div>
                             <div class="category-bar-right">
                                 <div class="category-progress-track">
-                                    <div class="category-progress-fill" style="width: <%= (((typeof categoryScores !== 'undefined' && categoryScores.accuracy) ? categoryScores.accuracy : 5.0) / 5) * 100 %>%"></div>
+                                    <div class="category-progress-fill" style="width: <%= ((Number(categoryScores.accuracy) || 0) / 5) * 100 %>%"></div>
                                 </div>
-                                <span class="category-score"><%= ((typeof categoryScores !== 'undefined' && categoryScores.accuracy) ? categoryScores.accuracy : 5.0).toFixed(1) %></span>
+                                <span class="category-score"><%= (Number(categoryScores.accuracy) || 0).toFixed(1) %></span>
                             </div>
                         </div>
 
-                        <!-- Check-in -->
                         <div class="rating-category-row">
                             <div class="category-meta-left">
                                 <span class="category-icon">🔑</span>
@@ -2711,13 +2907,12 @@
                             </div>
                             <div class="category-bar-right">
                                 <div class="category-progress-track">
-                                    <div class="category-progress-fill" style="width: <%= (((typeof categoryScores !== 'undefined' && categoryScores.checkIn) ? categoryScores.checkIn : 4.9) / 5) * 100 %>%"></div>
+                                    <div class="category-progress-fill" style="width: <%= ((Number(categoryScores.checkIn) || 0) / 5) * 100 %>%"></div>
                                 </div>
-                                <span class="category-score"><%= ((typeof categoryScores !== 'undefined' && categoryScores.checkIn) ? categoryScores.checkIn : 4.9).toFixed(1) %></span>
+                                <span class="category-score"><%= (Number(categoryScores.checkIn) || 0).toFixed(1) %></span>
                             </div>
                         </div>
 
-                        <!-- Communication -->
                         <div class="rating-category-row">
                             <div class="category-meta-left">
                                 <span class="category-icon">💬</span>
@@ -2725,13 +2920,12 @@
                             </div>
                             <div class="category-bar-right">
                                 <div class="category-progress-track">
-                                    <div class="category-progress-fill" style="width: <%= (((typeof categoryScores !== 'undefined' && categoryScores.communication) ? categoryScores.communication : 5.0) / 5) * 100 %>%"></div>
+                                    <div class="category-progress-fill" style="width: <%= ((Number(categoryScores.communication) || 0) / 5) * 100 %>%"></div>
                                 </div>
-                                <span class="category-score"><%= ((typeof categoryScores !== 'undefined' && categoryScores.communication) ? categoryScores.communication : 5.0).toFixed(1) %></span>
+                                <span class="category-score"><%= (Number(categoryScores.communication) || 0).toFixed(1) %></span>
                             </div>
                         </div>
 
-                        <!-- Location -->
                         <div class="rating-category-row">
                             <div class="category-meta-left">
                                 <span class="category-icon">📍</span>
@@ -2739,13 +2933,12 @@
                             </div>
                             <div class="category-bar-right">
                                 <div class="category-progress-track">
-                                    <div class="category-progress-fill" style="width: <%= (((typeof categoryScores !== 'undefined' && categoryScores.location) ? categoryScores.location : 4.8) / 5) * 100 %>%"></div>
+                                    <div class="category-progress-fill" style="width: <%= ((Number(categoryScores.location) || 0) / 5) * 100 %>%"></div>
                                 </div>
-                                <span class="category-score"><%= ((typeof categoryScores !== 'undefined' && categoryScores.location) ? categoryScores.location : 4.8).toFixed(1) %></span>
+                                <span class="category-score"><%= (Number(categoryScores.location) || 0).toFixed(1) %></span>
                             </div>
                         </div>
 
-                        <!-- Value -->
                         <div class="rating-category-row">
                             <div class="category-meta-left">
                                 <span class="category-icon">🏷️</span>
@@ -2753,87 +2946,38 @@
                             </div>
                             <div class="category-bar-right">
                                 <div class="category-progress-track">
-                                    <div class="category-progress-fill" style="width: <%= (((typeof categoryScores !== 'undefined' && categoryScores.value) ? categoryScores.value : 4.9) / 5) * 100 %>%"></div>
+                                    <div class="category-progress-fill" style="width: <%= ((Number(categoryScores.value) || 0) / 5) * 100 %>%"></div>
                                 </div>
-                                <span class="category-score"><%= ((typeof categoryScores !== 'undefined' && categoryScores.value) ? categoryScores.value : 4.9).toFixed(1) %></span>
+                                <span class="category-score"><%= (Number(categoryScores.value) || 0).toFixed(1) %></span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- ═══════════════════════════════════════════════════════════
-                     GUESTS MENTION TAGS & REVIEWS FEED (Exact Match to Screenshot)
-                ═══════════════════════════════════════════════════════════ -->
+                <%
+                    const realTagCounts = {};
+                    (reviews || []).forEach(r => {
+                        const t = r.tag || 'Hospitality';
+                        realTagCounts[t] = (realTagCounts[t] || 0) + 1;
+                    });
+                    const tagEntries = Object.entries(realTagCounts);
+                %>
                 <div class="guests-mention-header-wrap">
                     <h3 class="guests-mention-title">Guests mention</h3>
-                    
-                    <!-- Horizontal Mentions Tags Carousel matching screenshot -->
                     <div class="guests-mention-pills-row" id="mention-pills-row">
                         <button type="button" class="mention-pill active" onclick="filterReviewsByTag('all', this)">
                             <span>All</span>
-                            <span class="mention-pill-count"><%= (typeof reviews !== 'undefined' ? reviews.length : 6) %></span>
+                            <span class="mention-pill-count"><%= realReviewCount %></span>
                         </button>
-                        <button type="button" class="mention-pill" onclick="filterReviewsByTag('River', this)">
-                            <span class="mention-pill-icon">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path></svg>
-                            </span>
-                            <span>River</span>
-                            <span class="mention-pill-count">7</span>
-                        </button>
-                        <button type="button" class="mention-pill" onclick="filterReviewsByTag('Hospitality', this)">
-                            <span class="mention-pill-icon">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
-                            </span>
-                            <span>Hospitality</span>
-                            <span class="mention-pill-count">17</span>
-                        </button>
-                        <button type="button" class="mention-pill" onclick="filterReviewsByTag('Comfort', this)">
-                            <span class="mention-pill-icon">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-                            </span>
-                            <span>Comfort</span>
-                            <span class="mention-pill-count">7</span>
-                        </button>
-                        <button type="button" class="mention-pill" onclick="filterReviewsByTag('Cleanliness', this)">
-                            <span class="mention-pill-icon">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                            </span>
-                            <span>Cleanliness</span>
-                            <span class="mention-pill-count">5</span>
-                        </button>
-                        <button type="button" class="mention-pill" onclick="filterReviewsByTag('Location', this)">
-                            <span class="mention-pill-icon">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                            </span>
-                            <span>Location</span>
-                            <span class="mention-pill-count">5</span>
-                        </button>
-                        <button type="button" class="mention-pill" onclick="filterReviewsByTag('Breakfast', this)">
-                            <span class="mention-pill-icon">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>
-                            </span>
-                            <span>Breakfast</span>
-                            <span class="mention-pill-count">3</span>
-                        </button>
-                        <button type="button" class="mention-pill" onclick="filterReviewsByTag('View', this)">
-                            <span class="mention-pill-icon">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
-                            </span>
-                            <span>View</span>
-                            <span class="mention-pill-count">2</span>
-                        </button>
-                        <button type="button" class="mention-pill" onclick="filterReviewsByTag('Walkability', this)">
-                            <span class="mention-pill-icon">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
-                            </span>
-                            <span>Walkability</span>
-                            <span class="mention-pill-count">3</span>
-                        </button>
-                        <button type="button" class="mention-scroll-next-btn" onclick="scrollMentionsCarousel(1)" aria-label="Next tags">
-                            &gt;
-                        </button>
+                        <% tagEntries.forEach(function([tagName, tagCount]) { %>
+                            <button type="button" class="mention-pill" onclick="filterReviewsByTag('<%= tagName %>', this)">
+                                <span><%= tagName %></span>
+                                <span class="mention-pill-count"><%= tagCount %></span>
+                            </button>
+                        <% }); %>
                     </div>
                 </div>
+                <% } %>
 
                 <!-- ── 2-Column Reviews Feed Grid (Exact Match to Screenshot) ── -->
                 <div class="reviews-feed-grid" id="reviews-feed-grid">
@@ -3094,11 +3238,11 @@
                         <div class="picker-dates-row">
                             <div class="picker-cell">
                                 <label class="picker-cell-label" for="res-checkin">CHECK-IN</label>
-                                <input type="date" id="res-checkin" class="picker-date-input" value="2026-10-06" onchange="calculateBookingTotal()" />
+                                <input type="date" id="res-checkin" class="picker-date-input" onchange="calculateBookingTotal()" />
                             </div>
                             <div class="picker-cell">
                                 <label class="picker-cell-label" for="res-checkout">CHECKOUT</label>
-                                <input type="date" id="res-checkout" class="picker-date-input" value="2026-10-07" onchange="calculateBookingTotal()" />
+                                <input type="date" id="res-checkout" class="picker-date-input" onchange="calculateBookingTotal()" />
                             </div>
                         </div>
 
@@ -3153,7 +3297,7 @@
                     </div>
 
                     <!-- Report Listing -->
-                    <div class="report-listing-link" onclick="alert('Thank you. Our Trust & Safety team has received your report for review.')">
+                    <div class="report-listing-link" onclick="openReportListingModal()">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
                             <line x1="4" y1="22" x2="4" y2="15"></line>
@@ -3262,15 +3406,20 @@
                     </div>
                     <div>
                         <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 2px;"><%= hostDisplayName %></h4>
-                        <p style="font-size: 12px; opacity: 0.8;">Host &bull; Typically replies within an hour</p>
+                        <p style="font-size: 12px; opacity: 0.85;">Property &bull; <%= home.houseName %></p>
                     </div>
                 </div>
-                <button type="button" class="btn-close-modal" onclick="closeChatDrawer()">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                        <line x1="6" y1="6" x2="18" y2="18"></line>
-                    </svg>
-                </button>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <% if (user) { %>
+                        <a id="drawer-inbox-link" href="/messages<%= (typeof conversation !== 'undefined' && conversation) ? ('?c=' + conversation._id) : '' %>" style="font-size:12px;font-weight:600;color:#143528;background:#EBF2ED;padding:5px 10px;border-radius:999px;text-decoration:none;">Inbox</a>
+                    <% } %>
+                    <button type="button" class="btn-close-modal" onclick="closeChatDrawer()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
             </div>
 
             <!-- Messages Stream -->
@@ -3782,6 +3931,9 @@
         });
 
         // ── Live Guest-to-Host Chat Drawer Handlers ──
+        let activeConversationId = "<%= (typeof conversation !== 'undefined' && conversation) ? conversation._id : '' %>";
+        let guestSocket = null;
+
         function openChatDrawer() {
             const drawer = document.getElementById('chat-drawer');
             if (drawer) {
@@ -3789,6 +3941,12 @@
                 document.body.style.overflow = 'hidden';
                 const input = document.getElementById('guest-chat-input');
                 if (input) setTimeout(() => input.focus(), 300);
+                if (activeConversationId) {
+                    fetch('/api/messages/' + encodeURIComponent(activeConversationId) + '/read', {
+                        method: 'POST',
+                        headers: { 'Accept': 'application/json' }
+                    }).catch(() => {});
+                }
             }
         }
 
@@ -3847,6 +4005,13 @@
                     } else {
                         alert(data.message || 'Could not send message.');
                     }
+                } else if (data.conversationId) {
+                    activeConversationId = String(data.conversationId);
+                    const inboxLink = document.getElementById('drawer-inbox-link');
+                    if (inboxLink) inboxLink.href = '/messages?c=' + encodeURIComponent(activeConversationId);
+                    if (guestSocket && guestSocket.connected) {
+                        guestSocket.emit('join_conversation', activeConversationId);
+                    }
                 }
             } catch (err) {
                 console.error('Chat send error:', err);
@@ -3863,15 +4028,18 @@
         <% if (user) { %>
         (function initLiveGuestChat() {
             try {
-                const guestSocket = io();
+                guestSocket = io();
                 guestSocket.on('connect', () => {
                     guestSocket.emit('join_user', '<%= user._id %>');
-                    <% if (conversation) { %>
-                    guestSocket.emit('join_conversation', '<%= conversation._id %>');
-                    <% } %>
+                    if (activeConversationId) {
+                        guestSocket.emit('join_conversation', activeConversationId);
+                    }
                 });
 
                 guestSocket.on('new_message', (data) => {
+                    if (!data || !activeConversationId || String(data.conversationId) !== String(activeConversationId)) {
+                        return;
+                    }
                     if (data.message && data.message.senderRole === 'host') {
                         const stream = document.getElementById('chat-stream');
                         if (stream) {
@@ -3884,6 +4052,13 @@
                             stream.appendChild(bubble);
                             stream.scrollTop = stream.scrollHeight;
                         }
+                        const drawer = document.getElementById('chat-drawer');
+                        if (drawer && drawer.classList.contains('open')) {
+                            fetch('/api/messages/' + encodeURIComponent(activeConversationId) + '/read', {
+                                method: 'POST',
+                                headers: { 'Accept': 'application/json' }
+                            }).catch(() => {});
+                        }
                     }
                 });
             } catch (sockErr) {
@@ -3892,45 +4067,228 @@
         })();
         <% } %>
 
-        // ── Reservation Calculator & Calendar Sync ──
+        // ── Dynamic Guest Availability & Pricing Calendar + Calculator ──
+        const guestCalData = {
+            basePrice: <%= basePrice %>,
+            weekendAdj: <%= home.weekendAdjustment ?? 6 %>,
+            weekendPrice: <%= home.weekendPrice || Math.round(basePrice * 1.06) %>,
+            blockedDates: <%- JSON.stringify(home.blockedDates || []).replace(/</g, "\\u003c") %>,
+            customPrices: <%- JSON.stringify(home.customPrices || {}).replace(/</g, "\\u003c") %>,
+            bookedRanges: <%- JSON.stringify(typeof bookedRanges !== 'undefined' ? bookedRanges : []).replace(/</g, "\\u003c") %>,
+            city: <%- JSON.stringify(propertyCity || 'StayNest').replace(/</g, "\\u003c") %>
+        };
+
+        const calNow = new Date();
+        let guestCalYear = calNow.getFullYear();
+        let guestCalMonth = calNow.getMonth();
+        const guestBlockedSet = new Set(guestCalData.blockedDates || []);
+        const guestMonthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+        function isoFromParts(y, mZero, d) {
+            return `${y}-${String(mZero + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        }
+
+        function isDateUnavailableForGuest(iso) {
+            const todayIso = isoFromParts(calNow.getFullYear(), calNow.getMonth(), calNow.getDate());
+            if (iso < todayIso) return true;
+            if (guestBlockedSet.has(iso)) return true;
+            return (guestCalData.bookedRanges || []).some(b => b.checkIn && b.checkOut && iso >= b.checkIn && iso < b.checkOut);
+        }
+
+        function getNightRateForGuest(iso, dow) {
+            if (guestCalData.customPrices && guestCalData.customPrices[iso] !== undefined && guestCalData.customPrices[iso] !== null) {
+                return { price: Number(guestCalData.customPrices[iso]), kind: 'custom' };
+            }
+            if (dow === 5 || dow === 6) {
+                return { price: Number(guestCalData.weekendPrice), kind: 'weekend' };
+            }
+            return { price: Number(guestCalData.basePrice), kind: 'weekday' };
+        }
+
+        function findFirstAvailablePair() {
+            for (let i = 0; i < 60; i++) {
+                const d1 = new Date(calNow.getFullYear(), calNow.getMonth(), calNow.getDate() + i);
+                const d2 = new Date(calNow.getFullYear(), calNow.getMonth(), calNow.getDate() + i + 1);
+                const iso1 = isoFromParts(d1.getFullYear(), d1.getMonth(), d1.getDate());
+                const iso2 = isoFromParts(d2.getFullYear(), d2.getMonth(), d2.getDate());
+                if (!isDateUnavailableForGuest(iso1) && !isDateUnavailableForGuest(iso2)) {
+                    return [iso1, iso2];
+                }
+            }
+            const t1 = isoFromParts(calNow.getFullYear(), calNow.getMonth(), calNow.getDate());
+            const d2 = new Date(calNow.getFullYear(), calNow.getMonth(), calNow.getDate() + 1);
+            return [t1, isoFromParts(d2.getFullYear(), d2.getMonth(), d2.getDate())];
+        }
+
+        function renderGuestCalendar() {
+            const container = document.getElementById('guest-dynamic-calendars');
+            const monthDisp = document.getElementById('guest-month-display');
+            if (!container) return;
+            if (monthDisp) monthDisp.textContent = `${guestMonthNames[guestCalMonth]} ${guestCalYear}`;
+
+            const checkInIso = document.getElementById('res-checkin')?.value || '';
+            const checkOutIso = document.getElementById('res-checkout')?.value || '';
+            const todayIso = isoFromParts(calNow.getFullYear(), calNow.getMonth(), calNow.getDate());
+            const firstDow = new Date(guestCalYear, guestCalMonth, 1).getDay();
+            const daysInMonth = new Date(guestCalYear, guestCalMonth + 1, 0).getDate();
+
+            let cellsHtml = '';
+            for (let i = 0; i < firstDow; i++) {
+                cellsHtml += '<div class="calendar-day-cell empty-day"></div>';
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const curDow = new Date(guestCalYear, guestCalMonth, d).getDay();
+                const iso = isoFromParts(guestCalYear, guestCalMonth, d);
+                const disabled = isDateUnavailableForGuest(iso);
+                const rate = getNightRateForGuest(iso, curDow);
+                const isToday = iso === todayIso;
+                const isStart = checkInIso && iso === checkInIso;
+                const isEnd = checkOutIso && iso === checkOutIso;
+                const isInRange = checkInIso && checkOutIso && iso > checkInIso && iso < checkOutIso;
+
+                const cls = [
+                    'calendar-day-cell',
+                    isToday ? 'is-today' : '',
+                    disabled ? 'disabled-day' : '',
+                    (isStart || isEnd) ? 'selected-day' : '',
+                    isInRange ? 'range-day' : ''
+                ].filter(Boolean).join(' ');
+
+                let statusTxt = 'Available';
+                if (disabled) {
+                    statusTxt = guestBlockedSet.has(iso) ? 'Blocked' : (iso < todayIso ? 'Past' : 'Booked');
+                } else if (isStart) {
+                    statusTxt = 'Check-in';
+                } else if (isEnd) {
+                    statusTxt = 'Checkout';
+                } else if (isInRange) {
+                    statusTxt = 'Selected';
+                }
+
+                const priceCls = rate.kind === 'custom' ? 'is-custom' : (rate.kind === 'weekend' ? 'is-weekend' : '');
+                cellsHtml += `
+                    <div class="${cls}" ${disabled ? 'title="Unavailable"' : `onclick="handleGuestDateClick('${iso}')"`}>
+                        <div class="guest-cell-top">
+                            <span class="guest-cell-num">${d}</span>
+                            <span class="guest-cell-status">${statusTxt}</span>
+                        </div>
+                        <span class="calendar-day-price ${priceCls}">₹${rate.price.toLocaleString('en-IN')}</span>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = cellsHtml;
+        }
+
+        window.jumpGuestCalToToday = function () {
+            const now = new Date();
+            guestCalYear = now.getFullYear();
+            guestCalMonth = now.getMonth();
+            renderGuestCalendar();
+        };
+
+        window.shiftGuestCalendarMonths = function (delta) {
+            guestCalMonth += delta;
+            if (guestCalMonth < 0) { guestCalMonth = 11; guestCalYear -= 1; }
+            else if (guestCalMonth > 11) { guestCalMonth = 0; guestCalYear += 1; }
+            renderGuestCalendar();
+        };
+
+        window.handleGuestDateClick = function (iso) {
+            if (isDateUnavailableForGuest(iso)) return;
+            const inEl = document.getElementById('res-checkin');
+            const outEl = document.getElementById('res-checkout');
+            const curIn = inEl.value;
+            const curOut = outEl.value;
+
+            if (!curIn || (curIn && curOut) || iso <= curIn) {
+                inEl.value = iso;
+                outEl.value = '';
+                document.getElementById('calendar-nights-heading').textContent = 'Select checkout date';
+                document.getElementById('calendar-date-display').textContent = `Check-in: ${new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+                renderGuestCalendar();
+                return;
+            }
+
+            // Ensure no unavailable dates lie inside selected [curIn, iso)
+            const s = new Date(curIn + 'T00:00:00');
+            const e = new Date(iso + 'T00:00:00');
+            const n = Math.round((e - s) / 86400000);
+            for (let i = 0; i < n; i++) {
+                const d = new Date(s.getTime() + i * 86400000);
+                const dIso = isoFromParts(d.getFullYear(), d.getMonth(), d.getDate());
+                if (isDateUnavailableForGuest(dIso)) {
+                    alert('Selected range crosses unavailable dates. Please pick open consecutive dates.');
+                    return;
+                }
+            }
+
+            outEl.value = iso;
+            calculateBookingTotal();
+        };
+
         function calculateBookingTotal() {
-            const checkinVal = document.getElementById('res-checkin').value;
-            const checkoutVal = document.getElementById('res-checkout').value;
-            if (!checkinVal || !checkoutVal) return;
+            const checkinVal = document.getElementById('res-checkin')?.value;
+            const checkoutVal = document.getElementById('res-checkout')?.value;
+            if (!checkinVal || !checkoutVal) {
+                renderGuestCalendar();
+                return;
+            }
 
-            const checkinDate = new Date(checkinVal);
-            const checkoutDate = new Date(checkoutVal);
-            const diffTime = checkoutDate - checkinDate;
-            const nights = Math.max(1, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
+            const checkinDate = new Date(checkinVal + 'T00:00:00');
+            const checkoutDate = new Date(checkoutVal + 'T00:00:00');
+            const nights = Math.max(1, Math.round((checkoutDate - checkinDate) / 86400000));
 
-            const basePerNight = <%= basePrice %>;
-            const subtotal = basePerNight * nights;
+            let subtotal = 0;
+            for (let i = 0; i < nights; i++) {
+                const cur = new Date(checkinDate.getTime() + i * 86400000);
+                const iso = isoFromParts(cur.getFullYear(), cur.getMonth(), cur.getDate());
+                const rate = getNightRateForGuest(iso, cur.getDay());
+                subtotal += rate.price;
+            }
+            const avgPerNight = Math.round(subtotal / nights);
             const serviceFee = 450;
-            const total = subtotal + serviceFee;
+            const total = Math.round(subtotal + serviceFee);
 
-            document.getElementById('breakdown-nights-label').textContent = `₹${basePerNight.toLocaleString('en-IN')} x ${nights} ${nights === 1 ? 'night' : 'nights'}`;
-            document.getElementById('breakdown-subtotal').textContent = `₹${subtotal.toLocaleString('en-IN')}`;
+            document.getElementById('breakdown-nights-label').textContent = `₹${avgPerNight.toLocaleString('en-IN')} avg x ${nights} ${nights === 1 ? 'night' : 'nights'}`;
+            document.getElementById('breakdown-subtotal').textContent = `₹${Math.round(subtotal).toLocaleString('en-IN')}`;
             document.getElementById('breakdown-total').textContent = `₹${total.toLocaleString('en-IN')}`;
-            
-            // Sync calendar display subtitle
+
             const opt = { day: 'numeric', month: 'short', year: 'numeric' };
-            document.getElementById('calendar-date-display').textContent = 
+            document.getElementById('calendar-nights-heading').textContent = `${nights} ${nights === 1 ? 'night' : 'nights'} in ${guestCalData.city}`;
+            document.getElementById('calendar-date-display').textContent =
                 `${checkinDate.toLocaleDateString('en-GB', opt)} – ${checkoutDate.toLocaleDateString('en-GB', opt)}`;
+
+            renderGuestCalendar();
         }
 
         function clearSelectedDates() {
             document.getElementById('res-checkin').value = '';
             document.getElementById('res-checkout').value = '';
-            document.querySelectorAll('.calendar-day-cell.selected-day').forEach(el => el.classList.remove('selected-day'));
+            document.getElementById('calendar-nights-heading').textContent = 'Select check-in date';
             document.getElementById('calendar-date-display').textContent = 'Select check-in & checkout dates';
+            renderGuestCalendar();
         }
 
         function goToCheckout() {
-            const checkin = document.getElementById('res-checkin').value || '2026-10-06';
-            const checkout = document.getElementById('res-checkout').value || '2026-10-07';
+            const [defIn, defOut] = findFirstAvailablePair();
+            const checkin = document.getElementById('res-checkin').value || defIn;
+            const checkout = document.getElementById('res-checkout').value || defOut;
             const guests = document.getElementById('res-guests').value || '1';
             window.location.href = `/book/<%= home.id %>?checkIn=${encodeURIComponent(checkin)}&checkOut=${encodeURIComponent(checkout)}&guests=${encodeURIComponent(guests)}`;
         }
+
+        (function initGuestBookingCalendar() {
+            const inEl = document.getElementById('res-checkin');
+            const outEl = document.getElementById('res-checkout');
+            if (inEl && outEl && (!inEl.value || !outEl.value)) {
+                const [defIn, defOut] = findFirstAvailablePair();
+                inEl.value = defIn;
+                outEl.value = defOut;
+            }
+            calculateBookingTotal();
+        })();
 
         // ── Reviews Interactive Functionality (Screenshot match) ──
         let selectedReviewRating = 5;
@@ -4008,6 +4366,43 @@
             }
         }
 
+        function openReportListingModal() {
+            document.getElementById('report-listing-modal').style.display = 'flex';
+        }
+        document.getElementById('report-listing-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fb = document.getElementById('report-feedback');
+            fb.style.display = 'block';
+            fb.style.color = '#374151';
+            fb.textContent = 'Submitting report...';
+            try {
+                const res = await fetch('/api/reports', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        listingCategory: 'property',
+                        listingId: '<%= home._id || "" %>',
+                        legacyHomeId: '<%= home.id %>',
+                        listingTitle: <%- JSON.stringify(home.houseName || "StayNest Property") %>,
+                        reasonCategory: document.getElementById('report-reason-cat').value,
+                        description: document.getElementById('report-description').value,
+                    }),
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) throw new Error(data.message || 'Unable to submit report');
+                fb.style.color = '#065F46';
+                fb.textContent = data.message;
+                setTimeout(() => {
+                    document.getElementById('report-listing-modal').style.display = 'none';
+                    document.getElementById('report-description').value = '';
+                    fb.style.display = 'none';
+                }, 1100);
+            } catch (err) {
+                fb.style.color = '#B91C1C';
+                fb.textContent = err.message;
+            }
+        });
+
         function toggleReviewExpand(btn, idx) {
             const p = document.getElementById('review-text-' + idx);
             if (!p) return;
@@ -4020,5 +4415,35 @@
             }
         }
     </script>
+
+    <!-- Report Listing Modal -->
+    <div id="report-listing-modal" style="display:none;position:fixed;inset:0;background:rgba(11,28,20,0.55);z-index:2500;align-items:center;justify-content:center;padding:16px;">
+        <div style="background:#fff;border-radius:16px;max-width:440px;width:100%;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,0.22);">
+            <h3 style="margin:0 0 6px;font-size:18px;font-weight:700;color:#143528;">Report this listing</h3>
+            <p style="margin:0 0 16px;font-size:13px;color:#526058;">Tell our Trust &amp; Safety team why this listing violates StayNest guidelines.</p>
+            <form id="report-listing-form">
+                <div style="margin-bottom:12px;">
+                    <label style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px;color:#1F2937;">Reason</label>
+                    <select id="report-reason-cat" style="width:100%;padding:9px 10px;border:1px solid #D1D5DB;border-radius:8px;">
+                        <option value="INACCURATE_LISTING">Inaccurate or misleading listing details</option>
+                        <option value="SAFETY_CONCERN">Safety or hazard concern</option>
+                        <option value="SCAM_OR_FRAUD">Suspected scam or fraud</option>
+                        <option value="OFFENSIVE_CONTENT">Inappropriate photos or text</option>
+                        <option value="MISCONDUCT">Host misconduct</option>
+                        <option value="OTHER">Other policy concern</option>
+                    </select>
+                </div>
+                <div style="margin-bottom:14px;">
+                    <label style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px;color:#1F2937;">Details</label>
+                    <textarea id="report-description" rows="4" required placeholder="Provide specific details to assist our investigation..." style="width:100%;padding:9px 10px;border:1px solid #D1D5DB;border-radius:8px;box-sizing:border-box;font-family:inherit;"></textarea>
+                </div>
+                <div id="report-feedback" style="display:none;font-size:13px;font-weight:600;margin-bottom:10px;"></div>
+                <div style="display:flex;justify-content:flex-end;gap:10px;">
+                    <button type="button" onclick="document.getElementById('report-listing-modal').style.display='none'" style="padding:8px 16px;border-radius:8px;border:1px solid #D1D5DB;background:#fff;cursor:pointer;">Cancel</button>
+                    <button type="submit" style="padding:8px 18px;border-radius:8px;border:none;background:#143528;color:#fff;font-weight:600;cursor:pointer;">Submit Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </body>
 </html>

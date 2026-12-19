@@ -1,0 +1,1384 @@
+<% const isSvc = (typeof isService !== 'undefined' && isService); %>
+<% const baseRoute = isSvc ? ('/setup/services/' + experience._id) : ('/host/experience/' + experience._id); %>
+<% const aboutRoute = isSvc ? ('/setup/services/' + experience._id + '/host-experience') : ('/host/experience/' + experience._id + '/host'); %>
+<% const exitRoute = isSvc ? '/host/listings' : '/host/today'; %>
+<% const stepDisplay = isSvc ? 'Step 4 of 6' : 'Step 5 of 7'; %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pricing <%= stepDisplay %> - StayNest <%= isSvc ? 'Services' : 'Experiences' %></title>
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark-sidebar: #0B1C14;
+            --bg-sidebar-panel: #121413;
+            --gold-accent: #D4AF6A;
+            --cream-bg: #FAF7F0;
+            --text-dark: #222222;
+            --text-muted: #717171;
+            --border-subtle: #DDDDDD;
+            --border-dark: #222222;
+            --card-hover-bg: #F7F5F0;
+            --pill-inactive: #F2EFE9;
+            --pill-inactive-text: #929292;
+            --danger-red: #C13515;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark-sidebar);
+            color: var(--text-dark);
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Left Sidebar Navigation (Matching screenshots) ── */
+        .sidebar-icon-bar {
+            width: 80px;
+            height: 100vh;
+            background: var(--bg-dark-sidebar);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 0 24px 0;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .sidebar-brand-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .sidebar-brand-logo:hover {
+            transform: scale(1.06);
+        }
+
+        .sidebar-steps-nav {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* Step 1: Avatar Circle (Completed) */
+        .step-avatar-btn {
+            background: transparent;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            position: relative;
+            outline: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        .step-avatar-btn .avatar-ring-outer {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            transition: all 0.25s ease;
+        }
+
+        .step-avatar-btn .avatar-inner-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #DFF1E6;
+            color: #143528;
+            font-size: 19px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .step-avatar-btn:hover .avatar-inner-circle {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        /* Steps Squircle Buttons */
+        .step-squircle-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            color: rgba(255, 255, 255, 0.38);
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .step-squircle-btn:hover {
+            color: #FAF7F0;
+            background: rgba(255, 255, 255, 0.16);
+            transform: scale(1.05);
+        }
+
+        /* Step 2 (Completed): Mini Map Preview */
+        .step-squircle-btn.completed-map {
+            background: #FFFFFF;
+            color: #222222;
+            padding: 2px;
+            overflow: hidden;
+        }
+
+        .sidebar-mini-map-preview {
+            width: 100%;
+            height: 100%;
+            border-radius: 11px;
+            background: #CBE2D4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-mini-map-preview::before {
+            content: '';
+            position: absolute;
+            width: 45px;
+            height: 9px;
+            background: #FFFFFF;
+            transform: rotate(35deg);
+            opacity: 0.85;
+        }
+
+        .mini-map-pin {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #222222;
+            z-index: 2;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+        }
+
+        /* Step 3 (Completed): Cover Photo Thumbnail */
+        .step-squircle-btn.completed-photo {
+            padding: 0;
+            overflow: hidden;
+            background: #FFFFFF;
+        }
+
+        .sidebar-cover-thumb-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 13px;
+            display: block;
+        }
+
+        /* Step 4 (Completed): Itinerary Thumbnail */
+        .step-squircle-btn.completed-itinerary {
+            padding: 0;
+            overflow: hidden;
+            background: #222222;
+            color: #FFFFFF;
+        }
+
+        .sidebar-itinerary-thumb-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 13px;
+            display: block;
+        }
+
+        /* Step 5 (ACTIVE): Pricing Squircle Button with White Ring */
+        .step-squircle-btn.active {
+            color: #FAF7F0;
+            background: rgba(255, 255, 255, 0.16);
+            box-shadow: 0 0 0 2px #FFFFFF;
+        }
+
+        .sidebar-bottom-action {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-sidebar-exit {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.5);
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-sidebar-exit:hover {
+            color: #FAF7F0;
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(1.05);
+        }
+
+        /* ── Main Canvas (White Floating Shell) ── */
+        .main-stage-container {
+            flex-grow: 1;
+            height: calc(100vh - 24px);
+            margin: 12px 12px 12px 0;
+            background-color: #FFFFFF;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px 36px;
+            position: relative;
+            overflow-y: auto;
+            animation: canvasEnter 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes canvasEnter {
+            from { opacity: 0; transform: scale(0.98) translateX(10px); }
+            to { opacity: 1; transform: scale(1) translateX(0); }
+        }
+
+        /* Canvas Header with Perfect Dead-Center Alignment */
+        .canvas-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding-bottom: 8px;
+            position: sticky;
+            top: 0;
+            background: #FFFFFF;
+            z-index: 10;
+        }
+
+        .btn-header-back-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #F2EFE9;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #222222;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            z-index: 2;
+        }
+
+        .btn-header-back-circle:hover {
+            background: #E5E0D6;
+            transform: scale(1.06);
+        }
+
+        /* Absolute center positioning ensures exact alignment */
+        .header-step-indicator {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 14.5px;
+            font-weight: 600;
+            color: #222222;
+            letter-spacing: -0.01em;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .btn-save-exit {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #222222;
+            padding: 8px 18px;
+            border-radius: 24px;
+            border: 1px solid transparent;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            z-index: 2;
+        }
+
+        .btn-save-exit:hover {
+            background: #F7F5F0;
+            border-color: #E2DBD0;
+        }
+
+        /* ── Stages Common Container ── */
+        .pricing-stage-body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            width: 100%;
+            max-width: 620px;
+            margin: auto;
+            padding: 20px 16px;
+            animation: fadeInStage 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeInStage {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pricing-heading {
+            font-size: 36px;
+            font-weight: 700;
+            color: #222222;
+            text-align: center;
+            letter-spacing: -0.025em;
+            line-height: 1.25;
+            margin-bottom: 24px;
+            width: 100%;
+        }
+
+        .pricing-subheading {
+            font-size: 15px;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: -14px;
+            margin-bottom: 28px;
+            width: 100%;
+        }
+
+        /* ── Interactive Currency Input ── */
+        .currency-input-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin: 0 auto 16px auto;
+            cursor: text;
+            text-align: center;
+        }
+
+        .currency-symbol-display {
+            font-size: 78px;
+            font-weight: 700;
+            color: #222222;
+            letter-spacing: -0.03em;
+            line-height: 1;
+            user-select: none;
+        }
+
+        .currency-digits-input {
+            border: none;
+            outline: none;
+            font-size: 78px;
+            font-weight: 700;
+            color: #222222;
+            letter-spacing: -0.03em;
+            font-family: inherit;
+            background: transparent;
+            line-height: 1;
+            padding: 0;
+            margin: 0;
+            width: auto;
+            min-width: 40px;
+            text-align: left;
+        }
+
+        .currency-digits-input::placeholder {
+            color: #C0C0C0;
+        }
+
+        /* "You earn ₹... ⌄" Collapsible Pill Button */
+        .you-earn-toggle {
+            font-size: 14.5px;
+            font-weight: 600;
+            color: #222222;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin: 4px auto 20px auto;
+            user-select: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: transparent;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .you-earn-toggle:hover {
+            background: #F4F1EA;
+            border-color: #E5E0D6;
+            transform: translateY(-1px);
+        }
+
+        .you-earn-toggle svg {
+            transition: transform 0.25s ease;
+        }
+
+        .you-earn-toggle.expanded svg {
+            transform: rotate(180deg);
+        }
+
+        /* ── Breakdown Box (Matching Image 4) ── */
+        .price-breakdown-card {
+            border: 1.5px solid #222222;
+            border-radius: 16px;
+            padding: 20px 24px;
+            width: 100%;
+            max-width: 380px;
+            background: #FFFFFF;
+            margin: 0 auto 18px auto;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+            animation: fadeInStage 0.25s ease forwards;
+            text-align: left;
+        }
+
+        .breakdown-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 14.5px;
+            color: #222222;
+            margin-bottom: 12px;
+        }
+
+        .breakdown-row.muted-row {
+            color: var(--text-muted);
+        }
+
+        .breakdown-divider {
+            height: 1px;
+            background: #EBEBEB;
+            width: 100%;
+            margin: 14px 0;
+        }
+
+        .breakdown-row.total-row {
+            font-size: 15.5px;
+            font-weight: 700;
+            color: #222222;
+            margin-bottom: 0;
+        }
+
+        /* Show Less link inside breakdown card */
+        .show-less-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #222222;
+            text-decoration: underline;
+            cursor: pointer;
+            margin: 14px auto 0 auto;
+            background: none;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            transition: background 0.18s ease;
+        }
+
+        .show-less-link:hover {
+            background: #F4F1EA;
+        }
+
+        /* Learn more about pricing Link */
+        .learn-pricing-link {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            text-decoration: underline;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 4px 8px;
+            margin: 6px auto 0 auto;
+            display: inline-block;
+            transition: color 0.18s ease;
+            text-align: center;
+        }
+
+        .learn-pricing-link:hover {
+            color: #222222;
+        }
+
+        /* ── Review Pricing Cards (Matching Image 7) ── */
+        .review-cards-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            width: 100%;
+            max-width: 520px;
+            margin: 10px auto 0 auto;
+        }
+
+        .review-summary-card {
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 22px 26px;
+            background: #FFFFFF;
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .review-summary-card:hover {
+            border-color: #222222;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+        }
+
+        .review-card-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .review-card-label {
+            font-size: 15.5px;
+            font-weight: 500;
+            color: #222222;
+        }
+
+        .review-card-amount {
+            font-size: 18px;
+            font-weight: 700;
+            color: #222222;
+            letter-spacing: -0.01em;
+        }
+
+        .review-card-subtext {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.45;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid #F0F0F0;
+        }
+
+        /* ── Sticky Bottom Footer Action ── */
+        .canvas-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 16px 0 8px 0;
+            border-top: 1px solid #EBEBEB;
+            position: sticky;
+            bottom: 0;
+            background: #FFFFFF;
+            z-index: 10;
+        }
+
+        .btn-get-tips {
+            font-size: 14.5px;
+            font-weight: 600;
+            color: #222222;
+            text-decoration: underline;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 8px 4px;
+        }
+
+        .btn-skip-link {
+            font-size: 14.5px;
+            font-weight: 600;
+            color: #222222;
+            text-decoration: underline;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 8px 4px;
+        }
+
+        .btn-footer-next {
+            height: 48px;
+            padding: 0 32px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-footer-next.disabled {
+            background: #F2EFE9;
+            color: #929292;
+            cursor: not-allowed;
+        }
+
+        .btn-footer-next.active {
+            background: #222222;
+            color: #FFFFFF;
+        }
+
+        .btn-footer-next.active:hover {
+            background: #000000;
+            transform: scale(1.02);
+        }
+
+        /* ── Modal Popups (Matching Image 6) ── */
+        .pricing-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.48);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1050;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+            padding: 20px;
+        }
+
+        .pricing-modal-backdrop.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .pricing-modal-card {
+            background: #FFFFFF;
+            width: 100%;
+            max-width: 480px;
+            border-radius: 20px;
+            padding: 28px 30px;
+            position: relative;
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2);
+            animation: modalPop 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            text-align: left;
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.95) translateY(12px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .modal-title-text {
+            font-size: 17px;
+            font-weight: 700;
+            color: #222222;
+        }
+
+        .btn-modal-close-round {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: #222222;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.18s ease;
+        }
+
+        .btn-modal-close-round:hover {
+            background: #F4F1EA;
+        }
+
+        .modal-body-content {
+            font-size: 14.5px;
+            color: #222222;
+            line-height: 1.55;
+        }
+
+        .modal-section-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #222222;
+            margin-top: 16px;
+            margin-bottom: 6px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar-icon-bar {
+                display: none;
+            }
+            .main-stage-container {
+                margin: 0;
+                border-radius: 0;
+                height: 100vh;
+                padding: 16px 20px;
+            }
+            .pricing-heading {
+                font-size: 28px;
+            }
+            .currency-symbol-display,
+            .currency-digits-input {
+                font-size: 58px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── Left Sidebar Navigation (Matching screenshots) ── -->
+    <aside class="sidebar-icon-bar">
+        <!-- StayNest Logo Mark -->
+        <a href="/host" class="sidebar-brand-logo" aria-label="StayNest Dashboard">
+            <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M17 5L5 15V27C5 27.5523 5.44772 28 6 28H13V20H21V28H28C28.5523 28 29 27.5523 29 27V15L17 5Z" stroke="#FAF7F0" stroke-width="2.2" stroke-linejoin="round"/>
+                <circle cx="17" cy="14" r="2.5" fill="#D4AF6A"/>
+            </svg>
+        </a>
+
+        <!-- Main Process Step Icons -->
+        <nav class="sidebar-steps-nav" aria-label="Setup Steps">
+            <!-- 1. Profile / About you (COMPLETED) -->
+            <a href="<%= aboutRoute %>" class="step-avatar-btn" data-tooltip="About you">
+                <div class="avatar-ring-outer">
+                    <div class="avatar-inner-circle">
+                        <%= (user && user.name) ? user.name.trim().charAt(0).toUpperCase() : 'L' %>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 2. Location / Venue (COMPLETED - Mini Map Thumbnail) -->
+            <a href="<%= baseRoute %>/location" class="step-squircle-btn completed-map" data-tooltip="Location">
+                <div class="sidebar-mini-map-preview">
+                    <div class="mini-map-pin"></div>
+                </div>
+            </a>
+
+            <!-- 3. Photos (COMPLETED - Cover Photo Thumbnail) -->
+            <a href="<%= baseRoute %>/photos" class="step-squircle-btn completed-photo" data-tooltip="Photos">
+                <% if (experience.photos && experience.photos.length > 0) { %>
+                    <img src="<%= experience.photos[0] %>" alt="Cover photo" class="sidebar-cover-thumb-img">
+                <% } else { %>
+                    <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=80&q=80" alt="Cover photo" class="sidebar-cover-thumb-img">
+                <% } %>
+            </a>
+
+            <!-- 4. Story & Itinerary / Service Offerings (COMPLETED) -->
+            <% const itinArr = (experience.itinerary && experience.itinerary.length > 0) ? experience.itinerary : (experience.offerings || []); %>
+            <a href="<%= baseRoute %>/agenda" class="step-squircle-btn completed-itinerary" data-tooltip="<%= isSvc ? 'Service Offerings' : 'Story & Itinerary' %>">
+                <% if (itinArr && itinArr.length > 0 && itinArr[0].photo) { %>
+                    <img src="<%= itinArr[0].photo %>" alt="Offerings thumbnail" class="sidebar-itinerary-thumb-img">
+                <% } else { %>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                <% } %>
+            </a>
+
+            <!-- 5. Pricing & Availability (ACTIVE - Squircle with White Ring matching Image 7) -->
+            <button type="button" class="step-squircle-btn active" data-tooltip="Pricing & Group Size">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M14.8 9A2 2 0 0 0 13 8h-2a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4h-2a2 2 0 0 1-1.8-1"></path>
+                    <path d="M12 6v2m0 8v2"></path>
+                </svg>
+            </button>
+
+            <!-- 6. Requirements (Squircle) -->
+            <button type="button" class="step-squircle-btn" data-tooltip="Requirements">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                </svg>
+            </button>
+
+            <% if (!isSvc) { %>
+            <!-- 7. Review & Submit (Squircle) -->
+            <button type="button" class="step-squircle-btn" data-tooltip="Review & Submit">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+            </button>
+            <% } %>
+        </nav>
+
+        <!-- Exit / Back button -->
+        <div class="sidebar-bottom-action">
+            <a href="<%= exitRoute %>" class="btn-sidebar-exit" aria-label="Exit setup">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" y1="12" x2="16" y2="12"></line>
+                    <polyline points="11 7 16 12 11 17"></polyline>
+                    <line x1="20" y1="4" x2="20" y2="20"></line>
+                </svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ── Main Canvas (White Floating Shell) ── -->
+    <main class="main-stage-container">
+        <!-- Top Bar Header with Exact Centered Step Indicator -->
+        <header class="canvas-header">
+            <button type="button" id="btn-pricing-back" onclick="handleStageBack()" class="btn-header-back-circle" aria-label="Go Back">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+            </button>
+
+            <div class="header-step-indicator">
+                Pricing <span style="font-weight: 500; color: #717171;"><%= stepDisplay %></span>
+            </div>
+
+            <button type="button" onclick="handleSaveAndExit()" class="btn-save-exit">
+                Save and exit
+            </button>
+        </header>
+
+        <!-- Main Form Wrapper -->
+        <form id="experience-price-form" action="<%= baseRoute %>/price" method="POST" style="display: contents;">
+            <input type="hidden" id="input-price-per-guest" name="pricePerGuest" value="<%= experience.pricePerGuest || 999 %>">
+            <input type="hidden" id="input-private-group-min" name="privateGroupMinimum" value="<%= experience.privateGroupMinimum || 15200 %>">
+
+            <!-- ══════════════════════════════════════════════════
+                 STAGE 1: Price per guest (Images 2, 3 & 4)
+                 With Working Show More / Show Less Breakdown Toggle!
+            ══════════════════════════════════════════════════ -->
+            <div id="pricing-stage-1" class="pricing-stage-body">
+                <h1 class="pricing-heading">Price per guest</h1>
+
+                <div class="currency-input-wrapper" onclick="focusPriceInput()">
+                    <span class="currency-symbol-display">₹</span>
+                    <input 
+                        type="text" 
+                        id="raw-price-input" 
+                        class="currency-digits-input" 
+                        placeholder="" 
+                        value="<%= (experience.pricePerGuest && experience.pricePerGuest > 0) ? Number(experience.pricePerGuest).toLocaleString('en-IN') : '999' %>"
+                        maxlength="8" 
+                        autocomplete="off"
+                        oninput="handlePriceInputChange(this)"
+                    >
+                </div>
+
+                <!-- Clickable "You earn ₹... ⌄" (Show More) Toggle -->
+                <div id="stage1-you-earn-toggle" class="you-earn-toggle" onclick="togglePriceBreakdown()" role="button" tabindex="0" title="Click to view pricing breakdown">
+                    <span id="stage1-earn-text">You earn ₹799</span>
+                    <svg id="stage1-earn-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </div>
+
+                <!-- Breakdown Box (Opens on click of Show More / You earn, Image 4) -->
+                <div id="stage1-breakdown-card" class="price-breakdown-card" style="display: none;">
+                    <div class="breakdown-row">
+                        <span>Base price</span>
+                        <span id="breakdown-base-val">₹999</span>
+                    </div>
+                    <div class="breakdown-row muted-row">
+                        <span>StayNest service fee (20%)</span>
+                        <span id="breakdown-fee-val">-₹200</span>
+                    </div>
+                    <div class="breakdown-divider"></div>
+                    <div class="breakdown-row total-row">
+                        <span>You earn</span>
+                        <span id="breakdown-earn-val">₹799</span>
+                    </div>
+
+                    <!-- Show Less Button -->
+                    <div style="text-align: center; margin-top: 14px;">
+                        <button type="button" class="show-less-link" onclick="togglePriceBreakdown()">
+                            <span>Show less</span>
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                                <polyline points="18 15 12 9 6 15"></polyline>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="button" class="learn-pricing-link" onclick="openMoreAboutPricingModal()">
+                    Learn more about pricing
+                </button>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════
+                 STAGE 2: Private group minimum (Image 5)
+                 With Working Show More / Show Less Group Breakdown!
+            ══════════════════════════════════════════════════ -->
+            <div id="pricing-stage-2" class="pricing-stage-body" style="display: none;">
+                <h1 class="pricing-heading">Private group minimum</h1>
+                <p class="pricing-subheading">Bookings will start at this price</p>
+
+                <div class="currency-input-wrapper" onclick="focusGroupInput()">
+                    <span class="currency-symbol-display">₹</span>
+                    <input 
+                        type="text" 
+                        id="raw-group-input" 
+                        class="currency-digits-input" 
+                        value="<%= (experience.privateGroupMinimum && experience.privateGroupMinimum > 0) ? Number(experience.privateGroupMinimum).toLocaleString('en-IN') : '15,200' %>"
+                        maxlength="9" 
+                        autocomplete="off"
+                        oninput="handleGroupInputChange(this)"
+                    >
+                </div>
+
+                <!-- Clickable Group Earn Toggle -->
+                <div id="stage2-group-earn-toggle" class="you-earn-toggle" onclick="toggleGroupBreakdown()" role="button" tabindex="0" title="Click to view group breakdown">
+                    <span id="stage2-earn-text">You earn ₹12,160</span>
+                    <svg id="stage2-earn-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </div>
+
+                <!-- Group Breakdown Box -->
+                <div id="stage2-group-breakdown-card" class="price-breakdown-card" style="display: none;">
+                    <div class="breakdown-row">
+                        <span>Base group price</span>
+                        <span id="group-breakdown-base-val">₹15,200</span>
+                    </div>
+                    <div class="breakdown-row muted-row">
+                        <span>StayNest service fee (20%)</span>
+                        <span id="group-breakdown-fee-val">-₹3,040</span>
+                    </div>
+                    <div class="breakdown-divider"></div>
+                    <div class="breakdown-row total-row">
+                        <span>You earn</span>
+                        <span id="group-breakdown-earn-val">₹12,160</span>
+                    </div>
+
+                    <!-- Show Less Button -->
+                    <div style="text-align: center; margin-top: 14px;">
+                        <button type="button" class="show-less-link" onclick="toggleGroupBreakdown()">
+                            <span>Show less</span>
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                                <polyline points="18 15 12 9 6 15"></polyline>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="button" class="learn-pricing-link" onclick="openMoreAboutPricingModal()">
+                    Learn more about pricing
+                </button>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════
+                 STAGE 3: Review your pricing (Image 7)
+            ══════════════════════════════════════════════════ -->
+            <div id="pricing-stage-3" class="pricing-stage-body" style="display: none;">
+                <h1 class="pricing-heading">Review your pricing</h1>
+
+                <div class="review-cards-wrap">
+                    <!-- Card 1: Price per guest -->
+                    <div class="review-summary-card">
+                        <div class="review-card-top-row">
+                            <span class="review-card-label">Price per guest</span>
+                            <span id="review-price-display" class="review-card-amount">₹999</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Private group minimum -->
+                    <div id="review-group-card" class="review-summary-card">
+                        <div class="review-card-top-row">
+                            <span class="review-card-label">Private group minimum</span>
+                            <span id="review-group-display" class="review-card-amount">₹15,200</span>
+                        </div>
+                        <div id="review-combined-subtext" class="review-card-subtext">
+                            Guests pay ₹999 per guest with a private group minimum of ₹15,200.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sticky Bottom Footer Action -->
+            <footer class="canvas-footer">
+                <!-- Left Action: Get tips OR Skip -->
+                <div id="footer-left-col">
+                    <button type="button" id="btn-get-tips" class="btn-get-tips" onclick="openTipsModal()">
+                        Get tips
+                    </button>
+                    <button type="button" id="btn-skip-stage2" class="btn-skip-link" onclick="handleSkipGroupMin()" style="display: none;">
+                        Skip
+                    </button>
+                </div>
+
+                <!-- Right Action: Next Button -->
+                <button type="button" id="btn-footer-next" class="btn-footer-next active" onclick="handleStageNext()">
+                    Next
+                </button>
+            </footer>
+        </form>
+    </main>
+
+    <!-- ── MODAL: "More about pricing" (Matching Image 6) ── -->
+    <div id="modal-more-pricing" class="pricing-modal-backdrop" onclick="handleMorePricingBackdrop(event)">
+        <div class="pricing-modal-card">
+            <div class="modal-header-row">
+                <span class="modal-title-text">More about pricing</span>
+                <button type="button" class="btn-modal-close-round" onclick="closeMoreAboutPricingModal()" aria-label="Close">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="modal-body-content">
+                <p>You choose your price and you can change it at any time. Bookings aren't guaranteed.</p>
+
+                <h2 class="modal-section-title">Guest price details</h2>
+                <p>When you're setting a price and a price breakdown is shown, the guest service fee and/or taxes, if applicable, may vary depending on booked experience details (like the number of guests).</p>
+
+                <h2 class="modal-section-title">StayNest service fee</h2>
+                <p>A host service fee is subtracted from all earnings. The service fee is a percentage of the booking total or a minimum amount. <a href="#" style="color: #222222; font-weight: 600; text-decoration: underline;">Learn more</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── MODAL: Tips Modal ── -->
+    <div id="modal-tips" class="pricing-modal-backdrop" onclick="handleTipsBackdrop(event)">
+        <div class="pricing-modal-card">
+            <div class="modal-header-row">
+                <span class="modal-title-text">Tips for pricing</span>
+                <button type="button" class="btn-modal-close-round" onclick="closeTipsModal()" aria-label="Close">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="modal-body-content">
+                <p>Consider the costs of supplies, venue rental, and your preparation time when setting your per-person price.</p>
+                <h2 class="modal-section-title">Private Group Minimum</h2>
+                <p>A private group minimum lets guests book out the entire session exclusively for their party without having to pay for individual spots.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let currentStage = 1; // 1: Price per guest, 2: Group minimum, 3: Review pricing
+        let isPriceBreakdownOpen = false;
+        let isGroupBreakdownOpen = false;
+        let isGroupSkipped = false;
+
+        const rawPriceInput = document.getElementById('raw-price-input');
+        const rawGroupInput = document.getElementById('raw-group-input');
+        const hiddenPriceInput = document.getElementById('input-price-per-guest');
+        const hiddenGroupInput = document.getElementById('input-private-group-min');
+
+        let currentPricePerGuest = getNumericValue(rawPriceInput.value) || 999;
+        let currentGroupMin = getNumericValue(rawGroupInput.value) || 15200;
+
+        // Elements
+        const stage1El = document.getElementById('pricing-stage-1');
+        const stage2El = document.getElementById('pricing-stage-2');
+        const stage3El = document.getElementById('pricing-stage-3');
+
+        const stage1EarnToggle = document.getElementById('stage1-you-earn-toggle');
+        const stage1EarnText = document.getElementById('stage1-earn-text');
+        const stage1BreakdownCard = document.getElementById('stage1-breakdown-card');
+        const breakdownBaseVal = document.getElementById('breakdown-base-val');
+        const breakdownFeeVal = document.getElementById('breakdown-fee-val');
+        const breakdownEarnVal = document.getElementById('breakdown-earn-val');
+
+        const stage2GroupEarnToggle = document.getElementById('stage2-group-earn-toggle');
+        const stage2EarnText = document.getElementById('stage2-earn-text');
+        const stage2GroupBreakdownCard = document.getElementById('stage2-group-breakdown-card');
+        const groupBreakdownBaseVal = document.getElementById('group-breakdown-base-val');
+        const groupBreakdownFeeVal = document.getElementById('group-breakdown-fee-val');
+        const groupBreakdownEarnVal = document.getElementById('group-breakdown-earn-val');
+
+        const reviewPriceDisplay = document.getElementById('review-price-display');
+        const reviewGroupCard = document.getElementById('review-group-card');
+        const reviewGroupDisplay = document.getElementById('review-group-display');
+        const reviewCombinedSubtext = document.getElementById('review-combined-subtext');
+
+        const btnGetTips = document.getElementById('btn-get-tips');
+        const btnSkipStage2 = document.getElementById('btn-skip-stage2');
+        const btnNext = document.getElementById('btn-footer-next');
+
+        const modalMorePricing = document.getElementById('modal-more-pricing');
+        const modalTips = document.getElementById('modal-tips');
+
+        // Init
+        window.addEventListener('DOMContentLoaded', () => {
+            formatInputDisplay(rawPriceInput);
+            formatInputDisplay(rawGroupInput);
+            updatePriceCalculations();
+            updateGroupCalculations();
+            goToStage(1);
+        });
+
+        // ── Stage Navigation ──
+        function goToStage(stageNum) {
+            currentStage = stageNum;
+
+            stage1El.style.display = 'none';
+            stage2El.style.display = 'none';
+            stage3El.style.display = 'none';
+
+            btnGetTips.style.display = 'none';
+            btnSkipStage2.style.display = 'none';
+
+            if (stageNum === 1) {
+                stage1El.style.display = 'flex';
+                btnGetTips.style.display = 'block';
+                validateStage1();
+                setTimeout(() => rawPriceInput.focus(), 100);
+            } else if (stageNum === 2) {
+                stage2El.style.display = 'flex';
+                btnSkipStage2.style.display = 'block';
+                updateGroupCalculations();
+                enableNext();
+                setTimeout(() => rawGroupInput.focus(), 100);
+            } else if (stageNum === 3) {
+                stage3El.style.display = 'flex';
+                updateStage3Review();
+                enableNext();
+            }
+        }
+
+        function handleStageNext() {
+            if (currentStage === 1) {
+                const val = getNumericValue(rawPriceInput.value);
+                if (val <= 0) return;
+                currentPricePerGuest = val;
+                hiddenPriceInput.value = val;
+                goToStage(2);
+            } else if (currentStage === 2) {
+                const gVal = getNumericValue(rawGroupInput.value);
+                currentGroupMin = gVal;
+                hiddenGroupInput.value = gVal;
+                isGroupSkipped = false;
+                goToStage(3);
+            } else if (currentStage === 3) {
+                // Submit Form
+                document.getElementById('experience-price-form').submit();
+            }
+        }
+
+        function handleSkipGroupMin() {
+            isGroupSkipped = true;
+            hiddenGroupInput.value = 0;
+            goToStage(3);
+        }
+
+        function handleStageBack() {
+            if (currentStage === 3) {
+                goToStage(2);
+            } else if (currentStage === 2) {
+                goToStage(1);
+            } else {
+                // Back to guest_count
+                window.location.href = '<%= baseRoute %>/guest_count';
+            }
+        }
+
+        // ── SHOW MORE / SHOW LESS TOGGLE for Price Breakdown ──
+        function togglePriceBreakdown() {
+            isPriceBreakdownOpen = !isPriceBreakdownOpen;
+            if (isPriceBreakdownOpen) {
+                stage1BreakdownCard.style.display = 'block';
+                stage1EarnToggle.style.display = 'none'; // Replaced by the breakdown card with "Show less"
+            } else {
+                stage1BreakdownCard.style.display = 'none';
+                stage1EarnToggle.style.display = 'inline-flex';
+            }
+        }
+
+        // ── SHOW MORE / SHOW LESS TOGGLE for Group Breakdown ──
+        function toggleGroupBreakdown() {
+            isGroupBreakdownOpen = !isGroupBreakdownOpen;
+            if (isGroupBreakdownOpen) {
+                stage2GroupBreakdownCard.style.display = 'block';
+                stage2GroupEarnToggle.style.display = 'none';
+            } else {
+                stage2GroupBreakdownCard.style.display = 'none';
+                stage2GroupEarnToggle.style.display = 'inline-flex';
+            }
+        }
+
+        // ── Stage 1 Input Logic ──
+        function handlePriceInputChange(input) {
+            formatInputDisplay(input);
+            updatePriceCalculations();
+            validateStage1();
+        }
+
+        function updatePriceCalculations() {
+            const base = getNumericValue(rawPriceInput.value);
+            currentPricePerGuest = base;
+            hiddenPriceInput.value = base;
+
+            const fee = Math.round(base * 0.20);
+            const earn = base - fee;
+
+            stage1EarnText.textContent = `You earn ₹${earn.toLocaleString('en-IN')}`;
+            breakdownBaseVal.textContent = `₹${base.toLocaleString('en-IN')}`;
+            breakdownFeeVal.textContent = `-₹${fee.toLocaleString('en-IN')}`;
+            breakdownEarnVal.textContent = `₹${earn.toLocaleString('en-IN')}`;
+        }
+
+        function validateStage1() {
+            const val = getNumericValue(rawPriceInput.value);
+            if (val > 0) {
+                stage1EarnToggle.style.visibility = 'visible';
+                enableNext();
+            } else {
+                stage1EarnToggle.style.visibility = 'hidden';
+                stage1BreakdownCard.style.display = 'none';
+                isPriceBreakdownOpen = false;
+                disableNext();
+            }
+        }
+
+        function focusPriceInput() {
+            rawPriceInput.focus();
+        }
+
+        // ── Stage 2 Group Min Logic ──
+        function handleGroupInputChange(input) {
+            formatInputDisplay(input);
+            updateGroupCalculations();
+        }
+
+        function updateGroupCalculations() {
+            const base = getNumericValue(rawGroupInput.value);
+            currentGroupMin = base;
+            hiddenGroupInput.value = base;
+
+            const fee = Math.round(base * 0.20);
+            const earn = base - fee;
+
+            stage2EarnText.textContent = `You earn ₹${earn.toLocaleString('en-IN')}`;
+            groupBreakdownBaseVal.textContent = `₹${base.toLocaleString('en-IN')}`;
+            groupBreakdownFeeVal.textContent = `-₹${fee.toLocaleString('en-IN')}`;
+            groupBreakdownEarnVal.textContent = `₹${earn.toLocaleString('en-IN')}`;
+        }
+
+        function focusGroupInput() {
+            rawGroupInput.focus();
+        }
+
+        // ── Stage 3 Review Logic ──
+        function updateStage3Review() {
+            reviewPriceDisplay.textContent = `₹${currentPricePerGuest.toLocaleString('en-IN')}`;
+
+            if (isGroupSkipped || currentGroupMin <= 0) {
+                reviewGroupCard.style.display = 'none';
+            } else {
+                reviewGroupCard.style.display = 'flex';
+                reviewGroupDisplay.textContent = `₹${currentGroupMin.toLocaleString('en-IN')}`;
+                reviewCombinedSubtext.textContent = `Guests pay ₹${currentPricePerGuest.toLocaleString('en-IN')} per guest with a private group minimum of ₹${currentGroupMin.toLocaleString('en-IN')}.`;
+            }
+        }
+
+        function formatInputDisplay(input) {
+            let digits = input.value.replace(/[^\d]/g, '');
+            if (!digits) {
+                input.value = '';
+                input.style.width = '40px';
+                return;
+            }
+            let num = parseInt(digits, 10);
+            input.value = num.toLocaleString('en-IN');
+            input.style.width = Math.max(40, (input.value.length * 48)) + 'px';
+        }
+
+        function enableNext() {
+            btnNext.classList.remove('disabled');
+            btnNext.classList.add('active');
+            btnNext.removeAttribute('disabled');
+        }
+
+        function disableNext() {
+            btnNext.classList.add('disabled');
+            btnNext.classList.remove('active');
+            btnNext.setAttribute('disabled', 'true');
+        }
+
+        function getNumericValue(str) {
+            if (!str) return 0;
+            return parseInt(String(str).replace(/[^\d]/g, ''), 10) || 0;
+        }
+
+        // ── Modals ──
+        function openMoreAboutPricingModal() {
+            modalMorePricing.classList.add('show');
+        }
+
+        function closeMoreAboutPricingModal() {
+            modalMorePricing.classList.remove('show');
+        }
+
+        function handleMorePricingBackdrop(e) {
+            if (e.target === modalMorePricing) {
+                closeMoreAboutPricingModal();
+            }
+        }
+
+        function openTipsModal() {
+            modalTips.classList.add('show');
+        }
+
+        function closeTipsModal() {
+            modalTips.classList.remove('show');
+        }
+
+        function handleTipsBackdrop(e) {
+            if (e.target === modalTips) {
+                closeTipsModal();
+            }
+        }
+
+        async function handleSaveAndExit() {
+            try {
+                await fetch('<%= baseRoute %>/price', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        pricePerGuest: currentPricePerGuest,
+                        privateGroupMinimum: isGroupSkipped ? 0 : currentGroupMin
+                    })
+                });
+            } catch (e) {}
+            window.location.href = '<%= exitRoute %>';
+        }
+    </script>
+</body>
+</html>

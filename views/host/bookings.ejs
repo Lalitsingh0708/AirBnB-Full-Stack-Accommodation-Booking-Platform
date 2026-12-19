@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage Bookings | StayNest Host</title>
+    <meta name="description" content="View all guest bookings, message guests via chat, email or phone, and cancel reservations with custom reasons." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --bg-ivory: #FAF8F5;
+            --surface: #FFFFFF;
+            --emerald-dark: #0B1C14;
+            --emerald-mid: #143528;
+            --emerald-soft: #E9F3EE;
+            --gold-accent: #D4AF6A;
+            --text-main: #1F2421;
+            --text-sub: #647068;
+            --border-subtle: #EAE4D8;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-ivory);
+            background-image:
+                radial-gradient(ellipse 90% 40% at 50% -10%, rgba(212, 175, 106, 0.07), transparent 70%),
+                radial-gradient(rgba(180, 160, 135, 0.16) 0.75px, transparent 0.75px);
+            background-size: 100% 100%, 22px 22px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hb-stage {
+            max-width: 1220px;
+            width: 100%;
+            margin: 28px auto 64px;
+            padding: 0 24px;
+            flex: 1;
+        }
+
+        .hb-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .hb-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--emerald-dark);
+            line-height: 1.2;
+        }
+
+        .hb-subtitle {
+            margin-top: 6px;
+            font-size: 14px;
+            color: var(--text-sub);
+        }
+
+        .hb-header-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .hb-outline-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 16px;
+            border-radius: 999px;
+            border: 1px solid rgba(20, 53, 40, 0.22);
+            background: #FFFFFF;
+            color: var(--emerald-mid);
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.16s ease;
+        }
+
+        .hb-outline-btn:hover {
+            background: var(--emerald-mid);
+            color: #FFFFFF;
+            border-color: var(--emerald-mid);
+        }
+
+        /* ── KPI Strip ── */
+        .hb-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .hb-stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 16px 18px;
+            box-shadow: 0 4px 14px rgba(11, 28, 20, 0.04);
+        }
+
+        .hb-stat-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-sub);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .hb-stat-value {
+            margin-top: 6px;
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--emerald-dark);
+        }
+
+        /* ── Filter & Search Bar ── */
+        .hb-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .hb-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .hb-tab {
+            border: 1px solid var(--border-subtle);
+            background: #FFFFFF;
+            color: var(--text-sub);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .hb-tab:hover {
+            border-color: var(--emerald-mid);
+            color: var(--emerald-dark);
+        }
+
+        .hb-tab.active {
+            background: var(--emerald-mid);
+            color: #FAF8F5;
+            border-color: var(--emerald-mid);
+        }
+
+        .hb-search-wrap {
+            position: relative;
+            min-width: 280px;
+            flex: 0 1 360px;
+        }
+
+        .hb-search-input {
+            width: 100%;
+            padding: 10px 14px 10px 38px;
+            border-radius: 999px;
+            border: 1px solid #DCD4C6;
+            background: #FFFFFF;
+            font-family: inherit;
+            font-size: 13.5px;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .hb-search-input:focus {
+            border-color: var(--emerald-mid);
+            box-shadow: 0 0 0 3px rgba(20, 53, 40, 0.1);
+        }
+
+        .hb-search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-sub);
+            pointer-events: none;
+        }
+
+        /* ── Booking List Cards ── */
+        .hb-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .hb-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            padding: 18px 20px;
+            box-shadow: 0 6px 20px rgba(11, 28, 20, 0.05);
+            display: grid;
+            grid-template-columns: 110px minmax(0, 1fr) auto;
+            gap: 18px;
+            align-items: center;
+        }
+
+        .hb-thumb {
+            width: 110px;
+            height: 88px;
+            border-radius: 14px;
+            object-fit: cover;
+            border: 1px solid var(--border-subtle);
+            background: #EAE5DC;
+        }
+
+        .hb-info {
+            min-width: 0;
+        }
+
+        .hb-top-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .hb-status-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .hb-status--confirmed {
+            background: #DCFCE7;
+            color: #166534;
+        }
+
+        .hb-status--completed {
+            background: #E0E7FF;
+            color: #3730A3;
+        }
+
+        .hb-status--cancelled {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .hb-pay-pill {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: #F4F1EA;
+            color: #4B5563;
+        }
+
+        .hb-prop-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--emerald-dark);
+            margin-bottom: 4px;
+        }
+
+        .hb-guest-line {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 13.5px;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .hb-contact-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12.5px;
+            color: var(--text-sub);
+            background: #FAF8F5;
+            border: 1px solid #EAE4D8;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .hb-dates-line {
+            font-size: 13px;
+            color: var(--text-sub);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .hb-reason-box {
+            margin-top: 10px;
+            background: #FEF2F2;
+            border-left: 3px solid #DC2626;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 12.5px;
+            color: #7F1D1D;
+        }
+
+        .hb-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+            min-width: 190px;
+        }
+
+        .hb-amount {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--emerald-dark);
+            margin-bottom: 4px;
+        }
+
+        .hb-btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .hb-btn {
+            border: none;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 650;
+            padding: 8px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.15s ease;
+        }
+
+        .hb-btn--primary {
+            background: var(--emerald-mid);
+            color: #FAF8F5;
+        }
+        .hb-btn--primary:hover {
+            background: var(--emerald-dark);
+        }
+
+        .hb-btn--secondary {
+            background: #F4F1EA;
+            color: var(--emerald-dark);
+            border: 1px solid #DFD8CA;
+        }
+        .hb-btn--secondary:hover {
+            background: #EAE4D8;
+        }
+
+        .hb-btn--danger {
+            background: #FEF2F2;
+            color: #B91C1C;
+            border: 1px solid #FECACA;
+        }
+        .hb-btn--danger:hover {
+            background: #DC2626;
+            color: #FFFFFF;
+            border-color: #DC2626;
+        }
+
+        .hb-empty {
+            background: #FFFFFF;
+            border: 1px dashed #D6CEC0;
+            border-radius: 20px;
+            padding: 56px 24px;
+            text-align: center;
+        }
+
+        /* ── Modals ── */
+        .hb-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(11, 28, 20, 0.55);
+            backdrop-filter: blur(4px);
+            z-index: 9990;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+
+        .hb-modal-backdrop.is-open {
+            display: flex;
+        }
+
+        .hb-modal {
+            width: 100%;
+            max-width: 490px;
+            background: #FFFFFF;
+            border-radius: 22px;
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 24px 60px rgba(11, 28, 20, 0.28);
+            overflow: hidden;
+        }
+
+        .hb-modal-hdr {
+            background: linear-gradient(135deg, #143528, #0B1C14);
+            color: #FAF8F5;
+            padding: 18px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .hb-modal-hdr--danger {
+            background: linear-gradient(135deg, #991B1B, #7F1D1D);
+        }
+
+        .hb-modal-title {
+            font-size: 16.5px;
+            font-weight: 700;
+        }
+
+        .hb-modal-close {
+            border: none;
+            background: rgba(255, 255, 255, 0.16);
+            color: #FFFFFF;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .hb-modal-body {
+            padding: 20px 22px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .hb-field-label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--emerald-dark);
+            margin-bottom: 6px;
+        }
+
+        .hb-input, .hb-textarea {
+            width: 100%;
+            padding: 10px 13px;
+            border-radius: 12px;
+            border: 1px solid #D8D0C2;
+            font-family: inherit;
+            font-size: 13.5px;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .hb-textarea {
+            min-height: 96px;
+            resize: vertical;
+        }
+
+        .hb-input:focus, .hb-textarea:focus {
+            border-color: var(--emerald-mid);
+            box-shadow: 0 0 0 3px rgba(20, 53, 40, 0.1);
+        }
+
+        .hb-reason-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .hb-reason-chip {
+            border: 1px solid #E5DDD0;
+            background: #FAF8F5;
+            color: #374151;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+
+        .hb-reason-chip:hover {
+            border-color: #991B1B;
+            color: #991B1B;
+            background: #FEF2F2;
+        }
+
+        .hb-phone-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .hb-camera-preview {
+            width: 100%;
+            max-height: 280px;
+            border-radius: 12px;
+            background: #101714;
+            object-fit: cover;
+        }
+
+        .hb-checkin-state {
+            margin-top: 9px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: #ECFDF5;
+            color: #166534;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .hb-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #143528;
+            color: #FAF8F5;
+            padding: 11px 20px;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: 600;
+            box-shadow: 0 12px 30px rgba(11, 28, 20, 0.25);
+            z-index: 9999;
+            display: none;
+        }
+
+        .hb-toast.is-open {
+            display: block;
+        }
+
+        @media (max-width: 820px) {
+            .hb-card {
+                grid-template-columns: 1fr;
+            }
+            .hb-thumb {
+                width: 100%;
+                height: 170px;
+            }
+            .hb-actions {
+                align-items: flex-start;
+            }
+            .hb-btn-row {
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <%- include("../partials/01_header.ejs") %>
+
+    <main class="hb-stage">
+        <div class="hb-header">
+            <div>
+                <h1 class="hb-title">All Property Bookings</h1>
+                <p class="hb-subtitle">View reservations across your properties, contact guests directly, or cancel with an automated notice &amp; reason email.</p>
+            </div>
+            <div class="hb-header-links">
+                <button type="button" class="hb-btn hb-btn--primary" onclick="openCheckInModal()">Check-in Guest</button>
+                <span class="hb-outline-btn" style="cursor:default;<%= (typeof emailConfig !== 'undefined' && emailConfig && emailConfig.configured) ? 'background:#ECFDF5;border-color:#A7F3D0;color:#065F46;' : 'background:#FFFBEB;border-color:#FDE68A;color:#92400E;' %>">
+                    <%= (typeof emailConfig !== 'undefined' && emailConfig && emailConfig.configured) ? ('Auto Email: Active (' + emailConfig.emailUser + ')') : 'Auto Email: SMTP Credentials Needed' %>
+                </span>
+                <a href="/host/bookings/export.csv" class="hb-outline-btn">Export Earnings CSV</a>
+                <a href="/host/today" class="hb-outline-btn">Today &amp; Upcoming</a>
+                <a href="/host/calendar" class="hb-outline-btn">Bookings Calendar</a>
+                <a href="/host/messages" class="hb-outline-btn">Host Messages</a>
+            </div>
+        </div>
+
+        <section class="hb-stats-grid" aria-label="Booking summary">
+            <div class="hb-stat-card">
+                <div class="hb-stat-label">Total Bookings</div>
+                <div class="hb-stat-value" id="stat-total"><%= stats.total %></div>
+            </div>
+            <div class="hb-stat-card">
+                <div class="hb-stat-label">Confirmed</div>
+                <div class="hb-stat-value" id="stat-confirmed"><%= stats.confirmed %></div>
+            </div>
+            <div class="hb-stat-card">
+                <div class="hb-stat-label">Completed</div>
+                <div class="hb-stat-value"><%= stats.completed %></div>
+            </div>
+            <div class="hb-stat-card">
+                <div class="hb-stat-label">Cancelled</div>
+                <div class="hb-stat-value" id="stat-cancelled"><%= stats.cancelled %></div>
+            </div>
+            <div class="hb-stat-card">
+                <div class="hb-stat-label">Active Booking Value</div>
+                <div class="hb-stat-value">&#8377;<%= Number(stats.revenue || 0).toLocaleString('en-IN') %></div>
+            </div>
+        </section>
+
+        <div class="hb-toolbar">
+            <div class="hb-tabs" role="tablist">
+                <button type="button" class="hb-tab active" onclick="setBookingFilter('all', this)">All (<%= stats.total %>)</button>
+                <button type="button" class="hb-tab" onclick="setBookingFilter('confirmed', this)">Confirmed (<%= stats.confirmed %>)</button>
+                <button type="button" class="hb-tab" onclick="setBookingFilter('completed', this)">Completed (<%= stats.completed %>)</button>
+                <button type="button" class="hb-tab" onclick="setBookingFilter('cancelled', this)">Cancelled (<%= stats.cancelled %>)</button>
+            </div>
+            <div class="hb-search-wrap">
+                <svg class="hb-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="booking-search-input" class="hb-search-input" placeholder="Search guest, phone, email, or property..." oninput="applyBookingFilters()" />
+            </div>
+        </div>
+
+        <section class="hb-list" id="host-bookings-list">
+            <% if (bookings && bookings.length > 0) { %>
+                <% bookings.forEach((b) => { %>
+                    <article
+                        class="hb-card"
+                        id="booking-card-<%= b._id %>"
+                        data-status="<%= b.status %>"
+                        data-search="<%= (b.guestName + ' ' + b.guestEmail + ' ' + b.guestPhone + ' ' + b.propertyTitle + ' ' + b.propertyCity).toLowerCase() %>"
+                    >
+                        <img
+                            src="<%= b.propertyPhoto %>"
+                            alt="<%= b.propertyTitle %>"
+                            class="hb-thumb"
+                            onerror="this.onerror=null; this.src='/images/isometric-house.jpg';"
+                        />
+
+                        <div class="hb-info">
+                            <div class="hb-top-meta">
+                                <span class="hb-status-pill hb-status--<%= b.status %>" id="status-pill-<%= b._id %>"><%= b.status %></span>
+                                <span class="hb-pay-pill" id="pay-pill-<%= b._id %>"><%= b.paymentMethod %> &bull; <%= String(b.paymentStatus || '').toUpperCase() %></span>
+                                <span style="font-size:12px;color:var(--text-sub);">Booked <%= b.createdAtStr %></span>
+                            </div>
+
+                            <h2 class="hb-prop-title"><%= b.propertyTitle %><% if (b.propertyCity) { %> <span style="font-weight:500;color:var(--text-sub);font-size:13.5px;">&middot; <%= b.propertyCity %></span><% } %></h2>
+
+                            <div class="hb-guest-line">
+                                <strong><%= b.guestName %></strong>
+                                <span class="hb-contact-chip">&#9993; <%= b.guestEmail %></span>
+                                <span class="hb-contact-chip">&#128222; <%= b.guestPhone || 'No phone saved' %></span>
+                            </div>
+
+                            <div class="hb-dates-line">
+                                <span><strong>Check-in:</strong> <%= b.checkInStr %></span>
+                                <span><strong>Check-out:</strong> <%= b.checkOutStr %></span>
+                                <span><%= b.totalNights %> night<%= b.totalNights === 1 ? '' : 's' %> &bull; <%= b.guests %> guest<%= b.guests === 1 ? '' : 's' %></span>
+                            </div>
+                            <% if (b.checkInAtStr) { %>
+                                <div class="hb-checkin-state">
+                                    Checked in <%= b.checkInAtStr %><% if (b.checkOutAtStr) { %> &bull; Checked out <%= b.checkOutAtStr %><% } %>
+                                </div>
+                            <% } %>
+
+                            <% if (b.status === 'cancelled' && b.cancellationReason) { %>
+                                <div class="hb-reason-box" id="reason-box-<%= b._id %>">
+                                    <strong>Cancelled<% if (b.cancelledBy) { %> by <%= b.cancelledBy %><% } %>:</strong> <%= b.cancellationReason %>
+                                </div>
+                            <% } else { %>
+                                <div class="hb-reason-box" id="reason-box-<%= b._id %>" style="display:none;"></div>
+                            <% } %>
+                        </div>
+
+                        <div class="hb-actions">
+                            <div class="hb-amount">&#8377;<%= Number(b.totalAmount || 0).toLocaleString('en-IN') %></div>
+                            <div class="hb-btn-row">
+                                <button
+                                    type="button"
+                                    class="hb-btn hb-btn--primary"
+                                    data-booking-id="<%= b._id %>"
+                                    data-guest-name="<%= b.guestName %>"
+                                    data-guest-email="<%= b.guestEmail %>"
+                                    data-guest-phone="<%= b.guestPhone %>"
+                                    data-prop-title="<%= b.propertyTitle %>"
+                                    onclick="openMessageGuestModal(this)"
+                                >
+                                    Message Guest
+                                </button>
+                                <% if (b.status === 'confirmed' && !b.checkInAtStr) { %>
+                                    <button type="button" class="hb-btn hb-btn--secondary" onclick="openCheckInModal('<%= b._id %>')">
+                                        Check in Guest
+                                    </button>
+                                <% } else if (b.status === 'confirmed' && b.checkInAtStr && b.canCheckOut) { %>
+                                    <button type="button" class="hb-btn hb-btn--primary" onclick="checkOutBooking('<%= b._id %>', this)">
+                                        Check out Guest
+                                    </button>
+                                <% } else if (b.status === 'confirmed' && b.checkInAtStr) { %>
+                                    <span style="font-size:11px;color:var(--text-sub);align-self:center;">Checkout available from 11:00 AM on the checkout date (India time).</span>
+                                <% } %>
+                                <% if (b.status === 'confirmed' && !b.checkInAtStr) { %>
+                                    <button
+                                        type="button"
+                                        class="hb-btn hb-btn--danger"
+                                        id="cancel-btn-<%= b._id %>"
+                                        data-booking-id="<%= b._id %>"
+                                        data-guest-name="<%= b.guestName %>"
+                                        data-guest-email="<%= b.guestEmail %>"
+                                        data-guest-phone="<%= b.guestPhone %>"
+                                        data-prop-title="<%= b.propertyTitle %>"
+                                        onclick="openCancelBookingModal(this)"
+                                    >
+                                        Cancel Booking
+                                    </button>
+                                <% } %>
+                            </div>
+                        </div>
+                    </article>
+                <% }) %>
+            <% } else { %>
+                <div class="hb-empty">
+                    <h3 style="font-size:20px;color:var(--emerald-dark);margin-bottom:8px;">No Bookings Yet</h3>
+                    <p style="font-size:14px;color:var(--text-sub);margin-bottom:18px;">When guests book your published properties, all reservations will appear here for management.</p>
+                    <a href="/host/listings" class="hb-outline-btn">View Your Listings</a>
+                </div>
+            <% } %>
+        </section>
+    </main>
+
+    <!-- Check-in Guest Modal -->
+    <div class="hb-modal-backdrop" id="hb-checkin-modal" onclick="if (event.target === this) closeModal('hb-checkin-modal')">
+        <div class="hb-modal" role="dialog" aria-modal="true" aria-labelledby="hb-checkin-title">
+            <div class="hb-modal-hdr">
+                <div>
+                    <div class="hb-modal-title" id="hb-checkin-title">Check in Guest</div>
+                    <div style="font-size:12px;color:rgba(250,248,245,0.78);">Scan the guest's voucher QR or enter its booking ID/reference.</div>
+                </div>
+                <button type="button" class="hb-modal-close" onclick="closeModal('hb-checkin-modal')">&times;</button>
+            </div>
+            <form class="hb-modal-body" id="hb-checkin-form" onsubmit="submitHostCheckIn(event)">
+                <div>
+                    <label class="hb-field-label" for="checkin-identifier">Booking ID or voucher reference</label>
+                    <input type="text" id="checkin-identifier" class="hb-input" required autocomplete="off" placeholder="24-character booking ID or STAY-XXXXXXXX" />
+                </div>
+                <p style="font-size:12px;color:var(--text-sub);line-height:1.5;">Check-in opens at 2:00 PM on the booked check-in date. Checkout opens at 11:00 AM on the booked checkout date (India time).</p>
+                <div class="hb-phone-actions">
+                    <button type="button" class="hb-btn hb-btn--secondary" id="checkin-scan-btn" onclick="startBookingQrScanner()">Scan QR with camera</button>
+                    <button type="submit" class="hb-btn hb-btn--primary" id="checkin-submit-btn">Verify &amp; Check in</button>
+                </div>
+                <p id="checkin-scanner-status" role="status" style="font-size:12px;color:var(--text-sub);line-height:1.5;"></p>
+                <video id="checkin-camera" class="hb-camera-preview" autoplay playsinline hidden></video>
+            </form>
+        </div>
+    </div>
+
+    <!-- Message Guest Modal -->
+    <div class="hb-modal-backdrop" id="hb-msg-modal" onclick="if (event.target === this) closeModal('hb-msg-modal')">
+        <div class="hb-modal" role="dialog" aria-modal="true" aria-labelledby="hb-msg-title">
+            <div class="hb-modal-hdr">
+                <div>
+                    <div class="hb-modal-title" id="hb-msg-title">Message Guest</div>
+                    <div style="font-size:12px;color:rgba(250,248,245,0.78);" id="hb-msg-subtitle"></div>
+                </div>
+                <button type="button" class="hb-modal-close" onclick="closeModal('hb-msg-modal')">&times;</button>
+            </div>
+            <form class="hb-modal-body" id="hb-msg-form" onsubmit="submitGuestMessage(event)">
+                <input type="hidden" id="msg-booking-id" />
+                <div>
+                    <label class="hb-field-label" for="msg-guest-phone">Guest Phone Number (Optional Phone SMS)</label>
+                    <input type="tel" id="msg-guest-phone" class="hb-input" placeholder="+91 98XXXXXXXX (optional for phone SMS)" />
+                </div>
+                <div>
+                    <label class="hb-field-label" for="msg-text">Message to Guest</label>
+                    <textarea id="msg-text" class="hb-textarea" required maxlength="1000" placeholder="Write check-in instructions, arrival update, or custom message..."></textarea>
+                </div>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-main);cursor:pointer;">
+                    <input type="checkbox" id="msg-send-email" checked />
+                    <span>Send full booking &amp; message details to guest's email (<span id="msg-guest-email-label"></span>)</span>
+                </label>
+                <div class="hb-phone-actions">
+                    <button type="submit" class="hb-btn hb-btn--primary" id="msg-submit-btn">Send Email &amp; Chat</button>
+                    <a href="#" id="msg-sms-link" class="hb-btn hb-btn--secondary" onclick="return prepareSmsLink(event)">Open Phone SMS</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Cancel Booking Modal -->
+    <div class="hb-modal-backdrop" id="hb-cancel-modal" onclick="if (event.target === this) closeModal('hb-cancel-modal')">
+        <div class="hb-modal" role="dialog" aria-modal="true" aria-labelledby="hb-cancel-title">
+            <div class="hb-modal-hdr hb-modal-hdr--danger">
+                <div>
+                    <div class="hb-modal-title" id="hb-cancel-title">Cancel Reservation</div>
+                    <div style="font-size:12px;color:rgba(255,255,255,0.85);" id="hb-cancel-subtitle"></div>
+                </div>
+                <button type="button" class="hb-modal-close" onclick="closeModal('hb-cancel-modal')">&times;</button>
+            </div>
+            <form class="hb-modal-body" id="hb-cancel-form" onsubmit="submitHostCancellation(event)">
+                <input type="hidden" id="cancel-booking-id" />
+                <div style="font-size:13px;color:#4B5563;line-height:1.5;background:#FAF8F5;padding:10px 12px;border-radius:10px;border:1px solid #EAE4D8;">
+                    Guest (<strong id="cancel-guest-email-label"></strong>) will automatically receive a <strong>"Your booking is cancelled"</strong> email and StayNest chat update with your written reason.
+                </div>
+                <div>
+                    <label class="hb-field-label">Quick Reasons</label>
+                    <div class="hb-reason-chips">
+                        <button type="button" class="hb-reason-chip" onclick="pickCancelReason('Urgent property maintenance required on selected dates.')">Property maintenance</button>
+                        <button type="button" class="hb-reason-chip" onclick="pickCancelReason('Unexpected scheduling conflict — apologies for the inconvenience.')">Scheduling conflict</button>
+                        <button type="button" class="hb-reason-chip" onclick="pickCancelReason('Unable to accommodate stay requirements on these dates.')">Unable to host</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="hb-field-label" for="cancel-reason-input">Cancellation Reason (Required)</label>
+                    <textarea id="cancel-reason-input" class="hb-textarea" required minlength="3" maxlength="500" placeholder="Write the clear reason for cancelling this booking..."></textarea>
+                </div>
+                <div id="cancel-phone-followup" style="display:none;padding:10px 12px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;">
+                    <div style="font-size:12.5px;color:#166534;font-weight:600;margin-bottom:8px;">Booking cancelled! Optional phone SMS follow-up:</div>
+                    <div class="hb-phone-actions">
+                        <a href="#" id="cancel-sms-link" class="hb-btn hb-btn--secondary">Send SMS to Guest</a>
+                        <button type="button" class="hb-btn hb-btn--primary" onclick="closeModal('hb-cancel-modal')">Done</button>
+                    </div>
+                </div>
+                <div class="hb-phone-actions" id="cancel-submit-row">
+                    <button type="button" class="hb-btn hb-btn--secondary" onclick="closeModal('hb-cancel-modal')">Keep Booking</button>
+                    <button type="submit" class="hb-btn hb-btn--danger" id="cancel-submit-btn">Confirm Cancellation &amp; Send Email</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="hb-toast" id="hb-toast"></div>
+
+    <%- include("../partials/03_footer.ejs") %>
+
+    <script>
+        let activeStatusFilter = 'all';
+        let activeCancelMeta = null;
+        let bookingQrStream = null;
+        let bookingQrFrame = null;
+
+        function showHostBookingToast(text) {
+            const t = document.getElementById('hb-toast');
+            if (!t) return;
+            t.textContent = text;
+            t.classList.add('is-open');
+            setTimeout(() => t.classList.remove('is-open'), 3600);
+        }
+
+        function setBookingFilter(status, btn) {
+            activeStatusFilter = status;
+            document.querySelectorAll('.hb-tab').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            applyBookingFilters();
+        }
+
+        function applyBookingFilters() {
+            const q = String(document.getElementById('booking-search-input')?.value || '').trim().toLowerCase();
+            document.querySelectorAll('.hb-card').forEach(card => {
+                const st = card.getAttribute('data-status') || '';
+                const hay = card.getAttribute('data-search') || '';
+                const matchStatus = activeStatusFilter === 'all' || st === activeStatusFilter;
+                const matchQuery = !q || hay.includes(q);
+                card.style.display = (matchStatus && matchQuery) ? '' : 'none';
+            });
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('is-open');
+            if (id === 'hb-checkin-modal') stopBookingQrScanner();
+        }
+
+        function openCheckInModal(bookingId = '') {
+            document.getElementById('checkin-identifier').value = bookingId;
+            document.getElementById('checkin-scanner-status').textContent = '';
+            document.getElementById('hb-checkin-modal').classList.add('is-open');
+            document.getElementById('checkin-identifier').focus();
+        }
+
+        function stopBookingQrScanner() {
+            if (bookingQrFrame !== null) cancelAnimationFrame(bookingQrFrame);
+            bookingQrFrame = null;
+            if (bookingQrStream) bookingQrStream.getTracks().forEach(track => track.stop());
+            bookingQrStream = null;
+            const video = document.getElementById('checkin-camera');
+            if (video) {
+                video.pause();
+                video.srcObject = null;
+                video.hidden = true;
+            }
+        }
+
+        async function startBookingQrScanner() {
+            const status = document.getElementById('checkin-scanner-status');
+            const video = document.getElementById('checkin-camera');
+            if (!('BarcodeDetector' in window)) {
+                status.textContent = 'QR scanning is not supported in this browser. Enter the booking ID or STAY reference instead.';
+                return;
+            }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                status.textContent = 'Camera access is unavailable. Use HTTPS or enter the booking ID/reference manually.';
+                return;
+            }
+
+            stopBookingQrScanner();
+            try {
+                const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                if (!document.getElementById('hb-checkin-modal').classList.contains('is-open')) {
+                    stream.getTracks().forEach(track => track.stop());
+                    return;
+                }
+                bookingQrStream = stream;
+                video.srcObject = bookingQrStream;
+                video.hidden = false;
+                await video.play();
+                status.textContent = 'Point the camera at the guest’s StayNest voucher QR.';
+
+                const scanFrame = async () => {
+                    if (!bookingQrStream) return;
+                    try {
+                        const activeStream = bookingQrStream;
+                        const codes = await detector.detect(video);
+                        if (bookingQrStream !== activeStream) return;
+                        if (codes.length && codes[0].rawValue) {
+                            document.getElementById('checkin-identifier').value = codes[0].rawValue;
+                            stopBookingQrScanner();
+                            status.textContent = 'Voucher scanned. Verifying and checking in…';
+                            document.getElementById('hb-checkin-form').requestSubmit();
+                            return;
+                        }
+                    } catch (error) {
+                        stopBookingQrScanner();
+                        status.textContent = `Could not read the QR code: ${error.message || 'try entering the booking ID manually.'}`;
+                        return;
+                    }
+                    bookingQrFrame = requestAnimationFrame(scanFrame);
+                };
+                bookingQrFrame = requestAnimationFrame(scanFrame);
+            } catch (error) {
+                stopBookingQrScanner();
+                status.textContent = error.name === 'NotAllowedError'
+                    ? 'Camera permission was denied. Allow camera access or enter the booking ID/reference manually.'
+                    : `Could not start the camera: ${error.message || 'enter the booking ID/reference manually.'}`;
+            }
+        }
+
+        async function submitHostCheckIn(event) {
+            event.preventDefault();
+            const identifier = document.getElementById('checkin-identifier').value.trim();
+            const button = document.getElementById('checkin-submit-btn');
+            if (!identifier) return;
+            stopBookingQrScanner();
+            button.disabled = true;
+            button.textContent = 'Checking in…';
+            try {
+                const response = await fetch('/host/api/bookings/check-in', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ identifier }),
+                });
+                const result = await response.json();
+                if (!response.ok || !result.success) {
+                    showHostBookingToast(result.message || 'Unable to check in this guest.');
+                    return;
+                }
+                stopBookingQrScanner();
+                closeModal('hb-checkin-modal');
+                showHostBookingToast(result.message || 'Guest checked in successfully.');
+                window.location.reload();
+            } catch {
+                showHostBookingToast('Network error while checking in the guest.');
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Verify & Check in';
+            }
+        }
+
+        async function checkOutBooking(bookingId, button) {
+            if (!window.confirm('Confirm that the guest has completed their stay and checked out?')) return;
+            button.disabled = true;
+            button.textContent = 'Checking out…';
+            try {
+                const response = await fetch(`/host/api/bookings/${encodeURIComponent(bookingId)}/check-out`, {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json' },
+                });
+                const result = await response.json();
+                if (!response.ok || !result.success) {
+                    showHostBookingToast(result.message || 'Unable to check out this guest.');
+                    return;
+                }
+                showHostBookingToast(result.message || 'Guest checked out. Booking completed.');
+                window.location.reload();
+            } catch {
+                showHostBookingToast('Network error while checking out the guest.');
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Check out Guest';
+            }
+        }
+
+        function openMessageGuestModal(btn) {
+            document.getElementById('msg-booking-id').value = btn.getAttribute('data-booking-id') || '';
+            document.getElementById('hb-msg-subtitle').textContent =
+                `${btn.getAttribute('data-guest-name') || ''} • ${btn.getAttribute('data-prop-title') || ''}`;
+            document.getElementById('msg-guest-phone').value = btn.getAttribute('data-guest-phone') || '';
+            document.getElementById('msg-guest-email-label').textContent = btn.getAttribute('data-guest-email') || '';
+            document.getElementById('msg-text').value = '';
+            document.getElementById('hb-msg-modal').classList.add('is-open');
+        }
+
+        function prepareSmsLink(e) {
+            const phone = String(document.getElementById('msg-guest-phone').value || '').trim();
+            const text = String(document.getElementById('msg-text').value || '').trim() || 'Hello from your StayNest host.';
+            if (!phone) {
+                e.preventDefault();
+                showHostBookingToast('Please enter the guest phone number first.');
+                return false;
+            }
+            e.currentTarget.href = `sms:${encodeURIComponent(phone)}?body=${encodeURIComponent(text)}`;
+            return true;
+        }
+
+        async function submitGuestMessage(e) {
+            e.preventDefault();
+            const bookingId = document.getElementById('msg-booking-id').value;
+            const messageText = document.getElementById('msg-text').value.trim();
+            const phone = document.getElementById('msg-guest-phone').value.trim();
+            const sendEmail = document.getElementById('msg-send-email').checked;
+            const btn = document.getElementById('msg-submit-btn');
+
+            if (!messageText) return;
+            btn.disabled = true;
+            btn.textContent = 'Sending...';
+
+            try {
+                const res = await fetch(`/host/api/bookings/${encodeURIComponent(bookingId)}/message`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ messageText, phone, sendEmail }),
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    showHostBookingToast(data.message || 'Could not send message.');
+                    return;
+                }
+                closeModal('hb-msg-modal');
+                const channels = ['StayNest chat'];
+                if (data.emailSent) channels.push('Email');
+                let toastMsg = `Message sent via ${channels.join(' + ')}!`;
+                if (sendEmail && !data.emailSent && data.emailError) {
+                    toastMsg += ` (Email issue: Gmail SMTP failed)`;
+                }
+                showHostBookingToast(toastMsg);
+            } catch {
+                showHostBookingToast('Network error while sending message.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Send Email & Chat';
+            }
+        }
+
+        function openCancelBookingModal(btn) {
+            activeCancelMeta = {
+                bookingId: btn.getAttribute('data-booking-id') || '',
+                guestName: btn.getAttribute('data-guest-name') || '',
+                guestEmail: btn.getAttribute('data-guest-email') || '',
+                guestPhone: btn.getAttribute('data-guest-phone') || '',
+                propTitle: btn.getAttribute('data-prop-title') || '',
+            };
+            document.getElementById('cancel-booking-id').value = activeCancelMeta.bookingId;
+            document.getElementById('hb-cancel-subtitle').textContent = `${activeCancelMeta.guestName} • ${activeCancelMeta.propTitle}`;
+            document.getElementById('cancel-guest-email-label').textContent = activeCancelMeta.guestEmail;
+            document.getElementById('cancel-reason-input').value = '';
+            document.getElementById('cancel-phone-followup').style.display = 'none';
+            document.getElementById('cancel-submit-row').style.display = 'flex';
+            document.getElementById('hb-cancel-modal').classList.add('is-open');
+        }
+
+        function pickCancelReason(text) {
+            const box = document.getElementById('cancel-reason-input');
+            if (box) box.value = text;
+        }
+
+        async function submitHostCancellation(e) {
+            e.preventDefault();
+            const bookingId = document.getElementById('cancel-booking-id').value;
+            const reason = document.getElementById('cancel-reason-input').value.trim();
+            const btn = document.getElementById('cancel-submit-btn');
+
+            if (reason.length < 3) {
+                showHostBookingToast('Please enter at least 3 characters for the cancellation reason.');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Cancelling...';
+
+            try {
+                const res = await fetch(`/host/api/bookings/${encodeURIComponent(bookingId)}/cancel`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ reason }),
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    showHostBookingToast(data.message || 'Unable to cancel booking.');
+                    return;
+                }
+
+                // Update card DOM immediately
+                const card = document.getElementById(`booking-card-${bookingId}`);
+                if (card) card.setAttribute('data-status', 'cancelled');
+                const pill = document.getElementById(`status-pill-${bookingId}`);
+                if (pill) {
+                    pill.className = 'hb-status-pill hb-status--cancelled';
+                    pill.textContent = 'cancelled';
+                }
+                const payPill = document.getElementById(`pay-pill-${bookingId}`);
+                if (payPill && data.booking?.paymentStatus) {
+                    payPill.textContent = payPill.textContent.replace(/(PAID|PENDING|REFUNDED)$/i, String(data.booking.paymentStatus).toUpperCase());
+                }
+                const reasonBox = document.getElementById(`reason-box-${bookingId}`);
+                if (reasonBox) {
+                    reasonBox.style.display = 'block';
+                    reasonBox.innerHTML = '';
+                    const strong = document.createElement('strong');
+                    strong.textContent = 'Cancelled by host: ';
+                    reasonBox.appendChild(strong);
+                    reasonBox.appendChild(document.createTextNode(reason));
+                }
+                const cancelBtn = document.getElementById(`cancel-btn-${bookingId}`);
+                if (cancelBtn) cancelBtn.remove();
+
+                const phone = data.guestPhone || activeCancelMeta?.guestPhone || '';
+                const smsText = `Your StayNest booking for ${activeCancelMeta?.propTitle || 'our stay'} is cancelled. Reason: ${reason}`;
+                if (phone) {
+                    document.getElementById('cancel-sms-link').href = `sms:${encodeURIComponent(phone)}?body=${encodeURIComponent(smsText)}`;
+                    document.getElementById('cancel-submit-row').style.display = 'none';
+                    document.getElementById('cancel-phone-followup').style.display = 'block';
+                } else {
+                    closeModal('hb-cancel-modal');
+                }
+
+                const cancelChannels = ['StayNest chat'];
+                if (data.emailSent) cancelChannels.push('Email');
+                let cancelToast = `Booking cancelled & notified via ${cancelChannels.join(' + ')}!`;
+                if (!data.emailSent && data.emailError) {
+                    cancelToast += ' (Email SMTP check needed)';
+                }
+                showHostBookingToast(cancelToast);
+            } catch {
+                showHostBookingToast('Network error while cancelling booking.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Confirm Cancellation & Send Email';
+            }
+        }
+    </script>
+</body>
+</html>

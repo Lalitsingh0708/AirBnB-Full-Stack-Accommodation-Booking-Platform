@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add your online profiles — Step 1 of 6 | StayNest Service Studio</title>
+    <meta name="description" content="Add links to your reviews, press, and website to confirm your skills on StayNest." />
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --bg-canvas-dark: #0f1211;
+            --bg-card: #FFFFFF;
+            --emerald-dark: #0B1C14;
+            --emerald-mid: #143528;
+            --gold-accent: #D4AF6A;
+            --text-dark: #121A16;
+            --text-muted: #717171;
+            --border-light: #EBEBEB;
+            --border-btn: #DDDDDD;
+            --black-btn: #222222;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-canvas-dark);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: var(--text-dark);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* ── Left Sidebar Navigation (Matching media_1795528992760_e38c8985.png) ── */
+        .sidebar-icon-bar {
+            width: 80px;
+            height: 100vh;
+            background-color: var(--bg-canvas-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 0 28px 0;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .sidebar-brand-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .sidebar-brand-logo:hover {
+            transform: scale(1.08);
+        }
+
+        .sidebar-steps-nav {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        /* Step 1: Active Host Profile Ring (Double Ring matching media_1795528992760_e38c8985.png) */
+        .step-avatar-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .step-avatar-btn:hover {
+            transform: scale(1.06);
+        }
+
+        .avatar-ring-outer {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255, 255, 255, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+            transition: border-color 0.2s ease;
+        }
+
+        .step-avatar-btn:hover .avatar-ring-outer {
+            border-color: #FFFFFF;
+        }
+
+        .avatar-inner-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #E3F5EA;
+            color: #14532D;
+            font-size: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+        }
+
+        /* Steps 2 to 6: Squircles */
+        .step-squircle-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.06);
+            border: none;
+            color: rgba(255, 255, 255, 0.35);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .step-squircle-btn:hover {
+            color: #FFFFFF;
+            background: rgba(255, 255, 255, 0.12);
+            transform: scale(1.05);
+        }
+
+        .step-avatar-btn::after,
+        .step-squircle-btn::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            left: 56px;
+            background: #1B211E;
+            color: #FAF7F0;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 6px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateX(-6px);
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 50;
+        }
+
+        .step-avatar-btn:hover::after,
+        .step-squircle-btn:hover::after {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Exit Button */
+        .sidebar-bottom-action {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .btn-sidebar-exit {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.7);
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-sidebar-exit:hover {
+            background: rgba(255, 255, 255, 0.18);
+            color: #FFFFFF;
+            transform: scale(1.08);
+        }
+
+        /* ── Main Canvas (Floating Pure White Airbnb Shell) ── */
+        .main-stage-container {
+            flex: 1;
+            height: calc(100vh - 28px);
+            margin: 14px 16px 14px 0;
+            background: #FFFFFF;
+            border-radius: 28px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px 44px 28px 44px;
+            position: relative;
+            overflow: hidden;
+            animation: canvasEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes canvasEnter {
+            from {
+                opacity: 0;
+                transform: scale(0.985);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* ── Top Header ── */
+        .canvas-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            position: relative;
+        }
+
+        .btn-header-back-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--border-light);
+            background: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-dark);
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-header-back-circle:hover {
+            border-color: #222222;
+            background: #F7F7F7;
+            transform: scale(1.05);
+        }
+
+        .header-center-info {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .step-name-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .step-index-text {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .btn-save-exit {
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-dark);
+            background: #FFFFFF;
+            border: 1px solid var(--border-btn);
+            border-radius: 9999px;
+            padding: 8px 18px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            margin-left: auto;
+        }
+
+        .btn-save-exit:hover {
+            border-color: #222222;
+            background: #F7F7F7;
+        }
+
+        /* ── Center Stage: Add your online profiles (media_1795528992760_e38c8985.png) ── */
+        .canvas-center-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            max-width: 660px;
+            margin: 0 auto;
+            width: 100%;
+            text-align: center;
+        }
+
+        .profiles-headline {
+            font-size: 34px;
+            font-weight: 700;
+            color: var(--text-dark);
+            letter-spacing: -0.6px;
+            line-height: 1.22;
+            margin-bottom: 12px;
+        }
+
+        .profiles-subhead {
+            font-size: 15px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            max-width: 540px;
+            margin: 0 auto 36px auto;
+        }
+
+        /* ── Fan Container matching Airbnb exact layout (media_1795529827605_aa986c2e.png) ── */
+        .profiles-fan-container {
+            position: relative;
+            height: 175px;
+            width: 500px;
+            max-width: 92vw;
+            margin: 0 auto 36px auto;
+        }
+
+        .fan-card {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 124px;
+            height: 124px;
+            background: #FFFFFF;
+            border-radius: 26px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+            user-select: none;
+        }
+
+        /* 1. Far Left: Blank White Card (Behind Facebook) */
+        .fan-card.c-back-left {
+            transform: translate(calc(-50% - 154px), calc(-50% + 14px)) rotate(-16deg);
+            z-index: 1;
+        }
+
+        /* 2. Facebook Card (In front of Card 1 & Card 3) */
+        .fan-card.c-fb {
+            transform: translate(calc(-50% - 78px), calc(-50% - 2px)) rotate(-8deg);
+            z-index: 4;
+        }
+
+        /* 3. Google Card (Centered, Behind Facebook & Yelp) */
+        .fan-card.c-google {
+            transform: translate(-50%, calc(-50% - 16px)) rotate(0deg);
+            z-index: 2;
+        }
+
+        /* 4. Yelp Card (In front of Card 3 & Card 5) */
+        .fan-card.c-yelp {
+            transform: translate(calc(-50% + 78px), calc(-50% + 2px)) rotate(9deg);
+            z-index: 4;
+        }
+
+        /* 5. Far Right: Blank White Card (Behind Yelp) */
+        .fan-card.c-back-right {
+            transform: translate(calc(-50% + 154px), calc(-50% + 16px)) rotate(17deg);
+            z-index: 1;
+        }
+
+        /* Smooth interactive hover expansion */
+        .profiles-fan-container:hover .fan-card.c-back-left {
+            transform: translate(calc(-50% - 168px), calc(-50% + 16px)) rotate(-20deg);
+        }
+        .profiles-fan-container:hover .fan-card.c-fb {
+            transform: translate(calc(-50% - 85px), calc(-50% - 4px)) rotate(-10deg);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.12);
+        }
+        .profiles-fan-container:hover .fan-card.c-google {
+            transform: translate(-50%, calc(-50% - 22px)) rotate(0deg) scale(1.04);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
+        }
+        .profiles-fan-container:hover .fan-card.c-yelp {
+            transform: translate(calc(-50% + 85px), calc(-50% + 4px)) rotate(11deg);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.12);
+        }
+        .profiles-fan-container:hover .fan-card.c-back-right {
+            transform: translate(calc(-50% + 168px), calc(-50% + 18px)) rotate(21deg);
+        }
+
+        .icon-circle-fb {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: #1877F2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-circle-yelp {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: #FF2851;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-add-profile {
+            background: var(--black-btn);
+            color: #FFFFFF;
+            font-family: inherit;
+            font-size: 14.5px;
+            font-weight: 600;
+            padding: 12px 28px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+        }
+
+        .btn-add-profile:hover {
+            background: #000000;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+        }
+
+        /* ── Profile Links List View (When links exist) ── */
+        .profiles-list-wrap {
+            width: 100%;
+            max-width: 540px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .profile-link-item {
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s ease;
+        }
+
+        .profile-link-item:hover {
+            border-color: #222222;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .link-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            overflow: hidden;
+        }
+
+        .platform-icon-pill {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: #F4F4F4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+
+        .link-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            overflow: hidden;
+            text-align: left;
+        }
+
+        .platform-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-dark);
+            text-transform: capitalize;
+        }
+
+        .link-url-text {
+            font-size: 13px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 360px;
+        }
+
+        .btn-remove-link {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: #717171;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        .btn-remove-link:hover {
+            background: #FEE2E2;
+            color: #DC2626;
+        }
+
+        .btn-add-more-link {
+            background: #F4F4F4;
+            color: var(--text-dark);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-add-more-link:hover {
+            background: #EAEAEA;
+        }
+
+        /* ── Sticky Bottom Canvas Footer (Skip + Next) ── */
+        .canvas-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding-top: 16px;
+        }
+
+        .btn-link-skip {
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-dark);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px 4px;
+            transition: opacity 0.2s ease;
+        }
+
+        .btn-link-skip:hover {
+            opacity: 0.7;
+        }
+
+        .btn-canvas-next {
+            background: var(--black-btn);
+            color: #FFFFFF;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 600;
+            padding: 13px 40px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-canvas-next:hover:not(:disabled) {
+            background: #000000;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn-canvas-next:disabled {
+            background: #EBEBEB;
+            color: #B0B0B0;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* ══════════════════════════════════════════════
+           ADD PROFILE MODAL
+        ══════════════════════════════════════════════ */
+        .dialog-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            opacity: 0;
+            transition: opacity 0.24s ease;
+        }
+
+        .dialog-overlay.open {
+            display: flex;
+            opacity: 1;
+        }
+
+        .dialog-card {
+            background: #FFFFFF;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 520px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25);
+            padding: 32px 36px 24px 36px;
+            transform: scale(0.96) translateY(10px);
+            transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 420px;
+        }
+
+        .dialog-overlay.open .dialog-card {
+            transform: scale(1) translateY(0);
+        }
+
+        .dialog-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .dialog-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-dark);
+            letter-spacing: -0.4px;
+            margin: 0;
+        }
+
+        .dialog-close-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: #222222;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s ease;
+            font-size: 15px;
+        }
+
+        .dialog-close-btn:hover {
+            background: rgba(0, 0, 0, 0.06);
+        }
+
+        .dialog-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 24px 0 16px 0;
+            width: 100%;
+            text-align: left;
+        }
+
+        .platform-chips-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 22px;
+        }
+
+        .platform-chip {
+            background: #FFFFFF;
+            border: 1.5px solid var(--border-light);
+            border-radius: 9999px;
+            padding: 7px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .platform-chip:hover {
+            border-color: #222222;
+        }
+
+        .platform-chip.selected {
+            background: #222222;
+            border-color: #222222;
+            color: #FFFFFF;
+        }
+
+        .url-input-box {
+            width: 100%;
+            border: 1px solid var(--border-btn);
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-size: 16px;
+            font-family: inherit;
+            color: var(--text-dark);
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .url-input-box:focus {
+            border-color: #222222;
+            box-shadow: 0 0 0 2px rgba(34, 34, 34, 0.1);
+        }
+
+        .dialog-footer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .btn-dialog-save {
+            background: var(--black-btn);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 24px;
+            font-size: 14.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-dialog-save:hover:not(:disabled) {
+            background: #000000;
+            transform: translateY(-1px);
+        }
+
+        .btn-dialog-save:disabled {
+            background: #EBEBEB;
+            color: #B0B0B0;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 850px) {
+            .sidebar-icon-bar {
+                display: none;
+            }
+            .main-stage-container {
+                margin: 10px;
+                height: calc(100vh - 20px);
+                padding: 20px;
+            }
+            .profiles-headline {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── Left Sidebar Navigation (6 Steps) ── -->
+    <aside class="sidebar-icon-bar">
+        <a href="/host" class="sidebar-brand-logo" aria-label="StayNest Dashboard">
+            <svg width="32" height="32" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M17 5L5 15V27C5 27.5523 5.44772 28 6 28H13V20H21V28H28C28.5523 28 29 27.5523 29 27V15L17 5Z" stroke="#FAF7F0" stroke-width="2.2" stroke-linejoin="round"/>
+                <circle cx="17" cy="14" r="2.5" fill="#D4AF6A"/>
+            </svg>
+        </a>
+
+        <nav class="sidebar-steps-nav" aria-label="Service Setup Steps">
+            <!-- 1. About you (ACTIVE) -->
+            <button type="button" class="step-avatar-btn active" data-tooltip="About you">
+                <div class="avatar-ring-outer">
+                    <div class="avatar-inner-circle">
+                        <%= (user && user.name) ? user.name.trim().charAt(0).toUpperCase() : 'L' %>
+                    </div>
+                </div>
+            </button>
+
+            <!-- 2. Location -->
+            <button type="button" class="step-squircle-btn" data-tooltip="Location">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+            </button>
+
+            <!-- 3. Photos -->
+            <button type="button" class="step-squircle-btn" data-tooltip="Photos">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+            </button>
+
+            <!-- 4. Service details -->
+            <button type="button" class="step-squircle-btn" data-tooltip="Service details">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="8" y1="6" x2="21" y2="6"></line>
+                    <line x1="8" y1="12" x2="21" y2="12"></line>
+                    <line x1="8" y1="18" x2="21" y2="18"></line>
+                    <circle cx="3.5" cy="6" r="1.5" fill="currentColor"></circle>
+                    <circle cx="3.5" cy="12" r="1.5" fill="currentColor"></circle>
+                    <circle cx="3.5" cy="18" r="1.5" fill="currentColor"></circle>
+                </svg>
+            </button>
+
+            <!-- 5. Requirements -->
+            <button type="button" class="step-squircle-btn" data-tooltip="Requirements">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                </svg>
+            </button>
+
+            <!-- 6. Pricing & Availability -->
+            <button type="button" class="step-squircle-btn" data-tooltip="Pricing & Settings">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                    <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                </svg>
+            </button>
+        </nav>
+
+        <div class="sidebar-bottom-action">
+            <a href="/setup/services/<%= service._id %>/host-qualifications" class="btn-sidebar-exit" aria-label="Exit setup">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" y1="12" x2="16" y2="12"></line>
+                    <polyline points="11 7 16 12 11 17"></polyline>
+                    <line x1="20" y1="5" x2="20" y2="19"></line>
+                </svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ── Main Floating White Stage ── -->
+    <main class="main-stage-container">
+        
+        <!-- Header Bar -->
+        <header class="canvas-header">
+            <a href="/setup/services/<%= service._id %>/host-qualifications" class="btn-header-back-circle" aria-label="Go back">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+            </a>
+
+            <div class="header-center-info">
+                <span class="step-name-title">About you</span>
+                <span class="step-index-text">Step 1 of 6</span>
+            </div>
+
+            <button type="button" class="btn-save-exit" onclick="handleSaveAndExit()">
+                Save and exit
+            </button>
+        </header>
+
+        <!-- Center Stage: Add your online profiles (media_1795528992760_e38c8985.png) -->
+        <section class="canvas-center-stage">
+            <h1 class="profiles-headline">Add your online profiles</h1>
+            <p class="profiles-subhead">
+                To help us confirm your skills, add links to your reviews, any press you’ve received and your professional website. Guests won’t see these.
+            </p>
+
+            <% const hasProfiles = (service.onlineProfiles && service.onlineProfiles.length > 0); %>
+
+            <!-- View 1: Fan Graphic when zero profiles -->
+            <div id="fan-view" style="<%= hasProfiles ? 'display: none;' : '' %>">
+                <div class="profiles-fan-container">
+                    <div class="fan-card c-back-left"></div>
+                    <div class="fan-card c-fb">
+                        <div class="icon-circle-fb">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="#FFFFFF">
+                                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="fan-card c-google">
+                        <svg width="44" height="44" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                        </svg>
+                    </div>
+                    <div class="fan-card c-yelp">
+                        <div class="icon-circle-yelp">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="#FFFFFF">
+                                <path d="M11.968 12.632l2.678 1.488c.843.468 1.258 1.486.95 2.4-.307.913-1.196 1.455-2.128 1.282l-3.003-.556a.71.71 0 0 1-.58-.698l.012-3.054a.712.712 0 0 1 .694-.707.712.712 0 0 1 .695.275l.682.57zm-2.074-2.123L7.26 9.07c-.854-.45-1.29-1.46-1-2.38.29-.918 1.17-1.474 2.1-1.317l3.01.51c.36.06.63.36.63.72l.04 3.06c0 .38-.3.7-.68.72-.03 0-.06 0-.08 0l-1.37-.27zm4.21-2.07l.02-3.05c.01-.97.74-1.78 1.71-1.89.97-.12 1.87.52 2.11 1.48l.78 2.96c.09.35-.08.72-.41.88l-2.73 1.38c-.35.17-.77.03-.95-.31-.05-.1-.08-.22-.08-.34l.03-.69zm-1.87 5.75l-1.45 2.7c-.46.85-1.48 1.27-2.39.97-.92-.3-1.47-1.18-1.31-2.12l.53-3.01c.06-.36.37-.62.73-.62l3.05.02c.39 0 .71.32.71.71 0 .04 0 .08 0 .12l-.37 1.21zm2.39-2.09l2.97-.73c.95-.23 1.88.33 2.18 1.29.3 1.1-.38 2.05-1.46 2.3l-2.92.68c-.35.08-.71-.12-.85-.45l-1.18-2.82c-.15-.36-.01-.78.33-.94.1-.05.21-.07.33-.07l.6.74z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="fan-card c-back-right"></div>
+                </div>
+
+                <div>
+                    <button type="button" class="btn-add-profile" onclick="openAddProfileModal()">
+                        Add profile
+                    </button>
+                </div>
+            </div>
+
+            <!-- View 2: List of Profiles when added -->
+            <div id="list-view" class="profiles-list-wrap" style="<%= hasProfiles ? '' : 'display: none;' %>">
+                <div id="profiles-container">
+                    <% if (hasProfiles) { %>
+                        <% service.onlineProfiles.forEach((p, idx) => { %>
+                            <div class="profile-link-item" id="profile-item-<%= idx %>">
+                                <div class="link-left">
+                                    <div class="platform-icon-pill">
+                                        <% if (p.platform === 'facebook') { %>🌐
+                                        <% } else if (p.platform === 'instagram') { %>📸
+                                        <% } else if (p.platform === 'google') { %>🔍
+                                        <% } else if (p.platform === 'yelp') { %>⭐
+                                        <% } else if (p.platform === 'linkedin') { %>💼
+                                        <% } else { %>🔗<% } %>
+                                    </div>
+                                    <div class="link-meta">
+                                        <span class="platform-title"><%= p.platform || 'Website' %></span>
+                                        <span class="link-url-text"><%= p.url %></span>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn-remove-link" onclick="deleteProfile(<%= idx %>)" title="Remove link">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        <% }); %>
+                    <% } %>
+                </div>
+
+                <div>
+                    <button type="button" class="btn-add-more-link" onclick="openAddProfileModal()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        <span>Add another link</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sticky Bottom Canvas Footer (Skip + Next) -->
+        <footer class="canvas-footer">
+            <button type="button" class="btn-link-skip" onclick="handleSkip()">
+                Skip
+            </button>
+
+            <button type="button" 
+                    class="btn-canvas-next" 
+                    id="btn-next" 
+                    onclick="handleNext()">
+                Next
+            </button>
+        </footer>
+
+    </main>
+
+    <!-- ══════════════════════════════════════════════════
+         MODAL: ADD PROFILE
+         ══════════════════════════════════════════════════ -->
+    <div class="dialog-overlay" id="add-profile-modal-overlay" onclick="handleBackdropClick(event)">
+        <div class="dialog-card">
+            <div class="dialog-header-row">
+                <h3 class="dialog-title">Add a link</h3>
+                <button type="button" class="dialog-close-btn" onclick="closeAddProfileModal()" aria-label="Close">✕</button>
+            </div>
+            
+            <div class="dialog-body">
+                <label style="font-size: 13.5px; font-weight: 600; color: var(--text-dark); margin-bottom: 8px; display: block;">Select platform</label>
+                <div class="platform-chips-row">
+                    <button type="button" class="platform-chip selected" onclick="selectPlatform('website', this)">Website</button>
+                    <button type="button" class="platform-chip" onclick="selectPlatform('facebook', this)">Facebook</button>
+                    <button type="button" class="platform-chip" onclick="selectPlatform('instagram', this)">Instagram</button>
+                    <button type="button" class="platform-chip" onclick="selectPlatform('google', this)">Google</button>
+                    <button type="button" class="platform-chip" onclick="selectPlatform('yelp', this)">Yelp</button>
+                    <button type="button" class="platform-chip" onclick="selectPlatform('linkedin', this)">LinkedIn</button>
+                    <button type="button" class="platform-chip" onclick="selectPlatform('press', this)">Press</button>
+                </div>
+
+                <label style="font-size: 13.5px; font-weight: 600; color: var(--text-dark); margin-bottom: 8px; display: block;">Profile URL</label>
+                <input type="url" 
+                       class="url-input-box" 
+                       id="modal-profile-url" 
+                       placeholder="https://www.example.com" 
+                       oninput="handleUrlInput(this)" 
+                       autocomplete="off" />
+            </div>
+
+            <div class="dialog-footer">
+                <button type="button" 
+                        class="btn-dialog-save" 
+                        id="btn-save-profile" 
+                        disabled 
+                        onclick="saveProfileLink()">
+                    Save
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const serviceId = "<%= service._id %>";
+        let selectedPlatform = "website";
+
+        function openAddProfileModal() {
+            document.getElementById('add-profile-modal-overlay').classList.add('open');
+            const input = document.getElementById('modal-profile-url');
+            input.value = '';
+            document.getElementById('btn-save-profile').disabled = true;
+            setTimeout(() => input.focus(), 120);
+        }
+
+        function closeAddProfileModal() {
+            document.getElementById('add-profile-modal-overlay').classList.remove('open');
+        }
+
+        function handleBackdropClick(e) {
+            if (e.target.id === 'add-profile-modal-overlay') {
+                closeAddProfileModal();
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeAddProfileModal();
+        });
+
+        function selectPlatform(platform, btn) {
+            selectedPlatform = platform;
+            document.querySelectorAll('.platform-chip').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+        }
+
+        function handleUrlInput(input) {
+            const val = input.value.trim();
+            const btn = document.getElementById('btn-save-profile');
+            btn.disabled = (val.length < 4 || !val.includes('.'));
+        }
+
+        async function saveProfileLink() {
+            let url = document.getElementById('modal-profile-url').value.trim();
+            if (!url) return;
+            if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                url = 'https://' + url;
+            }
+
+            const saveBtn = document.getElementById('btn-save-profile');
+            saveBtn.disabled = true;
+            saveBtn.innerText = 'Saving...';
+
+            try {
+                const res = await fetch(`/setup/services/${serviceId}/online-profiles`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({
+                        platform: selectedPlatform,
+                        url: url
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    renderProfiles(data.onlineProfiles);
+                    closeAddProfileModal();
+                } else {
+                    alert(data.message || 'Failed to add profile link');
+                }
+            } catch (err) {
+                console.error(err);
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerText = 'Save';
+            }
+        }
+
+        async function deleteProfile(index) {
+            if (!confirm('Remove this profile link?')) return;
+            try {
+                const res = await fetch(`/setup/services/${serviceId}/online-profiles/${index}`, {
+                    method: 'DELETE',
+                    headers: { 'Accept': 'application/json' }
+                });
+                const data = await res.json();
+                if (data.success) {
+                    renderProfiles(data.onlineProfiles);
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function renderProfiles(profiles) {
+            const fanView = document.getElementById('fan-view');
+            const listView = document.getElementById('list-view');
+            const container = document.getElementById('profiles-container');
+
+            if (!profiles || profiles.length === 0) {
+                fanView.style.display = 'block';
+                listView.style.display = 'none';
+                container.innerHTML = '';
+                return;
+            }
+
+            fanView.style.display = 'none';
+            listView.style.display = 'flex';
+            container.innerHTML = '';
+
+            profiles.forEach((p, idx) => {
+                let icon = '🔗';
+                if (p.platform === 'facebook') icon = '🌐';
+                else if (p.platform === 'instagram') icon = '📸';
+                else if (p.platform === 'google') icon = '🔍';
+                else if (p.platform === 'yelp') icon = '⭐';
+                else if (p.platform === 'linkedin') icon = '💼';
+
+                const item = document.createElement('div');
+                item.className = 'profile-link-item';
+                item.id = `profile-item-${idx}`;
+                item.innerHTML = `
+                    <div class="link-left">
+                        <div class="platform-icon-pill">${icon}</div>
+                        <div class="link-meta">
+                            <span class="platform-title">${p.platform || 'Website'}</span>
+                            <span class="link-url-text">${p.url}</span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-remove-link" onclick="deleteProfile(${idx})" title="Remove link">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
+                    </button>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function handleSkip() {
+            window.location.href = '/setup/services/<%= service._id %>/business-type';
+        }
+
+        function handleNext() {
+            window.location.href = '/setup/services/<%= service._id %>/business-type';
+        }
+
+        async function handleSaveAndExit() {
+            window.location.href = '/host/listings';
+        }
+    </script>
+</body>
+</html>

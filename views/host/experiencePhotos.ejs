@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photos Step 3 of <%= (typeof isService !== 'undefined' && isService) ? 6 : 7 %> - StayNest <%= (typeof isService !== 'undefined' && isService) ? 'Services' : 'Experiences' %></title>
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark-sidebar: #0B1C14;
+            --bg-sidebar-panel: #121413;
+            --gold-accent: #D4AF6A;
+            --cream-bg: #FAF7F0;
+            --text-dark: #222222;
+            --text-muted: #717171;
+            --border-subtle: #DDDDDD;
+            --border-dark: #222222;
+            --card-hover-bg: #F7F5F0;
+            --pill-inactive: #F2EFE9;
+            --pill-inactive-text: #929292;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark-sidebar);
+            color: var(--text-dark);
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Left Sidebar Navigation (Matching media_1795369192455_7d65efff.png) ── */
+        .sidebar-icon-bar {
+            width: 80px;
+            height: 100vh;
+            background: var(--bg-dark-sidebar);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 0 24px 0;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .sidebar-brand-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .sidebar-brand-logo:hover {
+            transform: scale(1.06);
+        }
+
+        .sidebar-steps-nav {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* Step 1: Avatar Circle (Completed) */
+        .step-avatar-btn {
+            background: transparent;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            position: relative;
+            outline: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        .step-avatar-btn .avatar-ring-outer {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            transition: all 0.25s ease;
+        }
+
+        .step-avatar-btn .avatar-inner-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #DFF1E6;
+            color: #143528;
+            font-size: 19px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .step-avatar-btn:hover .avatar-inner-circle {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        /* Steps 2 to 7: Squircle Buttons */
+        .step-squircle-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            color: rgba(255, 255, 255, 0.38);
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .step-squircle-btn:hover {
+            color: #FAF7F0;
+            background: rgba(255, 255, 255, 0.16);
+            transform: scale(1.05);
+        }
+
+        /* Step 2 (Completed): Mini Map Preview */
+        .step-squircle-btn.completed-map {
+            background: #FFFFFF;
+            color: #222222;
+            padding: 2px;
+            overflow: hidden;
+        }
+
+        .sidebar-mini-map-preview {
+            width: 100%;
+            height: 100%;
+            border-radius: 11px;
+            background: #CBE2D4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-mini-map-preview::before {
+            content: '';
+            position: absolute;
+            width: 45px;
+            height: 9px;
+            background: #FFFFFF;
+            transform: rotate(35deg);
+            opacity: 0.85;
+        }
+
+        .mini-map-pin {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #222222;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+            z-index: 2;
+        }
+
+        /* ACTIVE Step 3 (Photos): Squircle with active white outline matching screenshots */
+        .step-squircle-btn.active {
+            background: rgba(255, 255, 255, 0.14);
+            color: #FFFFFF;
+            box-shadow: 0 0 0 2px #FFFFFF;
+            outline: none;
+        }
+
+        .step-avatar-btn::after,
+        .step-squircle-btn::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            left: 58px;
+            background: #143528;
+            color: #FAF7F0;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 6px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateX(-6px);
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            border: 1px solid rgba(212, 175, 106, 0.25);
+            z-index: 50;
+        }
+
+        .step-avatar-btn:hover::after,
+        .step-squircle-btn:hover::after {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Bottom Exit Button */
+        .sidebar-bottom-action {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .btn-sidebar-exit {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #222222;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn-sidebar-exit:hover {
+            background: #2E3330;
+            color: var(--gold-accent);
+            transform: scale(1.08);
+        }
+
+        /* ── Main Canvas (White Floating Shell) ── */
+        .main-stage-container {
+            flex: 1;
+            height: calc(100vh - 32px);
+            margin: 16px 16px 16px 0;
+            background: #FFFFFF;
+            border-radius: 32px;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px 44px 28px 44px;
+            position: relative;
+            overflow-y: auto;
+            animation: canvasEnter 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes canvasEnter {
+            from { opacity: 0; transform: scale(0.98) translateX(10px); }
+            to { opacity: 1; transform: scale(1) translateX(0); }
+        }
+
+        /* Canvas Header */
+        .canvas-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding-bottom: 8px;
+            position: sticky;
+            top: 0;
+            background: #FFFFFF;
+            z-index: 10;
+        }
+
+        .btn-header-back-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #F2EFE9;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #222222;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-header-back-circle:hover {
+            background: #E5E0D6;
+            transform: scale(1.06);
+        }
+
+        .header-step-indicator {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 14.5px;
+            font-weight: 600;
+            color: #222222;
+            letter-spacing: -0.01em;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .btn-save-exit {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #222222;
+            padding: 8px 18px;
+            border-radius: 24px;
+            border: 1px solid transparent;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-save-exit:hover {
+            background: #F7F5F0;
+            border-color: #E2DBD0;
+        }
+
+        /* ── Centered Content Area (Matching media_1795369192455_7d65efff.png) ── */
+        .photos-content-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 24px 0 20px 0;
+            flex-grow: 1;
+        }
+
+        .photos-heading {
+            font-size: 34px;
+            font-weight: 700;
+            color: #222222;
+            text-align: center;
+            letter-spacing: -0.02em;
+            line-height: 1.25;
+            margin-bottom: 10px;
+            max-width: 580px;
+        }
+
+        .photos-subheading {
+            font-size: 15px;
+            font-weight: 400;
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 38px;
+        }
+
+        /* ── Initial Visual State (When 0 photos): Tilted Overlapping Cards ── */
+        .cards-illustration-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .staggered-cards-box {
+            position: relative;
+            width: 320px;
+            height: 200px;
+            margin-bottom: 24px;
+        }
+
+        .tilted-photo-card {
+            position: absolute;
+            width: 175px;
+            height: 175px;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.16);
+            border: 4px solid #FFFFFF;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            background: #EAE6DF;
+        }
+
+        .tilted-photo-card:hover {
+            transform: scale(1.04) rotate(0deg) !important;
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.24);
+            z-index: 10;
+        }
+
+        .tilted-photo-card.card-left {
+            left: 20px;
+            top: 10px;
+            transform: rotate(-9deg);
+            z-index: 1;
+        }
+
+        .tilted-photo-card.card-right {
+            right: 20px;
+            top: 25px;
+            transform: rotate(7deg);
+            z-index: 2;
+        }
+
+        .tilted-photo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .btn-add-photos-pill {
+            height: 48px;
+            padding: 0 34px;
+            border-radius: 9999px;
+            background: #222222;
+            color: #FFFFFF;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+            user-select: none;
+        }
+
+        .btn-add-photos-pill:hover {
+            background: #000000;
+            transform: scale(1.03);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.26);
+        }
+
+        /* ── Uploaded Gallery View (Matching media_1795369192455_7d65efff.png) ── */
+        .uploaded-gallery-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            max-width: 620px;
+            margin-top: 10px;
+        }
+
+        .uploaded-photo-card {
+            width: 180px;
+            height: 180px;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+            background: #F7F5F0;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .uploaded-photo-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+        }
+
+        .uploaded-photo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Pill Badge "Cover" matching media_1795369192455_7d65efff.png */
+        .badge-cover-pill {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            background: #FFFFFF;
+            color: #222222;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+            letter-spacing: -0.01em;
+            user-select: none;
+            z-index: 3;
+        }
+
+        /* Delete Trash Button on Photo Card */
+        .btn-delete-card-photo {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.65);
+            color: #FFFFFF;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            opacity: 0;
+            z-index: 5;
+        }
+
+        .uploaded-photo-card:hover .btn-delete-card-photo {
+            opacity: 1;
+        }
+
+        .btn-delete-card-photo:hover {
+            background: #E53935;
+            transform: scale(1.1);
+        }
+
+        /* Add More Slot ("+" Card matching media_1795369192455_7d65efff.png) */
+        .card-add-more-slot {
+            width: 180px;
+            height: 180px;
+            border-radius: 20px;
+            background: #F7F7F7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .card-add-more-slot:hover {
+            background: #EEEEEE;
+            transform: scale(1.02);
+        }
+
+        .plus-icon-svg {
+            color: #717171;
+            transition: color 0.2s ease;
+        }
+
+        .card-add-more-slot:hover .plus-icon-svg {
+            color: #222222;
+        }
+
+        /* ── Canvas Footer (Sticky Bottom Action Bar) ── */
+        .canvas-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding-top: 14px;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+            background: #FFFFFF;
+            position: sticky;
+            bottom: 0;
+            z-index: 10;
+        }
+
+        .btn-get-tips {
+            font-size: 14.5px;
+            font-weight: 600;
+            color: #222222;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            transition: color 0.15s ease;
+            padding: 8px 0;
+        }
+
+        .btn-get-tips:hover {
+            color: var(--gold-accent);
+        }
+
+        .btn-footer-next {
+            height: 48px;
+            padding: 0 32px;
+            border-radius: 10px;
+            font-size: 15.5px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-footer-next.disabled {
+            background-color: var(--pill-inactive);
+            color: var(--pill-inactive-text);
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .btn-footer-next.active {
+            background-color: #222222;
+            color: #FFFFFF;
+            cursor: pointer;
+            pointer-events: auto;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-footer-next.active:hover {
+            background-color: #000000;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        /* ── 3-STEP UPLOAD MODAL (Matching media_1795369164060_f824d373.png & media_1795369176449_613348d2.jpg) ── */
+        .upload-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.48);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+            padding: 20px;
+        }
+
+        .upload-modal-backdrop.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .upload-modal-card {
+            background: #FFFFFF;
+            width: 100%;
+            max-width: 540px;
+            border-radius: 24px;
+            padding: 24px 28px 20px 28px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+            position: relative;
+            transform: scale(0.95);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .upload-modal-backdrop.show .upload-modal-card {
+            transform: scale(1);
+        }
+
+        /* Modal Header (Close ✕ • Upload photos / subtitle • Add more +) */
+        .modal-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 12px;
+        }
+
+        .btn-modal-close-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #222222;
+            transition: background 0.15s ease;
+        }
+
+        .btn-modal-close-icon:hover {
+            background: #F4F1EA;
+        }
+
+        .modal-title-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .modal-title-text {
+            font-size: 16.5px;
+            font-weight: 700;
+            color: #222222;
+        }
+
+        .modal-subtitle-text {
+            font-size: 12.5px;
+            color: #717171;
+            margin-top: 1px;
+        }
+
+        .btn-modal-plus-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #222222;
+            transition: background 0.15s ease;
+        }
+
+        .btn-modal-plus-icon:hover {
+            background: #F4F1EA;
+        }
+
+        /* ── MODAL STEP 1: Dashed Drag & Drop Box (media_1795369164060_f824d373.png) ── */
+        .modal-dashed-dropzone {
+            width: 100%;
+            min-height: 250px;
+            border: 1.5px dashed #B8B8B8;
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 34px 20px;
+            margin: 16px 0;
+            text-align: center;
+            transition: all 0.2s ease;
+            background: #FFFFFF;
+        }
+
+        .modal-dashed-dropzone.drag-over {
+            border-color: #222222;
+            background: #F7F5F0;
+        }
+
+        .dropzone-cards-icon {
+            margin-bottom: 14px;
+            color: #222222;
+        }
+
+        .dropzone-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #222222;
+            margin-bottom: 4px;
+        }
+
+        .dropzone-subtext {
+            font-size: 14px;
+            color: #717171;
+            margin-bottom: 18px;
+        }
+
+        .btn-browse-photos {
+            height: 42px;
+            padding: 0 24px;
+            border-radius: 8px;
+            background: #222222;
+            color: #FFFFFF;
+            font-size: 14.5px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-browse-photos:hover {
+            background: #000000;
+            transform: scale(1.02);
+        }
+
+        /* ── MODAL STEP 2: Selected Photos Grid (media_1795369176449_613348d2.jpg) ── */
+        .modal-selected-grid {
+            width: 100%;
+            min-height: 250px;
+            max-height: 360px;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 14px;
+            padding: 12px 4px;
+            margin: 16px 0;
+        }
+
+        .modal-thumb-item {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 14px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            background: #F2EFE9;
+        }
+
+        .modal-thumb-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Trash Delete Button matching media_1795369176449_613348d2.jpg */
+        .btn-modal-delete-thumb {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.85);
+            color: #FFFFFF;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-modal-delete-thumb:hover {
+            background: #E53935;
+            transform: scale(1.1);
+        }
+
+        /* Modal Footer */
+        .modal-footer-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding-top: 14px;
+            border-top: 1px solid #F0EFEA;
+        }
+
+        .btn-modal-cancel-action {
+            background: transparent;
+            border: none;
+            font-size: 14.5px;
+            font-weight: 600;
+            color: #222222;
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            padding: 8px 4px;
+        }
+
+        .btn-modal-cancel-action:hover {
+            color: #000000;
+        }
+
+        .btn-modal-confirm-add {
+            height: 44px;
+            padding: 0 28px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-modal-confirm-add.disabled {
+            background: #F2EFE9;
+            color: #929292;
+            cursor: not-allowed;
+        }
+
+        .btn-modal-confirm-add.active {
+            background: #222222;
+            color: #FFFFFF;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-modal-confirm-add.active:hover {
+            background: #000000;
+            transform: scale(1.02);
+        }
+
+        /* ── Guidelines Modal ── */
+        .tips-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.48);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1050;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+            padding: 20px;
+        }
+
+        .tips-modal-backdrop.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .tips-modal-card {
+            background: #FFFFFF;
+            width: 100%;
+            max-width: 520px;
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+            position: relative;
+            transform: scale(0.95);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .tips-modal-backdrop.show .tips-modal-card {
+            transform: scale(1);
+        }
+
+        .btn-close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #F4F1EA;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #222222;
+            transition: all 0.15s ease;
+        }
+
+        .btn-close-modal:hover {
+            background: #EAE6DE;
+        }
+
+        .tips-modal-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #222222;
+            margin-bottom: 8px;
+        }
+
+        .tips-modal-desc {
+            font-size: 14px;
+            color: #717171;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .tip-item-row {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 18px;
+            align-items: flex-start;
+        }
+
+        .tip-icon-box {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: #F2EFE9;
+            color: #222222;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-weight: 700;
+        }
+
+        .tip-text-title {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #222222;
+            margin-bottom: 3px;
+        }
+
+        .tip-text-detail {
+            font-size: 13.5px;
+            color: #666666;
+            line-height: 1.4;
+        }
+
+        /* ── Floating Toast ── */
+        .toast-notification {
+            position: fixed;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%) translateY(30px);
+            background: #121413;
+            color: #FAF7F0;
+            border: 1px solid rgba(212, 175, 106, 0.3);
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 16px 36px rgba(0,0,0,0.4);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 1100;
+        }
+
+        .toast-notification.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar-icon-bar {
+                display: none;
+            }
+            .main-stage-container {
+                margin: 0;
+                border-radius: 0;
+                height: 100vh;
+                padding: 16px 20px;
+            }
+            .photos-heading {
+                font-size: 26px;
+            }
+            .staggered-cards-box {
+                width: 280px;
+                height: 170px;
+            }
+            .tilted-photo-card {
+                width: 145px;
+                height: 145px;
+            }
+            .uploaded-photo-card, .card-add-more-slot {
+                width: 140px;
+                height: 140px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <% const isSvc = (typeof isService !== 'undefined' && isService); %>
+    <% const baseRoute = isSvc ? ('/setup/services/' + experience._id) : ('/host/experience/' + experience._id); %>
+    <% const aboutRoute = isSvc ? ('/setup/services/' + experience._id + '/host-experience') : ('/host/experience/' + experience._id + '/host'); %>
+    <% const exitRoute = isSvc ? '/host/listings' : '/host/today'; %>
+    <% const minPhotoReq = isSvc ? 3 : 5; %>
+
+    <!-- ── Left Sidebar Navigation (Matching media_1795369192455_7d65efff.png) ── -->
+    <aside class="sidebar-icon-bar">
+        <!-- StayNest Logo Mark -->
+        <a href="/host" class="sidebar-brand-logo" aria-label="StayNest Dashboard">
+            <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M17 5L5 15V27C5 27.5523 5.44772 28 6 28H13V20H21V28H28C28.5523 28 29 27.5523 29 27V15L17 5Z" stroke="#FAF7F0" stroke-width="2.2" stroke-linejoin="round"/>
+                <circle cx="17" cy="14" r="2.5" fill="#D4AF6A"/>
+            </svg>
+        </a>
+
+        <!-- Process Step Icons -->
+        <nav class="sidebar-steps-nav" aria-label="Setup Steps">
+            <!-- 1. Profile / About you (COMPLETED - Neutral Avatar without ring) -->
+            <a href="<%= aboutRoute %>" class="step-avatar-btn" data-tooltip="About you">
+                <div class="avatar-ring-outer">
+                    <div class="avatar-inner-circle">
+                        <%= (user && user.name) ? user.name.trim().charAt(0).toUpperCase() : 'L' %>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 2. Location / Venue (COMPLETED - Mini Map Thumbnail without ring) -->
+            <a href="<%= baseRoute %>/location" class="step-squircle-btn completed-map" data-tooltip="Location">
+                <div class="sidebar-mini-map-preview">
+                    <div class="mini-map-pin"></div>
+                </div>
+            </a>
+
+            <!-- 3. Photos / Media (ACTIVE - Photo Frame Icon with White Highlight Ring) -->
+            <button type="button" class="step-squircle-btn active" data-tooltip="Photos">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+            </button>
+
+            <!-- 4. Story / Service Details (Squircle) -->
+            <button type="button" class="step-squircle-btn" data-tooltip="<%= isSvc ? 'Service details' : 'Story & Itinerary' %>">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+            </button>
+
+            <% if (!isSvc) { %>
+            <!-- 5. What you'll do (Squircle) -->
+            <button type="button" class="step-squircle-btn" data-tooltip="Experience Activities">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                    <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                </svg>
+            </button>
+            <% } %>
+
+            <!-- Requirements (Squircle) -->
+            <button type="button" class="step-squircle-btn" data-tooltip="Requirements">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                </svg>
+            </button>
+
+            <!-- Pricing & Availability (Squircle) -->
+            <button type="button" class="step-squircle-btn" data-tooltip="Pricing & Settings">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                </svg>
+            </button>
+        </nav>
+
+        <!-- Exit / Back button -->
+        <div class="sidebar-bottom-action">
+            <a href="<%= exitRoute %>" class="btn-sidebar-exit" aria-label="Exit setup">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" y1="12" x2="16" y2="12"></line>
+                    <polyline points="11 7 16 12 11 17"></polyline>
+                    <line x1="20" y1="4" x2="20" y2="20"></line>
+                </svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ── Main Canvas (White Floating Shell) ── -->
+    <main class="main-stage-container">
+        <!-- Top Bar Header -->
+        <header class="canvas-header">
+            <a href="<%= baseRoute %>/location" class="btn-header-back-circle" aria-label="Go Back to Location">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+            </a>
+
+            <div class="header-step-indicator">
+                Photos <span style="font-weight: 500; color: #717171;">Step 3 of <%= isSvc ? 6 : 7 %></span>
+            </div>
+
+            <button type="button" onclick="handleSaveAndExit()" class="btn-save-exit">
+                Save and exit
+            </button>
+        </header>
+
+        <!-- Main Form Wrapper -->
+        <form id="experience-photos-form" action="<%= baseRoute %>/photos" method="POST" style="display: contents;">
+            <input type="hidden" id="form-photos-data" name="photos" value='<%- JSON.stringify(experience.photos || []) %>'>
+
+            <!-- Hidden File Input used by modal -->
+            <input type="file" id="modal-file-input" multiple accept="image/*" style="display: none;" onchange="handleModalFilesSelected(event)">
+
+            <div class="photos-content-stage">
+                <h1 class="photos-heading"><%= isSvc ? 'Add unique photos of your StayNest Service' : 'Add unique photos of your Airbnb Experience' %></h1>
+                <p class="photos-subheading" id="photos-subheading-text">Add at least <%= minPhotoReq %> photos.</p>
+
+                <!-- ── STATE 1: Empty state (2 Tilted Cards with Black Add Button) ── -->
+                <div class="cards-illustration-wrap" id="cards-hero-illustration" style="display: none;">
+                    <div class="staggered-cards-box">
+                        <div class="tilted-photo-card card-left">
+                            <img src="https://images.unsplash.com/photo-1528740561666-dc2479dc08ab?auto=format&fit=crop&w=400&q=80" alt="Experience Artisan" class="tilted-photo-img">
+                        </div>
+                        <div class="tilted-photo-card card-right">
+                            <img src="https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=400&q=80" alt="Experience Activity Detail" class="tilted-photo-img">
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn-add-photos-pill" onclick="openUploadModal()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span>Add</span>
+                    </button>
+                </div>
+
+                <!-- ── STATE 3: Uploaded Photos Gallery (Matching media_1795369192455_7d65efff.png) ── -->
+                <div class="uploaded-gallery-container" id="uploaded-gallery-container" style="display: none;">
+                    <!-- Dynamically populated photo cards with "Cover" badge on 1st photo and "+" card slot -->
+                </div>
+            </div>
+
+            <!-- Sticky Bottom Footer Action -->
+            <footer class="canvas-footer">
+                <button type="button" class="btn-get-tips" onclick="openTipsModal()">
+                    Get tips
+                </button>
+
+                <button type="submit" id="btn-next-action" class="btn-footer-next disabled" disabled>
+                    Next
+                </button>
+            </footer>
+        </form>
+    </main>
+
+    <!-- ── 3-STEP UPLOAD PHOTOS MODAL (Matching media_1795369164060_f824d373.png & media_1795369176449_613348d2.jpg) ── -->
+    <div id="upload-modal-backdrop" class="upload-modal-backdrop" onclick="handleUploadModalBackdrop(event)">
+        <div class="upload-modal-card">
+            <!-- Modal Header -->
+            <div class="modal-header-row">
+                <button type="button" class="btn-modal-close-icon" onclick="closeUploadModal()" aria-label="Close">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+
+                <div class="modal-title-center">
+                    <span class="modal-title-text">Upload photos</span>
+                    <span class="modal-subtitle-text" id="modal-selection-count">No items selected</span>
+                </div>
+
+                <button type="button" class="btn-modal-plus-icon" onclick="triggerBrowseInput()" aria-label="Add more">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- ── MODAL STEP 1: Dashed Drag & Drop Box (media_1795369164060_f824d373.png) ── -->
+            <div id="modal-step-dropzone" class="modal-dashed-dropzone" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleFileDrop(event)">
+                <!-- 2 Staggered Cards SVG Icon matching screenshot -->
+                <div class="dropzone-cards-icon">
+                    <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="6" y="10" width="28" height="28" rx="4" stroke="#222222"/>
+                        <path d="M14 6h24a4 4 0 0 1 4 4v24" stroke="#222222"/>
+                        <circle cx="15" cy="19" r="2.5" fill="#222222"/>
+                        <path d="M6 30l7-7 6 6 8-8 7 7" stroke="#222222"/>
+                    </svg>
+                </div>
+
+                <div class="dropzone-title">Drag and drop</div>
+                <div class="dropzone-subtext">or browse for photos</div>
+
+                <button type="button" class="btn-browse-photos" onclick="triggerBrowseInput()">
+                    Browse
+                </button>
+            </div>
+
+            <!-- ── MODAL STEP 2: Selected Photos Grid (media_1795369176449_613348d2.jpg) ── -->
+            <div id="modal-step-selected-grid" class="modal-selected-grid" style="display: none;">
+                <!-- Populated dynamically with pending items & trash icons -->
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="modal-footer-row">
+                <button type="button" id="btn-modal-cancel" class="btn-modal-cancel-action" onclick="closeUploadModal()">
+                    Done
+                </button>
+
+                <button type="button" id="btn-modal-add" class="btn-modal-confirm-add disabled" disabled onclick="confirmModalAdd()">
+                    Add
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Photography Guidelines & Tips Modal (Neutral Transparent Glass Blur) ── -->
+    <div id="tips-modal" class="tips-modal-backdrop" onclick="handleTipsBackdropClick(event)">
+        <div class="tips-modal-card">
+            <button type="button" class="btn-close-modal" onclick="closeTipsModal()" aria-label="Close modal">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+
+            <h2 class="tips-modal-title">Photo guidelines</h2>
+            <p class="tips-modal-desc">
+                High quality photos help guests visualize what they'll experience. Listings with 5+ engaging photos get 3x more bookings.
+            </p>
+
+            <div class="tip-item-row">
+                <div class="tip-icon-box">1</div>
+                <div>
+                    <div class="tip-text-title">Show people in action</div>
+                    <div class="tip-text-detail">Capture candid moments of guests participating, learning, tasting, or creating together.</div>
+                </div>
+            </div>
+
+            <div class="tip-item-row">
+                <div class="tip-icon-box">2</div>
+                <div>
+                    <div class="tip-text-title">Use soft natural lighting</div>
+                    <div class="tip-text-detail">Shoot during daylight hours near windows or outdoors. Avoid heavy harsh flash and dark shadows.</div>
+                </div>
+            </div>
+
+            <div class="tip-item-row">
+                <div class="tip-icon-box">3</div>
+                <div>
+                    <div class="tip-text-title">Feature close-up details</div>
+                    <div class="tip-text-detail">Highlight artisanal ingredients, hand tools, or finished creations that make your experience unique.</div>
+                </div>
+            </div>
+
+            <div class="tip-item-row">
+                <div class="tip-icon-box">4</div>
+                <div>
+                    <div class="tip-text-title">Keep it authentic & clear</div>
+                    <div class="tip-text-detail">Avoid heavy filters, stock imagery, or text overlays. High-resolution horizontal photos look best.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Feedback Toast -->
+    <div id="toast-notification" class="toast-notification">
+        <span id="toast-text">Photo added</span>
+    </div>
+
+    <script>
+        // Main uploaded photos stored on server
+        const minPhotoReq = <%= minPhotoReq %>;
+        const baseRoute = '<%= baseRoute %>';
+        const exitRoute = '<%= exitRoute %>';
+        let uploadedPhotos = <%- JSON.stringify(experience.photos || []) %>;
+        if (!Array.isArray(uploadedPhotos)) uploadedPhotos = [];
+
+        // Temporary pending files/items selected in the 3-step modal
+        let pendingFiles = []; // array of File objects or preview URLs
+
+        const fileInput = document.getElementById('modal-file-input');
+        const uploadModal = document.getElementById('upload-modal-backdrop');
+        const modalDropzone = document.getElementById('modal-step-dropzone');
+        const modalSelectedGrid = document.getElementById('modal-step-selected-grid');
+        const modalCountText = document.getElementById('modal-selection-count');
+        const modalCancelBtn = document.getElementById('btn-modal-cancel');
+        const modalAddBtn = document.getElementById('btn-modal-add');
+
+        const heroIllustration = document.getElementById('cards-hero-illustration');
+        const galleryContainer = document.getElementById('uploaded-gallery-container');
+        const nextBtn = document.getElementById('btn-next-action');
+        const hiddenPhotosInput = document.getElementById('form-photos-data');
+        const tipsModal = document.getElementById('tips-modal');
+        const subheadingText = document.getElementById('photos-subheading-text');
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderMainGallery();
+        });
+
+        // ── Main Canvas Gallery Rendering (Matching media_1795369192455_7d65efff.png) ──
+        function renderMainGallery() {
+            hiddenPhotosInput.value = JSON.stringify(uploadedPhotos);
+            const count = uploadedPhotos.length;
+
+            if (count === 0) {
+                // Show Initial Hero Tilted Cards State
+                heroIllustration.style.display = 'flex';
+                galleryContainer.style.display = 'none';
+                subheadingText.textContent = `Add at least ${minPhotoReq} photos.`;
+            } else {
+                // Show Uploaded Cards Grid with "+" card slot (media_1795369192455_7d65efff.png)
+                heroIllustration.style.display = 'none';
+                galleryContainer.style.display = 'flex';
+                galleryContainer.innerHTML = '';
+
+                uploadedPhotos.forEach((url, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'uploaded-photo-card';
+
+                    card.innerHTML = `
+                        <img src="${escapeHtml(url)}" alt="Photo ${index + 1}" class="uploaded-photo-img">
+                        ${index === 0 ? '<div class="badge-cover-pill">Cover</div>' : ''}
+                        <button type="button" class="btn-delete-card-photo" onclick="deleteMainPhoto(${index})" aria-label="Delete photo">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    `;
+
+                    galleryContainer.appendChild(card);
+                });
+
+                // The "+" Plus Add Card Slot (matching media_1795369192455_7d65efff.png)
+                const addMoreCard = document.createElement('div');
+                addMoreCard.className = 'card-add-more-slot';
+                addMoreCard.onclick = openUploadModal;
+                addMoreCard.setAttribute('aria-label', 'Add more photos');
+                addMoreCard.innerHTML = `
+                    <svg class="plus-icon-svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                `;
+                galleryContainer.appendChild(addMoreCard);
+
+                // Update subtitle counter
+                if (count >= minPhotoReq) {
+                    subheadingText.textContent = `All set! ${count} photos added. (At least ${minPhotoReq} photos required)`;
+                } else {
+                    subheadingText.textContent = `Add at least ${minPhotoReq} photos. (${count} of ${minPhotoReq} added)`;
+                }
+            }
+
+            // Next button validation
+            if (count >= minPhotoReq) {
+                nextBtn.classList.add('active');
+                nextBtn.classList.remove('disabled');
+                nextBtn.removeAttribute('disabled');
+            } else {
+                nextBtn.classList.remove('active');
+                nextBtn.classList.add('disabled');
+                nextBtn.setAttribute('disabled', 'true');
+            }
+        }
+
+        async function deleteMainPhoto(index) {
+            try {
+                const res = await fetch(baseRoute + '/photos/' + index, {
+                    method: 'DELETE'
+                });
+                const data = await res.json();
+                if (data.success && Array.isArray(data.photos)) {
+                    uploadedPhotos = data.photos;
+                } else {
+                    uploadedPhotos.splice(index, 1);
+                }
+            } catch (e) {
+                uploadedPhotos.splice(index, 1);
+            }
+            renderMainGallery();
+            showToast('Photo removed');
+        }
+
+        // ── 3-STEP UPLOAD PHOTOS MODAL LOGIC ──
+        function openUploadModal() {
+            pendingFiles = [];
+            updateModalUI();
+            uploadModal.classList.add('show');
+        }
+
+        function closeUploadModal() {
+            uploadModal.classList.remove('show');
+            pendingFiles = [];
+            fileInput.value = '';
+        }
+
+        function handleUploadModalBackdrop(e) {
+            if (e.target === uploadModal) {
+                closeUploadModal();
+            }
+        }
+
+        function triggerBrowseInput() {
+            fileInput.click();
+        }
+
+        function handleModalFilesSelected(event) {
+            const files = event.target.files;
+            if (!files || files.length === 0) return;
+
+            for (let i = 0; i < files.length; i++) {
+                pendingFiles.push({
+                    file: files[i],
+                    previewUrl: URL.createObjectURL(files[i])
+                });
+            }
+
+            updateModalUI();
+            fileInput.value = '';
+        }
+
+        // Drag and drop handlers inside modal
+        function handleDragOver(e) {
+            e.preventDefault();
+            modalDropzone.classList.add('drag-over');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            modalDropzone.classList.remove('drag-over');
+        }
+
+        function handleFileDrop(e) {
+            e.preventDefault();
+            modalDropzone.classList.remove('drag-over');
+            const files = e.dataTransfer.files;
+            if (!files || files.length === 0) return;
+
+            for (let i = 0; i < files.length; i++) {
+                if (files[i].type.startsWith('image/')) {
+                    pendingFiles.push({
+                        file: files[i],
+                        previewUrl: URL.createObjectURL(files[i])
+                    });
+                }
+            }
+
+            updateModalUI();
+        }
+
+        // Update Modal UI between Step 1 (Dropzone) and Step 2 (Selected Photos Grid)
+        function updateModalUI() {
+            const count = pendingFiles.length;
+
+            if (count === 0) {
+                // MODAL STEP 1: Empty Dropzone (media_1795369164060_f824d373.png)
+                modalDropzone.style.display = 'flex';
+                modalSelectedGrid.style.display = 'none';
+                modalCountText.textContent = 'No items selected';
+                modalCancelBtn.textContent = 'Done';
+
+                modalAddBtn.classList.remove('active');
+                modalAddBtn.classList.add('disabled');
+                modalAddBtn.setAttribute('disabled', 'true');
+            } else {
+                // MODAL STEP 2: Selected Grid (media_1795369176449_613348d2.jpg)
+                modalDropzone.style.display = 'none';
+                modalSelectedGrid.style.display = 'grid';
+                modalSelectedGrid.innerHTML = '';
+
+                modalCountText.textContent = count === 1 ? '1 item selected' : `${count} items selected`;
+                modalCancelBtn.textContent = 'Cancel';
+
+                modalAddBtn.classList.add('active');
+                modalAddBtn.classList.remove('disabled');
+                modalAddBtn.removeAttribute('disabled');
+
+                pendingFiles.forEach((item, idx) => {
+                    const thumb = document.createElement('div');
+                    thumb.className = 'modal-thumb-item';
+
+                    thumb.innerHTML = `
+                        <img src="${item.previewUrl}" alt="Selected thumbnail" class="modal-thumb-img">
+                        <!-- Trash Delete Icon matching media_1795369176449_613348d2.jpg -->
+                        <button type="button" class="btn-modal-delete-thumb" onclick="removePendingFile(${idx})" aria-label="Remove photo">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                <line x1="10" y1="11" x2="10" y2="17"></line>
+                                <line x1="14" y1="11" x2="14" y2="17"></line>
+                            </svg>
+                        </button>
+                    `;
+
+                    modalSelectedGrid.appendChild(thumb);
+                });
+            }
+        }
+
+        function removePendingFile(idx) {
+            if (idx >= 0 && idx < pendingFiles.length) {
+                pendingFiles.splice(idx, 1);
+                updateModalUI();
+            }
+        }
+
+        // ── Confirm Modal Add (Uploads to Server & switches to State 3) ──
+        async function confirmModalAdd() {
+            if (pendingFiles.length === 0) return;
+
+            const formData = new FormData();
+            pendingFiles.forEach(item => {
+                if (item.file) {
+                    formData.append('photos', item.file);
+                }
+            });
+
+            modalAddBtn.textContent = 'Adding...';
+            modalAddBtn.setAttribute('disabled', 'true');
+
+            try {
+                const response = await fetch(baseRoute + '/photos/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+
+                if (result.success && Array.isArray(result.photos)) {
+                    uploadedPhotos = result.photos;
+                    showToast('Photos added successfully!');
+                } else {
+                    // Local fallback
+                    pendingFiles.forEach(item => uploadedPhotos.push(item.previewUrl));
+                    showToast('Photos previewed.');
+                }
+            } catch (err) {
+                console.error('Upload error:', err);
+                pendingFiles.forEach(item => uploadedPhotos.push(item.previewUrl));
+                showToast('Photos added.');
+            } finally {
+                modalAddBtn.textContent = 'Add';
+                closeUploadModal();
+                renderMainGallery();
+            }
+        }
+
+        async function handleSaveAndExit() {
+            try {
+                await fetch(baseRoute + '/save-exit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        photos: uploadedPhotos
+                    })
+                });
+                window.location.href = exitRoute;
+            } catch (err) {
+                window.location.href = exitRoute;
+            }
+        }
+
+        // Tips Modal Functions
+        function openTipsModal() {
+            tipsModal.classList.add('show');
+        }
+
+        function closeTipsModal() {
+            tipsModal.classList.remove('show');
+        }
+
+        function handleTipsBackdropClick(e) {
+            if (e.target === tipsModal) {
+                closeTipsModal();
+            }
+        }
+
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast-notification');
+            const text = document.getElementById('toast-text');
+            text.textContent = msg;
+            toast.style.borderColor = (type === 'error') ? '#E57373' : 'rgba(212, 175, 106, 0.4)';
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3200);
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>

@@ -1,4 +1,6 @@
 import mongoose from "mongoose";
+import { attachStatusNormalization, createModerationFields } from "./shared/moderationFields.js";
+import { LISTING_STATUS } from "../utils/listingStatus.js";
 
 const propertySchema = new mongoose.Schema(
     {
@@ -145,35 +147,69 @@ const propertySchema = new mongoose.Schema(
             required: true,
         },
 
-        // Location Privacy
+        // Location Privacy & Coordinates
+        latitude: {
+            type: Number,
+            default: 28.6139,
+        },
+        longitude: {
+            type: Number,
+            default: 77.2090,
+        },
+        placeType: {
+            type: String,
+            default: "An entire place",
+        },
+        beds: {
+            type: Number,
+            default: 2,
+        },
+        houseRules: {
+            type: String,
+            trim: true,
+            default: "",
+        },
+        availabilitySummary: {
+            type: String,
+            trim: true,
+            default: "Flexible calendar availability",
+        },
+        legacyHomeId: {
+            type: String,
+            index: true,
+            sparse: true,
+            default: null,
+        },
         showPreciseLocation: {
             type: Boolean,
             default: true,
         },
 
-        // Availability & Approval
+        // Availability & Unified Approval/Moderation Fields
         isAvailable: {
             type: Boolean,
             default: true,
         },
-        // Admin must approve listing before it goes live
-        status: {
-            type: String,
-            enum: ["pending", "approved", "rejected"],
-            default: "pending",
+        blockedDates: {
+            type: [String],
+            default: [],
         },
-        rejectionReason: {
-            type: String,
-            default: null,
+        customPrices: {
+            type: Map,
+            of: Number,
+            default: {},
         },
+        ...createModerationFields(LISTING_STATUS.PENDING),
     },
     {
         timestamps: true,
     }
 );
 
+attachStatusNormalization(propertySchema);
+
 // Text index for search
 propertySchema.index({ title: "text", city: "text", state: "text" });
 
-const Property = mongoose.model("Property", propertySchema);
+const Property = mongoose.models.Property || mongoose.model("Property", propertySchema);
 export default Property;

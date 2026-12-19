@@ -1,0 +1,675 @@
+<% const isSvc = (typeof isService !== 'undefined' && isService); %>
+<% const baseRoute = isSvc ? ('/setup/services/' + experience._id) : ('/host/experience/' + experience._id); %>
+<% const aboutRoute = isSvc ? ('/setup/services/' + experience._id + '/host-experience') : ('/host/experience/' + experience._id + '/host'); %>
+<% const exitRoute = isSvc ? '/host/listings' : '/host/today'; %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add <%= isSvc ? 'a service' : 'an experience' %> title and description | StayNest <%= isSvc ? 'Services' : 'Experiences' %></title>
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark-sidebar: #0B1C14;
+            --bg-sidebar-panel: #121413;
+            --gold-accent: #D4AF6A;
+            --cream-bg: #FAF7F0;
+            --text-dark: #222222;
+            --text-muted: #717171;
+            --border-subtle: #DDDDDD;
+            --border-divider: #EBEBEB;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark-sidebar);
+            color: var(--text-dark);
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Left Sidebar Navigation ── */
+        .sidebar-icon-bar {
+            width: 80px;
+            height: 100vh;
+            background: var(--bg-dark-sidebar);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 0;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .sidebar-brand-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .sidebar-brand-logo:hover {
+            transform: scale(1.06);
+        }
+
+        .sidebar-steps-nav {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .step-avatar-btn {
+            background: transparent;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        .step-avatar-btn .avatar-ring-outer {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            transition: all 0.25s ease;
+        }
+
+        .step-avatar-btn .avatar-inner-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #DFF1E6;
+            color: #143528;
+            font-size: 19px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+        }
+
+        .step-squircle-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            color: rgba(255, 255, 255, 0.38);
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+        }
+
+        .step-squircle-btn:hover {
+            color: #FAF7F0;
+            background: rgba(255, 255, 255, 0.16);
+            transform: scale(1.05);
+        }
+
+        .step-squircle-btn.completed-map {
+            background: #FFFFFF;
+            color: #222222;
+            padding: 2px;
+            overflow: hidden;
+        }
+
+        .sidebar-mini-map-preview {
+            width: 100%;
+            height: 100%;
+            border-radius: 11px;
+            background: #CBE2D4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-mini-map-preview::before {
+            content: '';
+            position: absolute;
+            width: 45px;
+            height: 9px;
+            background: #FFFFFF;
+            transform: rotate(35deg);
+            opacity: 0.85;
+        }
+
+        .mini-map-pin {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #222222;
+            z-index: 2;
+        }
+
+        .step-squircle-btn.completed-photo {
+            padding: 0;
+            overflow: hidden;
+            background: #FFFFFF;
+        }
+
+        .sidebar-cover-thumb-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 13px;
+            display: block;
+        }
+
+        .step-squircle-btn.completed-itinerary {
+            padding: 0;
+            overflow: hidden;
+            background: #222222;
+            color: #FFFFFF;
+        }
+
+        .sidebar-itinerary-thumb-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 13px;
+            display: block;
+        }
+
+        /* Step 7 (ACTIVE): Title & Description - Bag / Briefcase Icon with White Ring */
+        .step-squircle-btn.active {
+            color: #FAF7F0;
+            background: rgba(255, 255, 255, 0.16);
+            box-shadow: 0 0 0 2px #FFFFFF;
+        }
+
+        .sidebar-bottom-action {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-sidebar-exit {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.5);
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-sidebar-exit:hover {
+            color: #FAF7F0;
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(1.05);
+        }
+
+        /* ── Main Canvas (White Floating Shell with Strict 3-Tier Layout) ── */
+        .main-stage-container {
+            flex-grow: 1;
+            height: calc(100vh - 24px);
+            margin: 12px 12px 12px 0;
+            background-color: #FFFFFF;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            animation: canvasEnter 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes canvasEnter {
+            from { opacity: 0; transform: scale(0.98) translateX(10px); }
+            to { opacity: 1; transform: scale(1) translateX(0); }
+        }
+
+        /* ── 1. FIXED TOP HEADER (Never scrolls) ── */
+        .canvas-header {
+            flex-shrink: 0;
+            height: 68px;
+            padding: 0 36px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            background: #FFFFFF;
+            position: relative;
+            z-index: 25;
+        }
+
+        .btn-header-back-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #F2EFE9;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #222222;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            z-index: 2;
+        }
+
+        .btn-header-back-circle:hover {
+            background: #E5E0D6;
+            transform: scale(1.06);
+        }
+
+        .btn-save-exit {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #222222;
+            padding: 8px 18px;
+            border-radius: 24px;
+            border: 1px solid transparent;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            z-index: 2;
+        }
+
+        .btn-save-exit:hover {
+            background: #F7F5F0;
+            border-color: #E2DBD0;
+        }
+
+        /* ── 2. SCROLLABLE MIDDLE CONTENT ── */
+        .canvas-scroll-content {
+            flex: 1 1 0;
+            min-height: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 24px 36px 40px 36px;
+            position: relative;
+            scroll-behavior: smooth;
+        }
+
+        .canvas-scroll-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .canvas-scroll-content::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.12);
+            border-radius: 4px;
+        }
+
+        .canvas-scroll-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .intro-stage-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 640px;
+            margin: 0 auto;
+            padding-top: 24px;
+        }
+
+        /* ── Floating Tilted Illustration Card (1:1 Screenshot match) ── */
+        .tilted-card-container {
+            position: relative;
+            transform: rotate(3.5deg);
+            margin-bottom: 36px;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .tilted-card-container:hover {
+            transform: rotate(0deg) scale(1.02);
+        }
+
+        .floating-preview-card {
+            width: 230px;
+            background: #FFFFFF;
+            border-radius: 24px;
+            padding: 12px 12px 24px 12px;
+            box-shadow: 0 20px 48px rgba(0, 0, 0, 0.08), 0 2px 12px rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            position: relative;
+        }
+
+        .preview-cover-photo {
+            width: 100%;
+            height: 136px;
+            border-radius: 16px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .preview-host-badge {
+            position: absolute;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            top: 148px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #DFF1E6;
+            color: #143528;
+            font-size: 17px;
+            font-weight: 700;
+            border: 3px solid #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+            text-transform: uppercase;
+        }
+
+        .preview-skeleton-bars {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 28px;
+            gap: 8px;
+        }
+
+        .skeleton-bar-title {
+            width: 144px;
+            height: 10px;
+            background: #EBEBEB;
+            border-radius: 5px;
+        }
+
+        .skeleton-bar-desc {
+            width: 90px;
+            height: 10px;
+            background: #EBEBEB;
+            border-radius: 5px;
+        }
+
+        /* ── Typography (Matching Screenshot 100%) ── */
+        .intro-heading {
+            font-size: 40px;
+            font-weight: 700;
+            color: #222222;
+            text-align: center;
+            letter-spacing: -0.025em;
+            line-height: 1.15;
+            max-width: 580px;
+            margin: 0 auto;
+        }
+
+        .intro-subheading {
+            font-size: 18px;
+            font-weight: 400;
+            color: #222222;
+            text-align: center;
+            max-width: 520px;
+            line-height: 1.45;
+            margin-top: 18px;
+        }
+
+        /* ── 3. FIXED BOTTOM FOOTER (Differentiated with crisp horizontal divider) ── */
+        .canvas-footer {
+            flex-shrink: 0;
+            height: 78px;
+            padding: 0 36px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            width: 100%;
+            background: #FFFFFF;
+            border-top: 1px solid var(--border-divider);
+            position: relative;
+            z-index: 20;
+        }
+
+        .btn-footer-next {
+            height: 48px;
+            padding: 0 36px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #222222;
+            color: #FFFFFF;
+        }
+
+        .btn-footer-next:hover {
+            background: #000000;
+            transform: scale(1.02);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar-icon-bar {
+                display: none;
+            }
+            .main-stage-container {
+                margin: 0;
+                height: 100vh;
+                border-radius: 0;
+            }
+            .intro-heading {
+                font-size: 30px;
+            }
+            .intro-subheading {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── Left Sidebar Navigation ── -->
+    <aside class="sidebar-icon-bar" aria-label="Experience Onboarding Navigation">
+        <!-- StayNest Logo Mark -->
+        <a href="/host" class="sidebar-brand-logo" aria-label="StayNest Dashboard">
+            <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M17 5L5 15V27C5 27.5523 5.44772 28 6 28H13V20H21V28H28C28.5523 28 29 27.5523 29 27V15L17 5Z" stroke="#FAF7F0" stroke-width="2.2" stroke-linejoin="round"/>
+                <circle cx="17" cy="14" r="2.5" fill="#D4AF6A"/>
+            </svg>
+        </a>
+
+        <!-- Main Process Step Icons -->
+        <nav class="sidebar-steps-nav" aria-label="Setup Steps">
+            <!-- 1. Profile / About you (COMPLETED) -->
+            <a href="<%= aboutRoute %>" class="step-avatar-btn" data-tooltip="About you">
+                <div class="avatar-ring-outer">
+                    <div class="avatar-inner-circle">
+                        <%= (user && user.name) ? user.name.trim().charAt(0).toUpperCase() : 'L' %>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 2. Location / Venue (COMPLETED - Mini Map Thumbnail) -->
+            <a href="<%= baseRoute %>/location" class="step-squircle-btn completed-map" data-tooltip="Location">
+                <div class="sidebar-mini-map-preview">
+                    <div class="mini-map-pin"></div>
+                </div>
+            </a>
+
+            <!-- 3. Photos (COMPLETED - Cover Photo Thumbnail) -->
+            <a href="<%= baseRoute %>/photos" class="step-squircle-btn completed-photo" data-tooltip="Photos">
+                <% if (experience.photos && experience.photos.length > 0) { %>
+                    <img src="<%= experience.photos[0] %>" alt="Cover photo" class="sidebar-cover-thumb-img">
+                <% } else { %>
+                    <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=80&q=80" alt="Cover photo" class="sidebar-cover-thumb-img">
+                <% } %>
+            </a>
+
+            <!-- 4. Story & Itinerary / Service Offerings (COMPLETED) -->
+            <% const itinArr = (experience.itinerary && experience.itinerary.length > 0) ? experience.itinerary : (experience.offerings || []); %>
+            <a href="<%= baseRoute %>/agenda" class="step-squircle-btn completed-itinerary" data-tooltip="<%= isSvc ? 'Service Offerings' : 'Story & Itinerary' %>">
+                <% if (itinArr && itinArr.length > 0 && itinArr[0].photo) { %>
+                    <img src="<%= itinArr[0].photo %>" alt="Offerings thumbnail" class="sidebar-itinerary-thumb-img">
+                <% } else { %>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                <% } %>
+            </a>
+
+            <% if (!isSvc) { %>
+            <!-- 5. Pricing & Availability (COMPLETED - Squircle) -->
+            <a href="<%= baseRoute %>/discounts" class="step-squircle-btn" data-tooltip="Pricing & Group Size">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M14.8 9A2 2 0 0 0 13 8h-2a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4h-2a2 2 0 0 1-1.8-1"></path>
+                    <path d="M12 6v2m0 8v2"></path>
+                </svg>
+            </a>
+            <% } %>
+
+            <!-- 6. Details / Legal Checklist (COMPLETED - Squircle) -->
+            <a href="<%= baseRoute %>/legal_questions" class="step-squircle-btn" data-tooltip="<%= isSvc ? 'Requirements' : 'Details & Legal Questions' %>">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                </svg>
+            </a>
+
+            <!-- 7. Title & Description (ACTIVE) -->
+            <button type="button" class="step-squircle-btn active" data-tooltip="Title & Description">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="7" width="20" height="14" rx="3"></rect>
+                    <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>
+                    <line x1="12" y1="12" x2="12" y2="12.01" stroke-width="3"></line>
+                </svg>
+            </button>
+        </nav>
+
+        <!-- Exit / Back button -->
+        <div class="sidebar-bottom-action">
+            <a href="<%= exitRoute %>" class="btn-sidebar-exit" aria-label="Exit setup">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" y1="12" x2="16" y2="12"></line>
+                    <polyline points="11 7 16 12 11 17"></polyline>
+                    <line x1="20" y1="4" x2="20" y2="20"></line>
+                </svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ── Main Canvas (White Floating Shell with Strict 3-Tier Layout) ── -->
+    <main class="main-stage-container">
+        <!-- 1. FIXED TOP HEADER BAR -->
+        <header class="canvas-header">
+            <a href="<%= baseRoute %>/legal_questions" class="btn-header-back-circle" aria-label="Go Back to Legal Questions">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+            </a>
+
+            <!-- Clean center header matching screenshot -->
+            <div></div>
+
+            <button type="button" onclick="handleSaveAndExit()" class="btn-save-exit">
+                Save and exit
+            </button>
+        </header>
+
+        <!-- Form Wrapping Middle and Bottom -->
+        <form id="experience-description-form" action="<%= baseRoute %>/description" method="POST" style="display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; overflow: hidden; position: relative;">
+            
+            <!-- 2. SCROLLABLE MIDDLE CONTENT -->
+            <%
+                const fallbackCategoryImgs = {
+                    'Art and design': 'https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=600&q=80',
+                    'Food and drink': 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=600&q=80',
+                    'Fitness and wellness': 'https://images.unsplash.com/photo-1545205597-3d9d02c29597?auto=format&fit=crop&w=600&q=80',
+                    'History and culture': 'https://images.unsplash.com/photo-1518684079-3c830dcef090?auto=format&fit=crop&w=600&q=80',
+                    'Nature and outdoors': 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80',
+                    'Catering': 'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=600&q=80',
+                    'Chef': 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=600&q=80',
+                    'Hairstyling': 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=600&q=80',
+                    'Make-up': 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=600&q=80',
+                    'Massage': 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=600&q=80',
+                    'Personal training': 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&w=600&q=80',
+                    'Photography': 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=600&q=80',
+                    'Prepared meals': 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80',
+                    'Spa treatments': 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=600&q=80',
+                };
+                const introImg = (experience.photos && experience.photos.length > 0) ? experience.photos[0] : (fallbackCategoryImgs[experience.category] || fallbackCategoryImgs['Art and design']);
+            %>
+            <div class="canvas-scroll-content">
+                <div class="intro-stage-wrapper">
+                    
+                    <!-- Floating Tilted Illustration Card -->
+                    <div class="tilted-card-container">
+                        <div class="floating-preview-card">
+                            <img src="<%= introImg %>" alt="Cover preview" class="preview-cover-photo">
+                            
+                            <div class="preview-host-badge">
+                                <%= (user && user.name) ? user.name.trim().charAt(0).toUpperCase() : 'L' %>
+                            </div>
+
+                            <div class="preview-skeleton-bars">
+                                <div class="skeleton-bar-title"></div>
+                                <div class="skeleton-bar-desc"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Typography matching Screenshots 100% -->
+                    <h1 class="intro-heading">
+                        <%= isSvc ? 'Add a service title and description' : 'Add an experience title and description' %>
+                    </h1>
+
+                    <p class="intro-subheading">
+                        We’ll share some options to get you started – then you’ll choose one and make it your own.
+                    </p>
+
+                </div>
+            </div>
+
+            <!-- 3. FIXED BOTTOM FOOTER (Differentiated with crisp horizontal divider) -->
+            <footer class="canvas-footer">
+                <button type="submit" id="btn-footer-next" class="btn-footer-next">
+                    Next
+                </button>
+            </footer>
+        </form>
+    </main>
+
+    <script>
+        async function handleSaveAndExit() {
+            try {
+                await fetch('<%= baseRoute %>/description', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+            } catch (e) {}
+            window.location.href = '<%= exitRoute %>';
+        }
+    </script>
+</body>
+</html>

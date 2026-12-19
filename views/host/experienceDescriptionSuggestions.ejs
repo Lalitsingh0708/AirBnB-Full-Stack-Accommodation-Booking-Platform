@@ -1,0 +1,1567 @@
+<% const isSvc = (typeof isService !== 'undefined' && isService); %>
+<% const baseRoute = isSvc ? ('/setup/services/' + experience._id) : ('/host/experience/' + experience._id); %>
+<% const aboutRoute = isSvc ? ('/setup/services/' + experience._id + '/host-experience') : ('/host/experience/' + experience._id + '/host'); %>
+<% const exitRoute = isSvc ? '/host/listings' : '/host/today'; %>
+<% const stepDisplay = isSvc ? 'Step 6 of 6' : 'Step 7 of 7'; %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= isSvc ? 'Service' : 'Experience' %> <%= stepDisplay %> | StayNest <%= isSvc ? 'Services' : 'Experiences' %></title>
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark-sidebar: #0B1C14;
+            --bg-sidebar-panel: #121413;
+            --gold-accent: #D4AF6A;
+            --cream-bg: #FAF7F0;
+            --text-dark: #222222;
+            --text-muted: #717171;
+            --text-faded: #8E8E8E;
+            --border-subtle: #DDDDDD;
+            --border-divider: #EBEBEB;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark-sidebar);
+            color: var(--text-dark);
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Left Sidebar Navigation ── */
+        .sidebar-icon-bar {
+            width: 80px;
+            height: 100vh;
+            background: var(--bg-dark-sidebar);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 0;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .sidebar-brand-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .sidebar-brand-logo:hover {
+            transform: scale(1.06);
+        }
+
+        .sidebar-steps-nav {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .step-avatar-btn {
+            background: transparent;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        .step-avatar-btn .avatar-ring-outer {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            transition: all 0.25s ease;
+        }
+
+        .step-avatar-btn .avatar-inner-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #DFF1E6;
+            color: #143528;
+            font-size: 19px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+        }
+
+        .step-squircle-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            color: rgba(255, 255, 255, 0.38);
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+        }
+
+        .step-squircle-btn:hover {
+            color: #FAF7F0;
+            background: rgba(255, 255, 255, 0.16);
+            transform: scale(1.05);
+        }
+
+        .step-squircle-btn.completed-map {
+            background: #FFFFFF;
+            color: #222222;
+            padding: 2px;
+            overflow: hidden;
+        }
+
+        .sidebar-mini-map-preview {
+            width: 100%;
+            height: 100%;
+            border-radius: 11px;
+            background: #CBE2D4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-mini-map-preview::before {
+            content: '';
+            position: absolute;
+            width: 45px;
+            height: 9px;
+            background: #FFFFFF;
+            transform: rotate(35deg);
+            opacity: 0.85;
+        }
+
+        .mini-map-pin {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #222222;
+            z-index: 2;
+        }
+
+        .step-squircle-btn.completed-photo {
+            padding: 0;
+            overflow: hidden;
+            background: #FFFFFF;
+        }
+
+        .sidebar-cover-thumb-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 13px;
+            display: block;
+        }
+
+        .step-squircle-btn.completed-itinerary {
+            padding: 0;
+            overflow: hidden;
+            background: #222222;
+            color: #FFFFFF;
+        }
+
+        .sidebar-itinerary-thumb-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 13px;
+            display: block;
+        }
+
+        /* Step 7 (ACTIVE): Title & Description - Bag / Briefcase Icon with White Ring */
+        .step-squircle-btn.active {
+            color: #FAF7F0;
+            background: rgba(255, 255, 255, 0.16);
+            box-shadow: 0 0 0 2px #FFFFFF;
+        }
+
+        .sidebar-bottom-action {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-sidebar-exit {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.5);
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-sidebar-exit:hover {
+            color: #FAF7F0;
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(1.05);
+        }
+
+        /* ── Main Canvas (White Floating Shell with Strict 3-Tier Layout) ── */
+        .main-stage-container {
+            flex-grow: 1;
+            height: calc(100vh - 24px);
+            margin: 12px 12px 12px 0;
+            background-color: #FFFFFF;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            animation: canvasEnter 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes canvasEnter {
+            from { opacity: 0; transform: scale(0.98) translateX(10px); }
+            to { opacity: 1; transform: scale(1) translateX(0); }
+        }
+
+        /* ── 1. FIXED TOP HEADER (Never scrolls) ── */
+        .canvas-header {
+            flex-shrink: 0;
+            height: 68px;
+            padding: 0 36px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            background: #FFFFFF;
+            position: relative;
+            z-index: 25;
+        }
+
+        .btn-header-back-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #F2EFE9;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #222222;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            z-index: 2;
+        }
+
+        .btn-header-back-circle:hover {
+            background: #E5E0D6;
+            transform: scale(1.06);
+        }
+
+        .header-center-title {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 15px;
+            font-weight: 700;
+            color: #222222;
+            letter-spacing: -0.01em;
+            pointer-events: none;
+        }
+
+        .header-center-title .step-muted {
+            font-weight: 500;
+            color: #717171;
+            margin-left: 4px;
+        }
+
+        .btn-save-exit {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #222222;
+            padding: 8px 18px;
+            border-radius: 24px;
+            border: 1px solid transparent;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            z-index: 2;
+        }
+
+        .btn-save-exit:hover {
+            background: #F7F5F0;
+            border-color: #E2DBD0;
+        }
+
+        /* ── 2. SCROLLABLE MIDDLE CONTENT ── */
+        .canvas-scroll-content {
+            flex: 1 1 0;
+            min-height: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 20px 36px 32px 36px;
+            position: relative;
+            scroll-behavior: smooth;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .canvas-scroll-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .canvas-scroll-content::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.12);
+            border-radius: 4px;
+        }
+
+        .canvas-scroll-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        /* ── PHASE 1: LOADING SKELETON STATE ── */
+        .phase-loading-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 680px;
+            margin: auto 0;
+            transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .phase-loading-container.hide {
+            opacity: 0;
+            transform: scale(0.92) translateY(-10px);
+            pointer-events: none;
+            position: absolute;
+            visibility: hidden;
+        }
+
+        .loading-heading {
+            font-size: 38px;
+            font-weight: 700;
+            color: #222222;
+            text-align: center;
+            letter-spacing: -0.025em;
+            line-height: 1.2;
+            margin-bottom: 38px;
+        }
+
+        .loading-card-wrap {
+            position: relative;
+            display: flex;
+            justify-content: center;
+        }
+
+        .loading-card {
+            width: 250px;
+            background: #FFFFFF;
+            border-radius: 24px;
+            padding: 12px 12px 28px 12px;
+            box-shadow: 0 16px 44px rgba(0, 0, 0, 0.08), 0 2px 12px rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            position: relative;
+        }
+
+        .card-cover-photo {
+            width: 100%;
+            height: 148px;
+            border-radius: 18px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .card-host-avatar {
+            position: absolute;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            top: 160px;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #DFF1E6;
+            color: #143528;
+            font-size: 18px;
+            font-weight: 700;
+            border: 3px solid #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+            text-transform: uppercase;
+            z-index: 5;
+        }
+
+        .shimmer-bars-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 30px;
+            gap: 10px;
+        }
+
+        .shimmer-line {
+            height: 12px;
+            border-radius: 6px;
+            background: linear-gradient(90deg, #EBEBEB 25%, #F7F7F7 50%, #EBEBEB 75%);
+            background-size: 200% 100%;
+            animation: shimmerPulse 1.5s infinite linear;
+        }
+
+        .shimmer-line.title {
+            width: 160px;
+        }
+
+        .shimmer-line.desc {
+            width: 105px;
+        }
+
+        @keyframes shimmerPulse {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* ── PHASE 2: 3 OPTIONS SELECTION STATE ── */
+        .phase-options-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 1080px;
+            margin: auto 0;
+            opacity: 0;
+            transform: scale(0.95) translateY(12px);
+            pointer-events: none;
+            position: absolute;
+            visibility: hidden;
+            transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .phase-options-container.active {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: auto;
+            position: relative;
+            visibility: visible;
+        }
+
+        .options-heading {
+            font-size: 38px;
+            font-weight: 700;
+            color: #222222;
+            text-align: center;
+            letter-spacing: -0.025em;
+            line-height: 1.2;
+            margin-bottom: 30px;
+        }
+
+        .options-cards-grid {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 24px;
+            width: 100%;
+        }
+
+        /* Individual Option Card */
+        .option-card-wrapper {
+            flex: 1 1 0;
+            max-width: 320px;
+            min-width: 250px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .option-card {
+            width: 100%;
+            background: #FFFFFF;
+            border-radius: 24px;
+            padding: 12px 14px 26px 14px;
+            position: relative;
+            cursor: pointer;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+            border: 2px solid transparent;
+            transition: all 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+            user-select: none;
+        }
+
+        /* Default / Unselected Card State */
+        .option-card:not(.selected) {
+            opacity: 0.68;
+            transform: scale(0.97);
+        }
+
+        .option-card:not(.selected):hover {
+            opacity: 0.88;
+            transform: scale(0.985);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        .option-card:not(.selected) .opt-title {
+            color: var(--text-faded);
+        }
+
+        .option-card:not(.selected) .opt-desc {
+            color: #A0A0A0;
+        }
+
+        /* Selected Card State (Middle by Default) */
+        .option-card.selected {
+            opacity: 1;
+            transform: scale(1.02);
+            box-shadow: 0 16px 42px rgba(0, 0, 0, 0.12), 0 2px 10px rgba(0, 0, 0, 0.04);
+            border-color: #222222;
+        }
+
+        .option-card.selected .opt-title {
+            color: #222222;
+        }
+
+        .option-card.selected .opt-desc {
+            color: #555555;
+        }
+
+        .opt-photo {
+            width: 100%;
+            height: 136px;
+            border-radius: 18px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .opt-host-avatar {
+            position: absolute;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            top: 148px;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #DFF1E6;
+            color: #143528;
+            font-size: 16px;
+            font-weight: 700;
+            border: 3px solid #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+            text-transform: uppercase;
+            z-index: 5;
+        }
+
+        .opt-content-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-top: 24px;
+            padding: 0 6px;
+        }
+
+        .opt-title {
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.25;
+            letter-spacing: -0.015em;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.25s ease;
+        }
+
+        .opt-desc {
+            font-size: 13.5px;
+            font-weight: 400;
+            line-height: 1.48;
+            margin-top: 10px;
+            min-height: 64px;
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            transition: color 0.25s ease;
+        }
+
+        /* Edit pill button below selected card */
+        .card-edit-slot {
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 14px;
+            width: 100%;
+        }
+
+        .btn-edit-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 24px;
+            border-radius: 24px;
+            border: 1px solid #DDDDDD;
+            background: #FFFFFF;
+            color: #222222;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            animation: fadeInPill 0.3s ease forwards;
+        }
+
+        @keyframes fadeInPill {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-edit-pill:hover {
+            border-color: #222222;
+            background: #F7F7F7;
+            transform: scale(1.04);
+        }
+
+        /* ── 3. FIXED BOTTOM FOOTER (Differentiated with crisp horizontal divider) ── */
+        .canvas-footer {
+            flex-shrink: 0;
+            height: 78px;
+            padding: 0 36px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            width: 100%;
+            background: #FFFFFF;
+            border-top: 1px solid var(--border-divider);
+            position: relative;
+            z-index: 20;
+        }
+
+        .btn-footer-next {
+            height: 48px;
+            padding: 0 36px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            background: #222222;
+            color: #FFFFFF;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(6px);
+        }
+
+        .btn-footer-next.show {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        .btn-footer-next:hover {
+            background: #000000;
+            transform: scale(1.02);
+        }
+
+        /* ── Modal for Editing Selected Title & Description ── */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-sheet {
+            width: 90%;
+            max-width: 560px;
+            background: #FFFFFF;
+            border-radius: 20px;
+            padding: 28px 32px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+            transform: scale(0.94) translateY(12px);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .modal-overlay.open .modal-sheet {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header-row h3 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #222222;
+        }
+
+        .btn-modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: #F4F4F4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #222222;
+            transition: background 0.2s;
+        }
+
+        .btn-modal-close:hover {
+            background: #EBEBEB;
+        }
+
+        .form-field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-field-group label {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #222222;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .char-counter {
+            font-weight: 400;
+            color: #717171;
+            font-size: 12px;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #DDDDDD;
+            font-family: inherit;
+            font-size: 14.5px;
+            color: #222222;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .modal-input:focus {
+            border-color: #222222;
+            box-shadow: 0 0 0 1px #222222;
+        }
+
+        .modal-textarea {
+            width: 100%;
+            height: 120px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #DDDDDD;
+            font-family: inherit;
+            font-size: 14px;
+            color: #222222;
+            outline: none;
+            resize: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .modal-textarea:focus {
+            border-color: #222222;
+            box-shadow: 0 0 0 1px #222222;
+        }
+
+        .modal-actions-row {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .btn-modal-cancel {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 1px solid #DDDDDD;
+            background: #FFFFFF;
+            font-weight: 600;
+            font-size: 14px;
+            color: #222222;
+            cursor: pointer;
+        }
+
+        .btn-modal-cancel:hover {
+            background: #F7F7F7;
+        }
+
+        .btn-modal-save {
+            padding: 10px 24px;
+            border-radius: 8px;
+            border: none;
+            background: #222222;
+            font-weight: 600;
+            font-size: 14px;
+            color: #FFFFFF;
+            cursor: pointer;
+        }
+
+        .btn-modal-save:hover {
+            background: #000000;
+        }
+
+        /* ── Fullscreen Smooth Black Transition Overlay ── */
+        .page-fade-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #121212;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .page-fade-overlay.fade-out {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        @media (max-width: 900px) {
+            .options-cards-grid {
+                flex-direction: column;
+                align-items: center;
+            }
+            .option-card-wrapper {
+                max-width: 380px;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar-icon-bar {
+                display: none;
+            }
+            .main-stage-container {
+                margin: 0;
+                height: 100vh;
+                border-radius: 0;
+            }
+            .loading-heading, .options-heading {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── Left Sidebar Navigation ── -->
+    <aside class="sidebar-icon-bar" aria-label="Experience Onboarding Navigation">
+        <!-- StayNest Logo Mark -->
+        <a href="/host" class="sidebar-brand-logo" aria-label="StayNest Dashboard">
+            <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M17 5L5 15V27C5 27.5523 5.44772 28 6 28H13V20H21V28H28C28.5523 28 29 27.5523 29 27V15L17 5Z" stroke="#FAF7F0" stroke-width="2.2" stroke-linejoin="round"/>
+                <circle cx="17" cy="14" r="2.5" fill="#D4AF6A"/>
+            </svg>
+        </a>
+
+        <!-- Main Process Step Icons -->
+        <nav class="sidebar-steps-nav" aria-label="Setup Steps">
+            <!-- 1. Profile / About you (COMPLETED) -->
+            <a href="<%= aboutRoute %>" class="step-avatar-btn" data-tooltip="About you">
+                <div class="avatar-ring-outer">
+                    <div class="avatar-inner-circle">
+                        <%= (user && user.name) ? user.name.trim().charAt(0).toUpperCase() : 'L' %>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 2. Location / Venue (COMPLETED - Mini Map Thumbnail) -->
+            <a href="<%= baseRoute %>/location" class="step-squircle-btn completed-map" data-tooltip="Location">
+                <div class="sidebar-mini-map-preview">
+                    <div class="mini-map-pin"></div>
+                </div>
+            </a>
+
+            <!-- 3. Photos (COMPLETED - Cover Photo Thumbnail) -->
+            <a href="<%= baseRoute %>/photos" class="step-squircle-btn completed-photo" data-tooltip="Photos">
+                <% if (experience.photos && experience.photos.length > 0) { %>
+                    <img src="<%= experience.photos[0] %>" alt="Cover photo" class="sidebar-cover-thumb-img">
+                <% } else { %>
+                    <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=80&q=80" alt="Cover photo" class="sidebar-cover-thumb-img">
+                <% } %>
+            </a>
+
+            <!-- 4. Story & Itinerary / Service Offerings (COMPLETED) -->
+            <% const itinArr = (experience.itinerary && experience.itinerary.length > 0) ? experience.itinerary : (experience.offerings || []); %>
+            <a href="<%= baseRoute %>/agenda" class="step-squircle-btn completed-itinerary" data-tooltip="<%= isSvc ? 'Service Offerings' : 'Story & Itinerary' %>">
+                <% if (itinArr && itinArr.length > 0 && itinArr[0].photo) { %>
+                    <img src="<%= itinArr[0].photo %>" alt="Offerings thumbnail" class="sidebar-itinerary-thumb-img">
+                <% } else { %>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                <% } %>
+            </a>
+
+            <% if (!isSvc) { %>
+            <!-- 5. Pricing & Availability (COMPLETED - Squircle) -->
+            <a href="<%= baseRoute %>/discounts" class="step-squircle-btn" data-tooltip="Pricing & Group Size">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M14.8 9A2 2 0 0 0 13 8h-2a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4h-2a2 2 0 0 1-1.8-1"></path>
+                    <path d="M12 6v2m0 8v2"></path>
+                </svg>
+            </a>
+            <% } %>
+
+            <!-- 6. Details / Legal Checklist (COMPLETED - Squircle) -->
+            <a href="<%= baseRoute %>/legal_questions" class="step-squircle-btn" data-tooltip="<%= isSvc ? 'Requirements' : 'Details & Legal Questions' %>">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                </svg>
+            </a>
+
+            <!-- 7. Title & Description (ACTIVE) -->
+            <button type="button" class="step-squircle-btn active" data-tooltip="Title & Description">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="7" width="20" height="14" rx="3"></rect>
+                    <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>
+                    <line x1="12" y1="12" x2="12" y2="12.01" stroke-width="3"></line>
+                </svg>
+            </button>
+        </nav>
+
+        <!-- Exit / Back button -->
+        <div class="sidebar-bottom-action">
+            <a href="<%= exitRoute %>" class="btn-sidebar-exit" aria-label="Exit setup">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" y1="12" x2="16" y2="12"></line>
+                    <polyline points="11 7 16 12 11 17"></polyline>
+                    <line x1="20" y1="4" x2="20" y2="20"></line>
+                </svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ── Main Canvas (White Floating Shell with Strict 3-Tier Layout) ── -->
+    <main class="main-stage-container">
+        <!-- 1. FIXED TOP HEADER BAR -->
+        <header class="canvas-header">
+            <a href="<%= baseRoute %>/description" class="btn-header-back-circle" aria-label="Go Back to Title & Description Intro">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+            </a>
+
+            <!-- Center Title -->
+            <div class="header-center-title">
+                <%= isSvc ? 'Service' : 'Experience' %> <span class="step-muted"><%= stepDisplay %></span>
+            </div>
+
+            <button type="button" onclick="handleSaveAndExit()" class="btn-save-exit">
+                Save and exit
+            </button>
+        </header>
+
+        <!-- Form Wrapping Middle and Bottom -->
+        <%
+            // Dynamic Pre-Built Category Suggestions Dictionary (Experiences + Services)
+            const categorySuggestions = {
+                "Art and design": {
+                    fallbackImg: "https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=600&q=80",
+                    card1: {
+                        title: "Shape unique art with an art mentor",
+                        desc: "Explore specialized creative techniques and dive into hands-on art practice with guidance from a dedicated mentor."
+                    },
+                    card2: {
+                        title: "Sketch abstract art with an art guide",
+                        desc: "Join a local art guide for hands-on sketching and creative exploration in a small collaborative session."
+                    },
+                    card3: {
+                        title: "Refine creative skills with an art coach",
+                        desc: "Concentrate on detailed artwork, master new creative tools, and express your artistic vision under step-by-step guidance."
+                    }
+                },
+                "Food and drink": {
+                    fallbackImg: "https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=600&q=80",
+                    card1: {
+                        title: "Cook authentic dishes with a local chef",
+                        desc: "Discover time-honored regional recipes and master culinary techniques step-by-step using the freshest local ingredients."
+                    },
+                    card2: {
+                        title: "Taste and prepare traditional flavours with a culinary guide",
+                        desc: "Join an immersive gastronomic session exploring authentic spices, local heritage dishes, and home-style cooking secrets."
+                    },
+                    card3: {
+                        title: "Master artisan cooking and baking with a food coach",
+                        desc: "Learn secret kitchen techniques and craft exquisite dishes in an interactive, hands-on cooking masterclass."
+                    }
+                },
+                "Fitness and wellness": {
+                    fallbackImg: "https://images.unsplash.com/photo-1545205597-3d9d02c29597?auto=format&fit=crop&w=600&q=80",
+                    card1: {
+                        title: "Rejuvenate mind and body with a yoga mentor",
+                        desc: "Practice restorative yoga postures, breathwork, and deep relaxation in a tranquil, supportive atmosphere."
+                    },
+                    card2: {
+                        title: "Energize your wellness journey with a fitness coach",
+                        desc: "Experience guided workouts and mindfulness practices designed to build stamina, balance, and inner peace."
+                    },
+                    card3: {
+                        title: "Master mindful breathing and movement with a wellness guide",
+                        desc: "Deepen your daily routine with personalised body alignment, meditation, and stress-release techniques."
+                    }
+                },
+                "Nature and outdoors": {
+                    fallbackImg: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80",
+                    card1: {
+                        title: "Explore scenic trails with an outdoor guide",
+                        desc: "Trek through stunning natural landscapes, discover panoramic viewpoints, and immerse yourself in the great outdoors."
+                    },
+                    card2: {
+                        title: "Hike hidden wilderness paths with a local nature mentor",
+                        desc: "Embark on an outdoor journey exploring native flora, scenic mountain ridges, and untouched wilderness pathways."
+                    },
+                    card3: {
+                        title: "Master outdoor trekking and survival with an expedition coach",
+                        desc: "Learn trail navigation, outdoor skills, and experience rugged natural beauty with an experienced guide."
+                    }
+                },
+                "History and culture": {
+                    fallbackImg: "https://images.unsplash.com/photo-1518684079-3c830dcef090?auto=format&fit=crop&w=600&q=80",
+                    card1: {
+                        title: "Uncover historic city secrets with a heritage storyteller",
+                        desc: "Walk through ancient streets, discover forgotten legends, and witness living history through a passionate local storyteller."
+                    },
+                    card2: {
+                        title: "Explore iconic landmarks and culture with an insider guide",
+                        desc: "Gain exclusive historical insights, visit timeless monuments, and experience local culture through deep historical narratives."
+                    },
+                    card3: {
+                        title: "Journey through rich cultural traditions with a local historian",
+                        desc: "Delve into cultural heritage, architectural marvels, and authentic local customs on an immersive historical walk."
+                    }
+                },
+                "Catering": {
+                    fallbackImg: "https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=600&q=80",
+                    card1: {
+                        title: "Bespoke event catering for unforgettable gatherings",
+                        desc: "Full-service artisanal menus crafted fresh with seasonal ingredients, custom presentation, and seamless table setup."
+                    },
+                    card2: {
+                        title: "Curated feast and platter catering at your venue",
+                        desc: "Delight your guests with multi-course gourmet spreads, handcrafted appetisers, and dedicated service staff."
+                    },
+                    card3: {
+                        title: "Boutique celebration catering tailored to your taste",
+                        desc: "From intimate dinners to festive parties, enjoy custom dietary options and restaurant-quality flavours delivered fresh."
+                    }
+                },
+                "Chef": {
+                    fallbackImg: "https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=600&q=80",
+                    card1: {
+                        title: "Private chef tasting menu in your own kitchen",
+                        desc: "Relax while an experienced private chef sources fresh local produce, cooks multi-course dishes, and handles full clean-up."
+                    },
+                    card2: {
+                        title: "Bespoke fine dining experience by a personal chef",
+                        desc: "Enjoy personalised regional or contemporary gourmet courses plated fresh right at your dining table."
+                    },
+                    card3: {
+                        title: "Elevated home dinner prepared by a seasoned chef",
+                        desc: "Customised to your preferences and dietary needs, bringing restaurant craft directly to your stay."
+                    }
+                },
+                "Hairstyling": {
+                    fallbackImg: "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=600&q=80",
+                    card1: {
+                        title: "Precision hairstyling & blowouts wherever you stay",
+                        desc: "Studio-quality styling, updos, and textured waves crafted with salon-grade tools and nourishing products."
+                    },
+                    card2: {
+                        title: "Event-ready hairstyling by a dedicated stylist",
+                        desc: "Look effortless for weddings, shoots, or evenings out with tailored styling designed to last all day."
+                    },
+                    card3: {
+                        title: "Bespoke hair styling & care session",
+                        desc: "Receive personalised hair styling, silk-press or curls, and expert finishing touches in complete comfort."
+                    }
+                },
+                "Make-up": {
+                    fallbackImg: "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=600&q=80",
+                    card1: {
+                        title: "Editorial & event make-up artistry on location",
+                        desc: "Flawless, skin-first glam tailored to your features using luxury, hygienic, long-wear cosmetics."
+                    },
+                    card2: {
+                        title: "Soft glam or bridal make-up by a pro artist",
+                        desc: "Look radiant on camera and in person with custom colour matching, contouring, and luminous finishing."
+                    },
+                    card3: {
+                        title: "Signature beauty make-up transformation",
+                        desc: "Relax with a personalised consultation and red-carpet finish crafted right at your accommodation or studio."
+                    }
+                },
+                "Massage": {
+                    fallbackImg: "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=600&q=80",
+                    card1: {
+                        title: "Restorative deep tissue & relaxation massage",
+                        desc: "Melt away travel tension with tailored pressure, warm aromatic oils, and calming techniques in a serene setup."
+                    },
+                    card2: {
+                        title: "Holistic therapeutic massage at your space",
+                        desc: "Unwind with Swedish, sports, or aromatherapy bodywork brought right to your room with a plush portable table."
+                    },
+                    card3: {
+                        title: "Calming full-body massage for pure renewal",
+                        desc: "Experience targeted muscle relief and deep stress release customised around your comfort and wellness goals."
+                    }
+                },
+                "Personal training": {
+                    fallbackImg: "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&w=600&q=80",
+                    card1: {
+                        title: "1-on-1 strength, mobility & conditioning coaching",
+                        desc: "Stay on track while travelling with structured, goal-focused workouts tailored to your fitness level and space."
+                    },
+                    card2: {
+                        title: "High-energy private fitness & functional training",
+                        desc: "Build endurance, posture, and core strength with portable resistance gear and real-time form coaching."
+                    },
+                    card3: {
+                        title: "Custom personal training & recovery session",
+                        desc: "Targeted training combining HIIT, bodyweight conditioning, and guided stretching for measurable results."
+                    }
+                },
+                "Photography": {
+                    fallbackImg: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=600&q=80",
+                    card1: {
+                        title: "Candid portrait & lifestyle photoshoot on location",
+                        desc: "Capture golden-hour memories across scenic spots with relaxed posing guidance and professionally edited high-res photos."
+                    },
+                    card2: {
+                        title: "Editorial photography session with fast gallery delivery",
+                        desc: "Storytelling portraits for solo travellers, couples, and families delivered in a curated online gallery."
+                    },
+                    card3: {
+                        title: "Signature local photo shoot & visual storytelling",
+                        desc: "Natural lighting, iconic backdrops, and magazine-worthy portraits edited and delivered within days."
+                    }
+                },
+                "Prepared meals": {
+                    fallbackImg: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80",
+                    card1: {
+                        title: "Wholesome chef-prepared weekly meals delivered fresh",
+                        desc: "Chef-crafted, balanced dishes packaged neatly for effortless heating, tailored to your nutrition and taste."
+                    },
+                    card2: {
+                        title: "Ready-to-enjoy gourmet meal boxes for your stay",
+                        desc: "Skip grocery runs with freshly cooked breakfasts, lunches, or dinners curated from local seasonal produce."
+                    },
+                    card3: {
+                        title: "Artisanal prepared meals tailored to your diet",
+                        desc: "Home-style and gourmet meal packs prepared daily with fresh herbs, balanced macros, and clear reheating notes."
+                    }
+                },
+                "Spa treatments": {
+                    fallbackImg: "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=600&q=80",
+                    card1: {
+                        title: "Luxury botanical facial & ritual spa treatment",
+                        desc: "Indulge in exfoliation, soothing steam, nourishing serums, and tranquil facial sculpting at your sanctuary."
+                    },
+                    card2: {
+                        title: "Private sanctuary spa & holistic skin renewal",
+                        desc: "Revitalise tired skin and soothe your senses with spa-grade botanicals, wraps, and aromatherapy rituals."
+                    },
+                    card3: {
+                        title: "Signature holistic spa & wellness escape",
+                        desc: "A calming multi-step treatment designed to restore radiance, hydration, and complete relaxation."
+                    }
+                }
+            };
+
+            const defaultFallbackKey = isSvc ? "Chef" : "Art and design";
+            const selectedCat = (experience && experience.category && categorySuggestions[experience.category]) ? experience.category : defaultFallbackKey;
+            const catData = categorySuggestions[selectedCat];
+            const defaultCoverImg = (experience.photos && experience.photos.length > 0) ? experience.photos[0] : catData.fallbackImg;
+
+            const opt1_title = catData.card1.title;
+            const opt1_desc = catData.card1.desc;
+
+            const opt2_title = (experience.title && experience.title.trim()) ? experience.title : catData.card2.title;
+            const opt2_desc = (experience.description && experience.description.trim()) ? experience.description : catData.card2.desc;
+
+            const opt3_title = catData.card3.title;
+            const opt3_desc = catData.card3.desc;
+        %>
+        <form id="experience-suggestions-form" action="<%= baseRoute %>/description_suggestions" method="POST" style="display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; overflow: hidden; position: relative;">
+            
+            <!-- Hidden inputs submitted on Next -->
+            <input type="hidden" name="title" id="form-selected-title" value="<%= opt2_title %>">
+            <input type="hidden" name="description" id="form-selected-description" value="<%= opt2_desc %>">
+
+            <!-- 2. SCROLLABLE MIDDLE CONTENT -->
+            <div class="canvas-scroll-content">
+                
+                <!-- ── PHASE 1: LOADING SKELETON STATE ── -->
+                <div id="phase-loading" class="phase-loading-container">
+                    <h1 class="loading-heading">
+                        Creating titles and descriptions...
+                    </h1>
+
+                    <div class="loading-card-wrap">
+                        <div class="loading-card">
+                            <img src="<%= defaultCoverImg %>" alt="Cover preview" class="card-cover-photo">
+                            
+                            <div class="card-host-avatar">
+                                <%= (user && user.name) ? user.name.trim().charAt(0).toUpperCase() : 'L' %>
+                            </div>
+
+                            <div class="shimmer-bars-group">
+                                <div class="shimmer-line title"></div>
+                                <div class="shimmer-line desc"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── PHASE 2: 3 OPTIONS SELECTION STATE (Smoothly transitions in) ── -->
+                <div id="phase-options" class="phase-options-container">
+                    <h1 class="options-heading">
+                        Choose one and make it your own
+                    </h1>
+
+                    <div class="options-cards-grid">
+                        
+                        <!-- Option Card 1 (Left) -->
+                        <div class="option-card-wrapper" id="card-wrap-1">
+                            <div class="option-card" id="card-1" onclick="selectCard(1)">
+                                <img src="<%= defaultCoverImg %>" alt="Option 1 preview" class="opt-photo">
+
+                                <div class="opt-host-avatar">
+                                    <%= (user && user.name) ? user.name.trim().charAt(0).toUpperCase() : 'L' %>
+                                </div>
+
+                                <div class="opt-content-box">
+                                    <h3 class="opt-title" id="opt-title-1"><%= opt1_title %></h3>
+                                    <p class="opt-desc" id="opt-desc-1"><%= opt1_desc %></p>
+                                </div>
+                            </div>
+                            <div class="card-edit-slot" id="edit-slot-1"></div>
+                        </div>
+
+                        <!-- Option Card 2 (Middle - SELECTED BY DEFAULT) -->
+                        <div class="option-card-wrapper" id="card-wrap-2">
+                            <div class="option-card selected" id="card-2" onclick="selectCard(2)">
+                                <img src="<%= defaultCoverImg %>" alt="Option 2 preview" class="opt-photo">
+
+                                <div class="opt-host-avatar">
+                                    <%= (user && user.name) ? user.name.trim().charAt(0).toUpperCase() : 'L' %>
+                                </div>
+
+                                <div class="opt-content-box">
+                                    <h3 class="opt-title" id="opt-title-2"><%= opt2_title %></h3>
+                                    <p class="opt-desc" id="opt-desc-2"><%= opt2_desc %></p>
+                                </div>
+                            </div>
+                            <div class="card-edit-slot" id="edit-slot-2">
+                                <button type="button" class="btn-edit-pill" onclick="openEditModal()">
+                                    Edit
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Option Card 3 (Right) -->
+                        <div class="option-card-wrapper" id="card-wrap-3">
+                            <div class="option-card" id="card-3" onclick="selectCard(3)">
+                                <img src="<%= defaultCoverImg %>" alt="Option 3 preview" class="opt-photo">
+
+                                <div class="opt-host-avatar">
+                                    <%= (user && user.name) ? user.name.trim().charAt(0).toUpperCase() : 'L' %>
+                                </div>
+
+                                <div class="opt-content-box">
+                                    <h3 class="opt-title" id="opt-title-3"><%= opt3_title %></h3>
+                                    <p class="opt-desc" id="opt-desc-3"><%= opt3_desc %></p>
+                                </div>
+                            </div>
+                            <div class="card-edit-slot" id="edit-slot-3"></div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 3. FIXED BOTTOM FOOTER (Differentiated with crisp horizontal divider) -->
+            <footer class="canvas-footer">
+                <button type="submit" id="btn-footer-next" class="btn-footer-next">
+                    Next
+                </button>
+            </footer>
+        </form>
+    </main>
+
+    <!-- ── EDIT TITLE & DESCRIPTION MODAL ── -->
+    <div class="modal-overlay" id="edit-modal" onclick="handleOverlayClick(event)">
+        <div class="modal-sheet" onclick="event.stopPropagation()">
+            <div class="modal-header-row">
+                <h3>Edit title & description</h3>
+                <button type="button" class="btn-modal-close" onclick="closeEditModal()" aria-label="Close modal">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="form-field-group">
+                <label for="modal-input-title">
+                    Title
+                    <span class="char-counter" id="title-char-counter">0/100</span>
+                </label>
+                <input type="text" id="modal-input-title" class="modal-input" maxlength="100" placeholder="e.g. Sketch abstract art with an art guide">
+            </div>
+
+            <div class="form-field-group">
+                <label for="modal-input-desc">
+                    Description
+                    <span class="char-counter" id="desc-char-counter">0/2000</span>
+                </label>
+                <textarea id="modal-input-desc" class="modal-textarea" maxlength="2000" placeholder="Describe what makes this experience special..."></textarea>
+            </div>
+
+            <div class="modal-actions-row">
+                <button type="button" class="btn-modal-cancel" onclick="closeEditModal()">
+                    Cancel
+                </button>
+                <button type="button" class="btn-modal-save" onclick="saveEditedCard()">
+                    Save
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-fade-overlay" class="page-fade-overlay"></div>
+
+    <script>
+        // Smooth fade-out to black on Next submit
+        const suggestionsForm = document.getElementById('experience-suggestions-form');
+        const fadeOverlay = document.getElementById('page-fade-overlay');
+
+        if (suggestionsForm && fadeOverlay) {
+            suggestionsForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                fadeOverlay.classList.add('fade-out');
+                setTimeout(() => {
+                    suggestionsForm.submit();
+                }, 420);
+            });
+        }
+
+        // Store cards data
+        let selectedCardIndex = 2; // Middle card selected by default
+
+        const cardData = {
+            1: {
+                title: document.getElementById('opt-title-1').innerText.trim(),
+                desc: document.getElementById('opt-desc-1').innerText.trim()
+            },
+            2: {
+                title: document.getElementById('opt-title-2').innerText.trim(),
+                desc: document.getElementById('opt-desc-2').innerText.trim()
+            },
+            3: {
+                title: document.getElementById('opt-title-3').innerText.trim(),
+                desc: document.getElementById('opt-desc-3').innerText.trim()
+            }
+        };
+
+        // Phased Animation Transition (From Loading Skeleton to 3 Options)
+        window.addEventListener('DOMContentLoaded', () => {
+            const phaseLoading = document.getElementById('phase-loading');
+            const phaseOptions = document.getElementById('phase-options');
+            const nextBtn = document.getElementById('btn-footer-next');
+
+            // Wait 2.6 seconds, then smoothly transition
+            setTimeout(() => {
+                // Fade out loading skeleton
+                phaseLoading.classList.add('hide');
+
+                // Fade in 3 Options
+                setTimeout(() => {
+                    phaseOptions.classList.add('active');
+                    nextBtn.classList.add('show');
+                }, 300);
+            }, 2600);
+        });
+
+        // Select a Card
+        function selectCard(index) {
+            if (selectedCardIndex === index) return;
+
+            selectedCardIndex = index;
+
+            // Update card selected classes
+            for (let i = 1; i <= 3; i++) {
+                const card = document.getElementById(`card-${i}`);
+                const slot = document.getElementById(`edit-slot-${i}`);
+                
+                if (i === index) {
+                    card.classList.add('selected');
+                    slot.innerHTML = `
+                        <button type="button" class="btn-edit-pill" onclick="openEditModal()">
+                            Edit
+                        </button>
+                    `;
+                } else {
+                    card.classList.remove('selected');
+                    slot.innerHTML = '';
+                }
+            }
+
+            // Update hidden inputs
+            syncHiddenInputs();
+        }
+
+        function syncHiddenInputs() {
+            const current = cardData[selectedCardIndex];
+            document.getElementById('form-selected-title').value = current.title;
+            document.getElementById('form-selected-description').value = current.desc;
+        }
+
+        // Modal Controls
+        const editModal = document.getElementById('edit-modal');
+        const modalTitle = document.getElementById('modal-input-title');
+        const modalDesc = document.getElementById('modal-input-desc');
+        const titleCounter = document.getElementById('title-char-counter');
+        const descCounter = document.getElementById('desc-char-counter');
+
+        function openEditModal() {
+            const current = cardData[selectedCardIndex];
+            modalTitle.value = current.title;
+            modalDesc.value = current.desc;
+            updateCounters();
+            editModal.classList.add('open');
+            modalTitle.focus();
+        }
+
+        function closeEditModal() {
+            editModal.classList.remove('open');
+        }
+
+        function handleOverlayClick(e) {
+            if (e.target === editModal) {
+                closeEditModal();
+            }
+        }
+
+        modalTitle.addEventListener('input', updateCounters);
+        modalDesc.addEventListener('input', updateCounters);
+
+        function updateCounters() {
+            titleCounter.innerText = `${modalTitle.value.length}/100`;
+            descCounter.innerText = `${modalDesc.value.length}/2000`;
+        }
+
+        function saveEditedCard() {
+            const newTitle = modalTitle.value.trim();
+            const newDesc = modalDesc.value.trim();
+
+            if (!newTitle) {
+                modalTitle.focus();
+                return;
+            }
+
+            // Update local memory
+            cardData[selectedCardIndex].title = newTitle;
+            cardData[selectedCardIndex].desc = newDesc;
+
+            // Update UI card
+            document.getElementById(`opt-title-${selectedCardIndex}`).innerText = newTitle;
+            document.getElementById(`opt-desc-${selectedCardIndex}`).innerText = newDesc;
+
+            // Sync hidden inputs
+            syncHiddenInputs();
+
+            closeEditModal();
+        }
+
+        // Save and Exit
+        async function handleSaveAndExit() {
+            try {
+                const title = document.getElementById('form-selected-title').value;
+                const description = document.getElementById('form-selected-description').value;
+
+                await fetch('<%= baseRoute %>/description_suggestions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, description })
+                });
+            } catch (e) {}
+            window.location.href = '<%= exitRoute %>';
+        }
+    </script>
+</body>
+</html>

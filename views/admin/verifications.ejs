@@ -1,0 +1,166 @@
+<section class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Host Identity Verification</h2>
+            <div style="font-size:12px;color:var(--admin-ink-muted);margin-top:2px;">Separate host KYC review — verified host status does not bypass individual listing approvals.</div>
+        </div>
+        <button type="button" class="btn btn-sm" id="verif-refresh-btn">Refresh</button>
+    </div>
+
+    <div class="filter-toolbar">
+        <input type="search" id="verif-q" class="control-input" placeholder="Search host legal name or email..." style="flex:1;min-width:220px;" />
+        <select id="verif-status" class="control-select">
+            <option value="all">All Verification States</option>
+            <option value="PENDING">Pending</option>
+            <option value="ADDITIONAL_DOCS_REQUIRED">Additional Docs Required</option>
+            <option value="VERIFIED">Verified</option>
+            <option value="REJECTED">Rejected</option>
+        </select>
+    </div>
+
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Host</th>
+                    <th>Legal Name &amp; ID Type</th>
+                    <th>Documents</th>
+                    <th>Submitted</th>
+                    <th>Attempts</th>
+                    <th>Status</th>
+                    <th style="text-align:right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="verif-tbody">
+                <tr><td colspan="7" class="empty-state">Loading host verifications...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<div class="modal-backdrop" id="verif-inspect-modal">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-header">
+            <h3 class="modal-title" id="verif-modal-title">Host Verification Dossier</h3>
+            <button type="button" class="btn btn-sm" onclick="closeVerifModal()">Close</button>
+        </div>
+        <div class="modal-body" id="verif-modal-body"></div>
+        <div class="modal-footer" id="verif-modal-footer"></div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    let verifItems = [];
+
+    window.closeVerifModal = () => document.getElementById('verif-inspect-modal').classList.remove('open');
+
+    window.openVerifModal = (id) => {
+        const item = verifItems.find(v => v._id === id);
+        if (!item) return;
+
+        document.getElementById('verif-modal-title').textContent = `KYC Review — ${item.host?.name || item.fullLegalName}`;
+        const docsHtml = (item.documents || []).map(doc => `
+            <div style="border:1px solid #E6E1D6;border-radius:6px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                <div>
+                    <div style="font-weight:600;font-size:13px;">${escapeHtml(doc.label)} ${formatStatusBadge(doc.status)}</div>
+                    <div style="font-size:12px;color:#787E8A;">${escapeHtml(doc.originalName)}</div>
+                </div>
+                <div style="display:flex;gap:6px;">
+                    <a class="btn btn-sm" href="/admin/api/documents/host_verification/${item._id}/${doc.docId}/preview" target="_blank">Preview</a>
+                    <a class="btn btn-sm" href="/admin/api/documents/host_verification/${item._id}/${doc.docId}/download">Download</a>
+                </div>
+            </div>
+        `).join('') || '<div style="color:#787E8A;">No documents uploaded.</div>';
+
+        const attemptsHtml = (item.previousAttempts || []).map(a => `
+            <div style="font-size:12px;padding:6px 0;border-bottom:1px solid #EFECE4;">
+                <strong>Attempt #${a.attemptNumber}:</strong> ${escapeHtml(a.status)} ${a.reason ? '— ' + escapeHtml(a.reason) : ''} (${formatDate(a.reviewedAt || a.submittedAt)})
+            </div>
+        `).join('') || '<div style="font-size:12px;color:#787E8A;">No prior attempts.</div>';
+
+        document.getElementById('verif-modal-body').innerHTML = `
+            <div class="meta-kv-grid" style="margin-bottom:16px;">
+                <div><div class="meta-kv-label">Host Account</div><div class="meta-kv-value">${escapeHtml(item.host?.name)} (${escapeHtml(item.host?.email)})</div></div>
+                <div><div class="meta-kv-label">Legal Name</div><div class="meta-kv-value">${escapeHtml(item.fullLegalName)}</div></div>
+                <div><div class="meta-kv-label">ID Type &amp; Masked Ref</div><div class="meta-kv-value">${escapeHtml(item.documentType)} &bull; ${escapeHtml(item.documentNumberMasked || '—')}</div></div>
+                <div><div class="meta-kv-label">Current Status</div><div class="meta-kv-value">${formatStatusBadge(item.status)}</div></div>
+            </div>
+            <h4 style="margin:14px 0 8px;font-size:13px;">Uploaded Verification Documents</h4>
+            ${docsHtml}
+            <h4 style="margin:16px 0 8px;font-size:13px;">Previous Verification Attempts</h4>
+            ${attemptsHtml}
+            <div class="form-field" style="margin-top:16px;">
+                <label>Decision Reason / Requested Document Note (Required for Reject or Request Docs)</label>
+                <textarea id="verif-decision-reason" rows="2" placeholder="Provide clear instructions or reason..."></textarea>
+            </div>
+        `;
+
+        document.getElementById('verif-modal-footer').innerHTML = `
+            <button type="button" class="btn btn-danger" onclick="actVerif('${item._id}', 'reject')">Reject Verification</button>
+            <button type="button" class="btn btn-bronze" onclick="actVerif('${item._id}', 'request-docs')">Request Additional Docs</button>
+            <button type="button" class="btn btn-success" onclick="actVerif('${item._id}', 'verify')">Verify Host</button>
+        `;
+        document.getElementById('verif-inspect-modal').classList.add('open');
+    };
+
+    window.actVerif = async (id, action) => {
+        const reason = document.getElementById('verif-decision-reason').value.trim();
+        if (action === 'reject' && !reason) return window.adminToast('Rejection reason is required.', true);
+        if (action === 'request-docs' && !reason) return window.adminToast('Specify what documents are needed.', true);
+        try {
+            await window.adminApi(`/admin/api/verifications/${id}/${action}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reason, requestedDocumentsNote: reason }),
+            });
+            closeVerifModal();
+            window.adminToast('Host verification status updated.');
+            window.refreshSidebarCounts();
+            loadVerifications();
+        } catch (err) {
+            window.adminToast(err.message, true);
+        }
+    };
+
+    async function loadVerifications() {
+        const tbody = document.getElementById('verif-tbody');
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Loading verification requests...</td></tr>';
+        const params = new URLSearchParams({
+            status: document.getElementById('verif-status').value,
+            q: document.getElementById('verif-q').value.trim(),
+        });
+        try {
+            const data = await window.adminApi(`/admin/api/verifications?${params.toString()}`);
+            verifItems = data.items || [];
+            if (!verifItems.length) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No host identity verification submissions found.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = verifItems.map(v => `
+                <tr>
+                    <td><div style="font-weight:600;">${escapeHtml(v.host?.name || 'Host')}</div><div style="font-size:12px;color:#787E8A;">${escapeHtml(v.host?.email || '')}</div></td>
+                    <td><div>${escapeHtml(v.fullLegalName)}</div><div style="font-size:12px;color:#787E8A;">${escapeHtml(v.documentType)} (${escapeHtml(v.documentNumberMasked || '—')})</div></td>
+                    <td>${(v.documents || []).length} file(s)</td>
+                    <td>${formatDate(v.submittedAt)}</td>
+                    <td>Attempt #${v.attemptNumber || 1}</td>
+                    <td>${formatStatusBadge(v.status)}</td>
+                    <td style="text-align:right;"><button type="button" class="btn btn-sm btn-primary" onclick="openVerifModal('${v._id}')">Review KYC</button></td>
+                </tr>
+            `).join('');
+        } catch (err) {
+            tbody.innerHTML = `<tr><td colspan="7" class="error-state">${escapeHtml(err.message)}</td></tr>`;
+        }
+    }
+
+    document.getElementById('verif-status').addEventListener('change', loadVerifications);
+    document.getElementById('verif-refresh-btn').addEventListener('click', loadVerifications);
+    let timer = null;
+    document.getElementById('verif-q').addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(loadVerifications, 250);
+    });
+
+    loadVerifications();
+});
+</script>

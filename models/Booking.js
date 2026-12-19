@@ -24,6 +24,24 @@ const bookingSchema = new mongoose.Schema(
             type: Date,
             required: [true, "Check-out date is required"],
         },
+        checkInAt: {
+            type: Date,
+            default: null,
+        },
+        checkedInBy: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            default: null,
+        },
+        checkOutAt: {
+            type: Date,
+            default: null,
+        },
+        checkedOutBy: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            default: null,
+        },
         guests: {
             type: Number,
             required: [true, "Number of guests is required"],
@@ -40,6 +58,14 @@ const bookingSchema = new mongoose.Schema(
         serviceFee: {
             type: Number,
             default: 450,
+        },
+        couponCode: {
+            type: String,
+            default: null,
+        },
+        discountAmount: {
+            type: Number,
+            default: 0,
         },
         totalAmount: {
             type: Number,
@@ -87,6 +113,20 @@ const bookingSchema = new mongoose.Schema(
         },
         propertyPhoto: {
             type: String,
+            default: null,
+        },
+        cancellationReason: {
+            type: String,
+            trim: true,
+            default: null,
+        },
+        cancelledBy: {
+            type: String,
+            enum: ["guest", "host", "admin", null],
+            default: null,
+        },
+        cancelledAt: {
+            type: Date,
             default: null,
         },
     },

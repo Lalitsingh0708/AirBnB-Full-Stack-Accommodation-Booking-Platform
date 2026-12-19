@@ -1,14 +1,19 @@
 import mongoose from 'mongoose';
+import 'dotenv/config';
 
 const LOCAL_URI = 'mongodb://127.0.0.1:27017/staynest';
-const ATLAS_URI = 'mongodb+srv://9761700a_db_user:Staynest123@cluster0.eu30h85.mongodb.net/staynest?retryWrites=true&w=majority';
 
 async function migrate() {
+    const atlasUri = process.env.MONGODB_URI;
+    if (!atlasUri) {
+        throw new Error('MONGODB_URI must be configured before migrating to Atlas.');
+    }
+
     console.log('Connecting to Local and Atlas databases...');
     const localConn = await mongoose.createConnection(LOCAL_URI).asPromise();
     console.log('Connected to Local MongoDB');
 
-    const atlasConn = await mongoose.createConnection(ATLAS_URI).asPromise();
+    const atlasConn = await mongoose.createConnection(atlasUri).asPromise();
     console.log('Connected to Atlas MongoDB');
 
     const collections = await localConn.db.listCollections().toArray();

@@ -859,9 +859,10 @@
         const homeId = curHome.id || curHome._id || '';
         const houseTitle = curHome.houseName || 'StayNest Luxury Accommodation';
         const rawPrice = curHome.housePrice !== undefined ? String(curHome.housePrice).replace(/[^0-9.]/g, '') : '2620';
-        const pricePerNight = Number(rawPrice) || 2620;
+        const basePricePerNight = Number(rawPrice) || 2620;
+        const pricePerNight = (typeof customAvgPricePerNight !== 'undefined' && customAvgPricePerNight) ? Number(customAvgPricePerNight) : basePricePerNight;
         const totalNights = Math.max(1, Number(typeof nights !== 'undefined' ? nights : 1) || 1);
-        const subtotal = pricePerNight * totalNights;
+        const subtotal = (typeof customSubtotal !== 'undefined' && customSubtotal) ? Number(customSubtotal) : (pricePerNight * totalNights);
         const serviceFee = 450;
         const totalAmount = subtotal + serviceFee;
 
@@ -880,7 +881,7 @@
         const guestName = (curUser && curUser.name) ? curUser.name : 'StayNest Guest';
         const guestEmail = (curUser && curUser.email) ? curUser.email : 'guest@staynest.com';
         const guestPhone = (curUser && (curUser.phone || (curUser.customerProfile && curUser.customerProfile.phone))) ? (curUser.phone || curUser.customerProfile.phone) : '9876543210';
-        const rzpKey = typeof razorpayKeyId !== 'undefined' ? razorpayKeyId : 'rzp_test_SdWJYLLkVxRcTI';
+        const rzpKey = typeof razorpayKeyId !== 'undefined' ? razorpayKeyId : '';
     %>
 
     <main class="checkout-main-container">
@@ -952,7 +953,8 @@
                     <input type="hidden" name="guests" value="<%= curGuests %>" />
                     <input type="hidden" name="totalNights" value="<%= totalNights %>" />
                     <input type="hidden" name="pricePerNight" value="<%= pricePerNight %>" />
-                    <input type="hidden" name="totalAmount" value="<%= totalAmount %>" />
+                    <input type="hidden" name="totalAmount" id="hidden-total-amount" value="<%= totalAmount %>" />
+                    <input type="hidden" name="couponCode" id="hidden-coupon-code" value="" />
 
                     <!-- Luxury Redesigned Payment Methods -->
                     <div class="pay-header-row">
@@ -1181,6 +1183,23 @@
                     </div>
 
                     <!-- Redesigned Special Requests Box -->
+                    <div class="special-note-card" style="margin-bottom: 18px;">
+                        <div class="special-note-header">
+                            <span class="special-note-title">Contact Phone Number</span>
+                            <span style="font-size: 12px; color: var(--text-muted);">Recommended for check-in &amp; booking updates</span>
+                        </div>
+                        <input
+                            type="tel"
+                            id="checkout-guest-phone"
+                            name="guestPhone"
+                            class="special-note-textarea"
+                            style="min-height: 44px; padding: 10px 14px; resize: none;"
+                            placeholder="+91 98XXXXXXXX"
+                            value="<%= (user && (user.phone || user.customerProfile?.phone || user.hostProfile?.phone)) ? (user.phone || user.customerProfile?.phone || user.hostProfile?.phone) : '' %>"
+                        />
+                    </div>
+
+                    <!-- Redesigned Special Requests Box -->
                     <div class="special-note-card">
                         <div class="special-note-header">
                             <span class="special-note-title">Special requests or note to host</span>
@@ -1264,8 +1283,13 @@
                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="#222222">
                                     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                                 </svg>
-                                <span>5.0</span>
-                                <span style="color: var(--text-muted); font-weight: 400;">(19 reviews) &bull; Guest favourite</span>
+                                <% if (typeof reviewStats !== 'undefined' && reviewStats && reviewStats.reviewCount > 0) { %>
+                                    <span><%= Number(reviewStats.avgRating).toFixed(1) %></span>
+                                    <span style="color: var(--text-muted); font-weight: 400;">(<%= reviewStats.reviewCount %> <%= reviewStats.reviewCount === 1 ? 'review' : 'reviews' %>)</span>
+                                <% } else { %>
+                                    <span>New</span>
+                                    <span style="color: var(--text-muted); font-weight: 400;">&bull; No reviews yet</span>
+                                <% } %>
                             </div>
                         </div>
                     </div>
@@ -1288,14 +1312,33 @@
                             <span>StayNest service fee</span>
                             <span>₹<%= serviceFee.toLocaleString('en-IN') %></span>
                         </div>
+                        <div class="summary-breakdown-row" id="checkout-discount-row" style="display:none;color:#0E7044;font-weight:600;">
+                            <span id="checkout-discount-label">Promo discount</span>
+                            <span id="checkout-discount-amt">-₹0</span>
+                        </div>
                         <div class="summary-breakdown-row">
                             <span>Taxes & fees</span>
                             <span style="color: #008A05;">Included</span>
                         </div>
                         <div class="summary-breakdown-row total-row">
                             <span>Total (INR)</span>
-                            <span>₹<%= totalAmount.toLocaleString('en-IN') %></span>
+                            <span id="checkout-total-display">₹<%= totalAmount.toLocaleString('en-IN') %></span>
                         </div>
+                    </div>
+
+                    <div style="margin-top:16px;padding:14px;background:#FAF8F5;border:1px solid #EAE4D8;border-radius:14px;">
+                        <div style="font-size:12.5px;font-weight:700;color:#143528;margin-bottom:8px;">Have a promo code?</div>
+                        <div style="display:flex;gap:8px;">
+                            <input type="text" id="coupon-code-input" placeholder="e.g. STAY10" style="flex:1;height:38px;border:1px solid #DDD6C8;border-radius:10px;padding:0 12px;font-size:13.5px;text-transform:uppercase;font-family:inherit;outline:none;" />
+                            <button type="button" id="coupon-apply-btn" onclick="applyCheckoutCoupon()" style="height:38px;padding:0 16px;border:none;border-radius:10px;background:#143528;color:#FAF8F5;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">Apply</button>
+                            <button type="button" id="coupon-remove-btn" onclick="removeCheckoutCoupon()" style="display:none;height:38px;padding:0 12px;border:1px solid #DDD6C8;border-radius:10px;background:#FFFFFF;color:#6B7280;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;">Remove</button>
+                        </div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+                            <button type="button" onclick="pickSampleCoupon('STAY10')" style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px dashed #D4AF6A;background:#FFFDF7;color:#143528;cursor:pointer;">STAY10 (10% off)</button>
+                            <button type="button" onclick="pickSampleCoupon('WELCOME500')" style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px dashed #D4AF6A;background:#FFFDF7;color:#143528;cursor:pointer;">WELCOME500</button>
+                            <button type="button" onclick="pickSampleCoupon('LUXURY15')" style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px dashed #D4AF6A;background:#FFFDF7;color:#143528;cursor:pointer;">LUXURY15</button>
+                        </div>
+                        <div id="coupon-feedback" style="display:none;font-size:12px;margin-top:8px;font-weight:600;"></div>
                     </div>
 
                     <div class="trust-badge-footer">
@@ -1371,13 +1414,87 @@
 
         // Global Checkout Context Data (injected safely as JSON)
         let checkoutContext = {};
+        let baseCheckoutTotal = 0;
         try {
             const contextEl = document.getElementById('checkout-context-data');
             if (contextEl && contextEl.textContent) {
                 checkoutContext = JSON.parse(contextEl.textContent);
+                baseCheckoutTotal = Number(checkoutContext.totalAmount || 0);
             }
         } catch (e) {
             console.error("Failed to parse checkout context data", e);
+        }
+
+        function updateCheckoutDisplayedTotal(finalAmt, discountAmt, appliedCode) {
+            checkoutContext.totalAmount = finalAmt;
+            checkoutContext.couponCode = appliedCode || '';
+            const totalDisp = document.getElementById('checkout-total-display');
+            const submitTxt = document.getElementById('btn-submit-booking-text');
+            const hiddenTot = document.getElementById('hidden-total-amount');
+            const hiddenCode = document.getElementById('hidden-coupon-code');
+            const discRow = document.getElementById('checkout-discount-row');
+            const discLbl = document.getElementById('checkout-discount-label');
+            const discAmt = document.getElementById('checkout-discount-amt');
+
+            if (totalDisp) totalDisp.textContent = '₹' + Number(finalAmt).toLocaleString('en-IN');
+            if (submitTxt) submitTxt.textContent = 'Confirm and Pay ₹' + Number(finalAmt).toLocaleString('en-IN');
+            if (hiddenTot) hiddenTot.value = String(finalAmt);
+            if (hiddenCode) hiddenCode.value = appliedCode || '';
+
+            if (discRow && discountAmt > 0 && appliedCode) {
+                discRow.style.display = 'flex';
+                if (discLbl) discLbl.textContent = 'Promo (' + appliedCode + ')';
+                if (discAmt) discAmt.textContent = '-₹' + Number(discountAmt).toLocaleString('en-IN');
+            } else if (discRow) {
+                discRow.style.display = 'none';
+            }
+        }
+
+        function pickSampleCoupon(code) {
+            const inp = document.getElementById('coupon-code-input');
+            if (inp) inp.value = code;
+            applyCheckoutCoupon();
+        }
+
+        async function applyCheckoutCoupon() {
+            const inp = document.getElementById('coupon-code-input');
+            const fb = document.getElementById('coupon-feedback');
+            const rmBtn = document.getElementById('coupon-remove-btn');
+            const code = String(inp?.value || '').trim().toUpperCase();
+            if (!code) return;
+            try {
+                const res = await fetch('/api/coupons/validate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ code, baseAmount: baseCheckoutTotal }),
+                });
+                const data = await res.json();
+                if (fb) {
+                    fb.style.display = 'block';
+                    fb.style.color = data.valid ? '#0E7044' : '#B91C1C';
+                    fb.textContent = data.message || (data.valid ? 'Promo applied!' : 'Invalid promo code.');
+                }
+                if (data.valid) {
+                    updateCheckoutDisplayedTotal(data.finalAmount, data.discountAmount, data.code);
+                    if (rmBtn) rmBtn.style.display = 'inline-block';
+                }
+            } catch {
+                if (fb) {
+                    fb.style.display = 'block';
+                    fb.style.color = '#B91C1C';
+                    fb.textContent = 'Could not validate code right now.';
+                }
+            }
+        }
+
+        function removeCheckoutCoupon() {
+            const inp = document.getElementById('coupon-code-input');
+            const fb = document.getElementById('coupon-feedback');
+            const rmBtn = document.getElementById('coupon-remove-btn');
+            if (inp) inp.value = '';
+            if (fb) fb.style.display = 'none';
+            if (rmBtn) rmBtn.style.display = 'none';
+            updateCheckoutDisplayedTotal(baseCheckoutTotal, 0, '');
         }
 
         let isPaymentProcessing = false;
@@ -1470,7 +1587,8 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         homeId: checkoutContext.homeId,
-                        totalAmount: checkoutContext.totalAmount,
+                        totalAmount: baseCheckoutTotal || checkoutContext.totalAmount,
+                        couponCode: checkoutContext.couponCode || '',
                         checkIn: checkoutContext.checkIn,
                         checkOut: checkoutContext.checkOut,
                         guests: checkoutContext.guests,
@@ -1534,8 +1652,10 @@
                                     totalNights: checkoutContext.totalNights,
                                     pricePerNight: checkoutContext.pricePerNight,
                                     totalAmount: checkoutContext.totalAmount,
+                                    couponCode: checkoutContext.couponCode || '',
                                     paymentMethod: selectedMethod || "razorpay",
-                                    specialRequests: document.getElementById('special-requests') ? document.getElementById('special-requests').value : ''
+                                    specialRequests: document.getElementById('special-requests') ? document.getElementById('special-requests').value : '',
+                                    guestPhone: document.getElementById('checkout-guest-phone') ? document.getElementById('checkout-guest-phone').value : ''
                                 })
                             });
 

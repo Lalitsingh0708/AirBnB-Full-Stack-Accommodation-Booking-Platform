@@ -1,0 +1,87 @@
+<section class="card" style="max-width:820px;">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Moderation &amp; Compliance Settings</h2>
+            <div style="font-size:12px;color:var(--admin-ink-muted);margin-top:2px;">Configure re-review triggers, document gates, and escalation thresholds.</div>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <form id="admin-settings-form">
+            <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:20px;">
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                    <input type="checkbox" id="set-require-docs" />
+                    <span><strong>Require Document Verification Before Approval</strong> — Block approval when attached listing documents are unverified.</span>
+                </label>
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                    <input type="checkbox" id="set-rereview-prop" />
+                    <span><strong>Re-Review Approved/Published Properties on Significant Edit</strong> — Title, price, address, or photo changes trigger re-approval.</span>
+                </label>
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                    <input type="checkbox" id="set-rereview-exp" />
+                    <span><strong>Re-Review Approved/Published Experiences on Significant Edit</strong></span>
+                </label>
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                    <input type="checkbox" id="set-rereview-svc" />
+                    <span><strong>Re-Review Approved/Published Services on Significant Edit</strong></span>
+                </label>
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                    <input type="checkbox" id="set-email-notif" />
+                    <span><strong>Send Moderation Decision Emails</strong> — Dispatch decision summaries to hosts via email alongside in-app notifications.</span>
+                </label>
+            </div>
+
+            <div class="form-field">
+                <label for="set-report-threshold">Auto-Escalation Report Threshold (Open reports before admin alert)</label>
+                <input type="number" id="set-report-threshold" min="1" max="50" style="max-width:160px;" />
+            </div>
+
+            <div class="form-field">
+                <label for="set-guidelines">Internal Moderation Guidelines Note</label>
+                <textarea id="set-guidelines" rows="3"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+        </form>
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    try {
+        const data = await window.adminApi('/admin/api/settings');
+        const s = data.settings || {};
+        document.getElementById('set-require-docs').checked = Boolean(s.requireDocumentVerificationBeforeApproval);
+        document.getElementById('set-rereview-prop').checked = Boolean(s.reReviewOnSignificantPropertyEdit);
+        document.getElementById('set-rereview-exp').checked = Boolean(s.reReviewOnSignificantExperienceEdit);
+        document.getElementById('set-rereview-svc').checked = Boolean(s.reReviewOnSignificantServiceEdit);
+        document.getElementById('set-email-notif').checked = Boolean(s.emailNotificationsEnabled);
+        document.getElementById('set-report-threshold').value = s.autoFlagReportsThreshold || 3;
+        document.getElementById('set-guidelines').value = s.moderationGuidelinesNote || '';
+    } catch (err) {
+        window.adminToast(err.message, true);
+    }
+
+    document.getElementById('admin-settings-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+            await window.adminApi('/admin/api/settings', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    requireDocumentVerificationBeforeApproval: document.getElementById('set-require-docs').checked,
+                    reReviewOnSignificantPropertyEdit: document.getElementById('set-rereview-prop').checked,
+                    reReviewOnSignificantExperienceEdit: document.getElementById('set-rereview-exp').checked,
+                    reReviewOnSignificantServiceEdit: document.getElementById('set-rereview-svc').checked,
+                    emailNotificationsEnabled: document.getElementById('set-email-notif').checked,
+                    autoFlagReportsThreshold: Number(document.getElementById('set-report-threshold').value) || 3,
+                    moderationGuidelinesNote: document.getElementById('set-guidelines').value,
+                }),
+            });
+            window.adminToast('Settings updated successfully.');
+        } catch (err) {
+            window.adminToast(err.message, true);
+        }
+    });
+});
+</script>

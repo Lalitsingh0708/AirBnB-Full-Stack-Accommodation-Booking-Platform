@@ -156,10 +156,10 @@ assert(scores.location === 4.5, `Location score calculated correctly: ${scores.l
 assert(scores.value === 4.5, `Value score calculated correctly: ${scores.value} (expected 4.5)`);
 assert(scores.overall === 4.5, `Overall score calculated correctly: ${scores.overall} (expected 4.5)`);
 
-// Empty reviews fallback test
+// Empty reviews fallback test (no fake 4.9 scores)
 const emptyScores = ReviewStore.calculateCategoryScores([]);
-assert(emptyScores.overall === 4.9, `Empty reviews returns fallback overall score: ${emptyScores.overall} (expected 4.9)`);
-assert(emptyScores.cleanliness === 4.9, `Empty reviews returns fallback cleanliness score: ${emptyScores.cleanliness} (expected 4.9)`);
+assert(emptyScores.overall === 0, `Empty reviews returns 0 overall score: ${emptyScores.overall} (expected 0)`);
+assert(emptyScores.cleanliness === 0, `Empty reviews returns 0 cleanliness score: ${emptyScores.cleanliness} (expected 0)`);
 
 // Delete review function test
 assert(typeof ReviewStore.deleteReview === "function", "ReviewStore.deleteReview exists");

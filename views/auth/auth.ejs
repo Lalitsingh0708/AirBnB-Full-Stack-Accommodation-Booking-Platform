@@ -735,6 +735,11 @@
                         <span><%= authError %></span>
                     </div>
                 <% } %>
+                <% if (typeof successMessage !== 'undefined' && successMessage) { %>
+                    <div class="error-alert" role="status" style="background:#ECFDF5;border-color:#A7F3D0;color:#065F46;">
+                        <span><%= successMessage %></span>
+                    </div>
+                <% } %>
 
                 <!-- Direct Login with Google -->
                 <a href="/auth/google<%= authReturnUrl ? '?returnUrl=' + encodeURIComponent(authReturnUrl) : '' %>" class="btn-google-continue" id="btn-google-login">

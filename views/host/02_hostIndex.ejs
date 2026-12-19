@@ -541,7 +541,7 @@
                 <div class="metric-icon-box" style="background: rgba(212, 175, 106, 0.15); color: #B88E3E;">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
                 </div>
-                <div class="metric-val">₹<%= Number(typeof totalRevenue !== 'undefined' ? totalRevenue : 56000).toLocaleString('en-IN') %></div>
+                <div class="metric-val">₹<%= Number(typeof totalRevenue !== 'undefined' ? totalRevenue : 0).toLocaleString('en-IN') %></div>
                 <div class="metric-label">Gross Bookings Revenue</div>
             </div>
 
@@ -549,7 +549,7 @@
                 <div class="metric-icon-box">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                 </div>
-                <div class="metric-val"><%= typeof totalNightsBooked !== 'undefined' ? totalNightsBooked : 16 %> <span style="font-size: 16px; font-weight: 600; color: #65736C;">nights</span></div>
+                <div class="metric-val"><%= typeof totalNightsBooked !== 'undefined' ? totalNightsBooked : 0 %> <span style="font-size: 16px; font-weight: 600; color: #65736C;">nights</span></div>
                 <div class="metric-label">Total Nights Booked</div>
             </div>
 
@@ -557,7 +557,7 @@
                 <div class="metric-icon-box">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
                 </div>
-                <div class="metric-val"><%= typeof occupancyRate !== 'undefined' ? occupancyRate : 82 %>%</div>
+                <div class="metric-val"><%= typeof occupancyRate !== 'undefined' ? occupancyRate : 0 %>%</div>
                 <div class="metric-label">Portfolio Occupancy Rate</div>
             </div>
 
@@ -594,7 +594,7 @@
                     <h3 class="payout-title">Payout Breakdown</h3>
                     
                     <% 
-                        const grossRev = Number(typeof totalRevenue !== 'undefined' ? totalRevenue : 56000);
+                        const grossRev = Number(typeof totalRevenue !== 'undefined' ? totalRevenue : 0);
                         const hostFee = Math.round(grossRev * 0.03); // 3% host platform fee
                         const netPay = grossRev - hostFee;
                     %>
@@ -615,6 +615,7 @@
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#143528" stroke-width="2.2" style="flex-shrink: 0; margin-top: 1px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
                         <span>Automated bank deposits are released 24 hours post-guest check-in via Razorpay Routes with zero settlement delays.</span>
                     </div>
+                    <a href="/host/bookings/export.csv" style="display:inline-flex;align-items:center;justify-content:center;width:100%;margin-top:14px;padding:11px 16px;border-radius:12px;background:#143528;color:#FAF8F5;text-decoration:none;font-size:13px;font-weight:700;">Download Earnings &amp; Payouts CSV &darr;</a>
                 </div>
             </div>
         </div>
@@ -693,7 +694,7 @@
             const ctx = document.getElementById('hostRevenueChart');
             if (ctx && typeof Chart !== 'undefined') {
                 const labels = <%- JSON.stringify((typeof monthlyLabels !== 'undefined' && monthlyLabels.length > 0) ? monthlyLabels : ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"]) %>;
-                const dataVals = <%- JSON.stringify((typeof chartData !== 'undefined' && chartData.length > 0) ? chartData : [14500, 22000, 18500, 31000, 42000, 56000]) %>;
+                const dataVals = <%- JSON.stringify((typeof chartData !== 'undefined' && chartData.length > 0) ? chartData : [0, 0, 0, 0, 0, 0]) %>;
 
                 new Chart(ctx, {
                     type: 'bar',

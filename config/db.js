@@ -1,12 +1,12 @@
 import mongoose from "mongoose";
 import dns from "dns";
 
-// Ensure Node uses reliable public DNS servers for MongoDB Atlas SRV resolution
+// Preserve OS DNS first (works on campus/corporate networks where 8.8.8.8 is blocked),
+// and keep public DNS as a fallback if SRV lookup fails on restrictive ISPs/hotspots.
+const INITIAL_OS_DNS = dns.getServers();
 try {
-    dns.setServers(["8.8.8.8", "8.8.4.4", "1.1.1.1"]);
-} catch (e) {
-    console.warn("[MongoDB] Could not set custom DNS servers:", e.message);
-}
+    dns.setDefaultResultOrder("ipv4first");
+} catch {}
 
 const mongooseOptions = {
     serverSelectionTimeoutMS: 30000, // 30s timeout prevents transient failure on Wi-Fi/mobile hotspots
@@ -28,7 +28,14 @@ const connectDB = async (retryCount = 0) => {
     } catch (err) {
         isConnecting = false;
         console.error(`MongoDB connection failed (Attempt ${retryCount + 1}):`, err.message);
-        
+
+        if (err.message && err.message.includes("querySrv")) {
+            try {
+                const useFallback = retryCount % 2 === 0;
+                dns.setServers(useFallback ? ["8.8.8.8", "8.8.4.4", "1.1.1.1"] : INITIAL_OS_DNS);
+            } catch {}
+        }
+
         // Auto-retry without crashing the whole application process
         const delay = Math.min(10000, 3000 * Math.pow(1.5, retryCount));
         console.log(`[MongoDB] Re-attempting connection in ${Math.round(delay / 1000)} seconds...`);

@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= pageTitle || 'Messages | StayNest' %></title>
+    <meta name="description" content="Your listing-based StayNest messages with hosts." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --bg-surface: #FFFFFF;
+            --bg-cream: #F7F4EE;
+            --bg-soft: #FBF9F5;
+            --text-main: #18201C;
+            --text-sub: #646E6A;
+            --text-muted: #8C9591;
+            --border-color: #E7E2D8;
+            --border-subtle: #F0ECE3;
+            --emerald-deep: #143528;
+            --emerald-mid: #1C4A38;
+            --emerald-dark: #0B1C14;
+            --emerald-soft: #E9F3EE;
+            --gold-accent: #C9A255;
+            --gold-soft: #FBF5E7;
+            --shadow-shell: 0 20px 50px -12px rgba(15, 36, 27, 0.08), 0 4px 16px rgba(15, 36, 27, 0.03);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-cream);
+            background-image:
+                radial-gradient(ellipse 85% 45% at 50% -10%, rgba(212, 175, 106, 0.12), transparent 70%),
+                radial-gradient(circle at 92% 88%, rgba(20, 53, 40, 0.05), transparent 45%);
+            font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body.guest-messages-page {
+            height: 100vh;
+            height: 100dvh;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        body.guest-messages-page #staynest-footer {
+            display: none;
+        }
+
+        .col-scroll::-webkit-scrollbar,
+        .chat-messages-area::-webkit-scrollbar {
+            width: 5px;
+        }
+        .col-scroll::-webkit-scrollbar-thumb,
+        .chat-messages-area::-webkit-scrollbar-thumb {
+            background: rgba(20, 53, 40, 0.14);
+            border-radius: 999px;
+        }
+        .col-scroll,
+        .chat-messages-area {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(20, 53, 40, 0.16) transparent;
+        }
+
+        .guest-inbox-shell {
+            display: flex;
+            max-width: 1360px;
+            width: 100%;
+            margin: 16px auto 20px;
+            padding: 0 22px;
+            flex: 1 1 0;
+            min-height: 0;
+        }
+
+        .guest-inbox-grid {
+            display: grid;
+            grid-template-columns: 375px minmax(0, 1fr);
+            flex: 1 1 auto;
+            height: auto;
+            min-height: 0;
+            background: var(--bg-surface);
+            border: 1px solid rgba(212, 175, 106, 0.28);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: var(--shadow-shell);
+        }
+
+        body.guest-messages-page .empty-messages-container {
+            flex: 1;
+            min-height: 0;
+        }
+
+        .empty-messages-container {
+            min-height: calc(100vh - 190px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 24px;
+        }
+
+        .empty-messages-card {
+            max-width: 470px;
+            text-align: center;
+            background: #FFFFFF;
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 44px 34px;
+            box-shadow: var(--shadow-shell);
+        }
+
+        .empty-messages-img {
+            width: 140px;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            border: 2px solid var(--gold-soft);
+        }
+
+        .empty-messages-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--emerald-dark);
+            margin-bottom: 10px;
+        }
+
+        .empty-messages-sub {
+            font-size: 14.5px;
+            color: var(--text-sub);
+            line-height: 1.65;
+            margin-bottom: 24px;
+        }
+
+        .btn-action-primary {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--emerald-deep), var(--emerald-mid));
+            color: #FFFFFF;
+            padding: 12px 26px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            box-shadow: 0 6px 16px rgba(20, 53, 40, 0.2);
+        }
+
+        .inbox-col {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .inbox-col--threads {
+            border-right: 1px solid var(--border-color);
+            background: linear-gradient(180deg, #FAF8F3 0%, #F5F1E8 100%);
+        }
+
+        .col-header {
+            padding: 18px 20px 14px;
+            border-bottom: 1px solid var(--border-subtle);
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(8px);
+        }
+
+        .col-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .col-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 23px;
+            font-weight: 700;
+            color: var(--emerald-dark);
+        }
+
+        .total-unread-badge {
+            background: linear-gradient(135deg, var(--emerald-deep), var(--emerald-mid));
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .total-unread-badge.is-zero {
+            display: none;
+        }
+
+        .search-input-wrap {
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .search-input-wrap svg {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .sidebar-search-input {
+            width: 100%;
+            border: 1px solid var(--border-color);
+            background: #FFFFFF;
+            border-radius: 999px;
+            padding: 9px 14px 9px 36px;
+            font-size: 13px;
+            font-family: inherit;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .sidebar-search-input:focus {
+            border-color: var(--emerald-deep);
+            box-shadow: 0 0 0 3px rgba(20, 53, 40, 0.08);
+        }
+
+        .cat-pill-tabs {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .cat-pill-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .cat-pill-tab {
+            border: 1px solid var(--border-color);
+            background: #FFFFFF;
+            color: var(--text-sub);
+            font-size: 11.5px;
+            font-weight: 650;
+            padding: 5px 11px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-family: inherit;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+
+        .cat-pill-tab.active {
+            background: var(--emerald-deep);
+            border-color: var(--emerald-deep);
+            color: #FFFFFF;
+            box-shadow: 0 3px 10px rgba(20, 53, 40, 0.18);
+        }
+
+        .col-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+        }
+
+        .guest-thread-item {
+            width: 100%;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 13px 12px;
+            border: 1px solid rgba(231, 226, 216, 0.85);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.78);
+            text-align: left;
+            cursor: pointer;
+            font-family: inherit;
+            margin-bottom: 8px;
+            transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .guest-thread-item:hover {
+            background: #FFFFFF;
+            border-color: rgba(20, 53, 40, 0.25);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(20, 53, 40, 0.05);
+        }
+
+        .guest-thread-item.active {
+            background: #FFFFFF;
+            border-color: var(--emerald-deep);
+            box-shadow: 0 6px 18px rgba(20, 53, 40, 0.1), inset 3px 0 0 var(--emerald-deep);
+        }
+
+        .guest-thread-item.has-unread .thread-host-name,
+        .guest-thread-item.has-unread .thread-snippet {
+            font-weight: 700;
+            color: var(--emerald-dark);
+        }
+
+        .thread-thumb-wrap {
+            position: relative;
+            width: 52px;
+            height: 52px;
+            flex-shrink: 0;
+        }
+
+        .thread-listing-img {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            object-fit: cover;
+            background: #E8E5DF;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .thread-host-mini-avatar {
+            position: absolute;
+            right: -4px;
+            bottom: -4px;
+            width: 23px;
+            height: 23px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--emerald-deep), var(--emerald-mid));
+            color: #FFFFFF;
+            border: 2px solid #FFFFFF;
+            font-size: 10px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+        }
+
+        .thread-host-mini-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .thread-meta {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .thread-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 3px;
+        }
+
+        .thread-host-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .thread-time {
+            font-size: 11px;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .thread-listing-line {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 4px;
+        }
+
+        .category-pill {
+            display: inline-block;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--emerald-deep);
+            flex-shrink: 0;
+        }
+
+        .thread-listing-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-sub);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .thread-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .thread-snippet {
+            font-size: 12.5px;
+            color: var(--text-sub);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .unread-pill {
+            min-width: 21px;
+            height: 21px;
+            padding: 0 6px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--emerald-deep), var(--emerald-mid));
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .unread-pill.is-zero {
+            display: none;
+        }
+
+        /* ── Chat Workspace ── */
+        .inbox-col--chat {
+            background:
+                radial-gradient(circle at 85% 15%, rgba(212, 175, 106, 0.08), transparent 45%),
+                radial-gradient(circle at 12% 88%, rgba(20, 53, 40, 0.05), transparent 42%),
+                #F7F4EE;
+        }
+
+        .chat-header {
+            flex: 0 0 auto;
+            padding: 15px 24px;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .chat-header-left {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            min-width: 0;
+        }
+
+        .avatar-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--emerald-deep), var(--emerald-mid));
+            color: #FFFFFF;
+            font-size: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 2px 8px rgba(20, 53, 40, 0.14);
+        }
+
+        .avatar-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .chat-host-title {
+            font-size: 16px;
+            font-weight: 750;
+            color: var(--emerald-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .typing-status-badge {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--emerald-deep);
+            background: var(--emerald-soft);
+            padding: 2px 9px;
+            border-radius: 999px;
+            display: none;
+        }
+
+        .typing-status-badge.is-visible {
+            display: inline-block;
+        }
+
+        .chat-listing-context {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 3px;
+        }
+
+        .chat-listing-context img {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+
+        .chat-listing-context-title {
+            font-size: 12.5px;
+            font-weight: 550;
+            color: var(--text-sub);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 280px;
+        }
+
+        .view-listing-btn {
+            font-size: 12.5px;
+            font-weight: 650;
+            color: var(--emerald-deep);
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 999px;
+            border: 1px solid rgba(20, 53, 40, 0.25);
+            background: #FFFFFF;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+
+        .view-listing-btn:hover {
+            background: var(--emerald-deep);
+            color: #FFFFFF;
+            border-color: var(--emerald-deep);
+        }
+
+        .chat-messages-area {
+            flex: 1;
+            min-height: 0;
+            padding: 24px 26px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overscroll-behavior: contain;
+        }
+
+        .bubble-row {
+            display: flex;
+            max-width: 72%;
+            min-width: 0;
+        }
+
+        .bubble-row.guest-bubble-row {
+            align-self: flex-end;
+        }
+
+        .bubble-row.host-bubble-row {
+            align-self: flex-start;
+        }
+
+        .bubble-box {
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.52;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .guest-bubble-row .bubble-box {
+            background: linear-gradient(135deg, var(--emerald-deep) 0%, var(--emerald-mid) 100%);
+            color: #FFFFFF;
+            border-bottom-right-radius: 5px;
+            box-shadow: 0 4px 14px rgba(20, 53, 40, 0.18);
+        }
+
+        .host-bubble-row .bubble-box {
+            background: #FFFFFF;
+            color: var(--text-main);
+            border: 1px solid rgba(231, 226, 216, 0.9);
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .bubble-footer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 6px;
+            font-size: 11px;
+            opacity: 0.78;
+        }
+
+        .read-receipt-tag {
+            font-weight: 600;
+        }
+
+        .read-receipt-tag.is-seen {
+            color: #9EE2BD;
+            opacity: 1;
+        }
+
+        .chat-composer-bar {
+            flex: 0 0 auto;
+            padding: 14px 22px;
+            background: rgba(255, 255, 255, 0.96);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-input-box {
+            flex: 1;
+            border: 1px solid #DCD7CD;
+            background: #FCFBF9;
+            border-radius: 999px;
+            padding: 11px 18px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .chat-input-box:focus {
+            background: #FFFFFF;
+            border-color: var(--emerald-deep);
+            box-shadow: 0 0 0 3px rgba(20, 53, 40, 0.08);
+        }
+
+        .btn-send-message {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: linear-gradient(135deg, var(--emerald-deep), var(--emerald-mid));
+            color: #FFFFFF;
+            border: none;
+            border-radius: 999px;
+            padding: 11px 22px;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 650;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(20, 53, 40, 0.2);
+        }
+
+        .btn-close-chat {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            background: #FFFFFF;
+            color: var(--text-sub);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .btn-close-chat:hover {
+            background: #F4F1EA;
+            color: var(--text-main);
+        }
+
+        .guest-chat-placeholder {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 36px 24px;
+        }
+
+        .guest-spotlight-card {
+            max-width: 410px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 106, 0.36);
+            border-radius: 24px;
+            padding: 34px 28px;
+            text-align: center;
+            box-shadow: var(--shadow-shell);
+        }
+
+        .guest-spotlight-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, var(--emerald-soft), var(--gold-soft));
+            color: var(--emerald-deep);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        .guest-spotlight-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 21px;
+            font-weight: 700;
+            color: var(--emerald-dark);
+            margin-bottom: 8px;
+        }
+
+        .guest-spotlight-sub {
+            font-size: 13.5px;
+            color: var(--text-sub);
+            line-height: 1.6;
+        }
+
+        .mobile-back-btn {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--border-color);
+            background: #FFFFFF;
+            color: var(--text-main);
+            font-size: 12px;
+            font-weight: 650;
+            padding: 5px 11px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        @media (max-width: 860px) {
+            .guest-inbox-shell {
+                padding: 0 12px;
+                margin: 10px auto 14px;
+            }
+            .guest-inbox-grid {
+                display: block;
+                height: auto;
+                flex: 1 1 auto;
+                border-radius: 18px;
+            }
+            .inbox-col {
+                width: 100%;
+                height: 100%;
+                display: none;
+            }
+            .guest-inbox-grid[data-mobile-view="threads"] .inbox-col--threads {
+                display: flex;
+            }
+            .guest-inbox-grid[data-mobile-view="chat"] .inbox-col--chat {
+                display: flex;
+            }
+            .btn-close-chat {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            background: #FFFFFF;
+            color: var(--text-sub);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .btn-close-chat:hover {
+            background: #F4F1EA;
+            color: var(--text-main);
+        }
+
+        .guest-chat-placeholder {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 36px 24px;
+        }
+
+        .guest-spotlight-card {
+            max-width: 410px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 106, 0.36);
+            border-radius: 24px;
+            padding: 34px 28px;
+            text-align: center;
+            box-shadow: var(--shadow-shell);
+        }
+
+        .guest-spotlight-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, var(--emerald-soft), var(--gold-soft));
+            color: var(--emerald-deep);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        .guest-spotlight-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 21px;
+            font-weight: 700;
+            color: var(--emerald-dark);
+            margin-bottom: 8px;
+        }
+
+        .guest-spotlight-sub {
+            font-size: 13.5px;
+            color: var(--text-sub);
+            line-height: 1.6;
+        }
+
+        .mobile-back-btn {
+                display: inline-flex;
+            }
+            .bubble-row {
+                max-width: 88%;
+            }
+        }
+
+        @media (max-height: 600px) {
+            .chat-header {
+                padding: 10px 16px;
+            }
+            .chat-messages-area {
+                padding: 14px 16px;
+            }
+            .chat-composer-bar {
+                padding: 9px 14px;
+            }
+        }
+    </style>
+</head>
+<body class="guest-messages-page">
+    <%- include("../partials/01_header.ejs") %>
+
+    <% if (!conversations || conversations.length === 0) { %>
+        <main class="empty-messages-container">
+            <div class="empty-messages-card">
+                <img src="/images/messages_empty.jpg" alt="No messages yet" class="empty-messages-img" />
+                <h1 class="empty-messages-title">No conversations yet</h1>
+                <p class="empty-messages-sub">
+                    When you click Contact Host on any StayNest property, experience, or service, your dedicated listing conversation will appear here.
+                </p>
+                <a href="/" class="btn-action-primary">Explore StayNest</a>
+            </div>
+        </main>
+    <% } else { %>
+        <main class="guest-inbox-shell">
+            <div class="guest-inbox-grid" id="guest-inbox-grid" data-mobile-view="<%= activeConversation ? 'chat' : 'threads' %>">
+                <!-- ══ Left Column: Conversations with Host + Listing + Category ══ -->
+                <aside class="inbox-col inbox-col--threads" aria-label="Your conversations">
+                    <div class="col-header">
+                        <div class="col-title-row">
+                            <h1 class="col-title">Messages</h1>
+                            <span id="guest-total-unread" class="total-unread-badge <%= totalUnread > 0 ? '' : 'is-zero' %>">
+                                <%= totalUnread %> unread
+                            </span>
+                        </div>
+                        <div class="search-input-wrap">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                            <input
+                                type="text"
+                                id="guest-search-input"
+                                class="sidebar-search-input"
+                                placeholder="Search host, listing, or category..."
+                                oninput="applyGuestFilters()"
+                            />
+                        </div>
+                        <div class="cat-pill-tabs">
+                            <button type="button" class="cat-pill-tab active" data-tab-cat="all" onclick="switchGuestCategoryTab('all')">All</button>
+                            <button type="button" class="cat-pill-tab" data-tab-cat="property" onclick="switchGuestCategoryTab('property')">Properties</button>
+                            <button type="button" class="cat-pill-tab" data-tab-cat="experience" onclick="switchGuestCategoryTab('experience')">Experiences</button>
+                            <button type="button" class="cat-pill-tab" data-tab-cat="service" onclick="switchGuestCategoryTab('service')">Services</button>
+                        </div>
+                    </div>
+
+                    <div class="col-scroll" id="guest-threads-scroll">
+                        <% conversations.forEach(function(conv) {
+                            const hostName = conv.host ? conv.host.name : 'StayNest Host';
+                            const hostPhoto = conv.host && conv.host.profilePhoto ? conv.host.profilePhoto : '';
+                            const isActive = activeConversation && activeConversation._id === conv._id;
+                        %>
+                            <button
+                                type="button"
+                                class="guest-thread-item <%= isActive ? 'active' : '' %> <%= conv.unreadCount > 0 ? 'has-unread' : '' %>"
+                                data-conv-id="<%= conv._id %>"
+                                data-listing-type="<%= conv.listingType %>"
+                                data-search-text="<%= (hostName + ' ' + conv.listingTitle + ' ' + conv.categoryLabel).toLowerCase() %>"
+                                onclick="openGuestConversation('<%= conv._id %>')"
+                            >
+                                <div class="thread-thumb-wrap">
+                                    <img
+                                        src="<%= conv.listingThumbnail %>"
+                                        alt="<%= conv.listingTitle %>"
+                                        class="thread-listing-img"
+                                        onerror="this.src='/images/isometric-house.jpg'"
+                                    />
+                                    <span class="thread-host-mini-avatar">
+                                        <% if (hostPhoto) { %>
+                                            <img src="<%= hostPhoto %>" alt="<%= hostName.charAt(0).toUpperCase() %>" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
+                                            <span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;"><%= hostName.charAt(0).toUpperCase() %></span>
+                                        <% } else { %>
+                                            <%= hostName.charAt(0).toUpperCase() %>
+                                        <% } %>
+                                    </span>
+                                </div>
+                                <div class="thread-meta">
+                                    <div class="thread-top">
+                                        <span class="thread-host-name"><%= hostName %></span>
+                                        <span class="thread-time">
+                                            <%= conv.lastMessageAt ? new Date(conv.lastMessageAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '' %>
+                                        </span>
+                                    </div>
+                                    <div class="thread-listing-line">
+                                        <span class="thread-listing-name"><%= conv.listingTitle %></span>
+                                        <span style="color:var(--text-muted);font-size:11px;">&middot;</span>
+                                        <span class="category-pill"><%= conv.categoryLabel %></span>
+                                    </div>
+                                    <div class="thread-bottom">
+                                        <span class="thread-snippet"><%= conv.lastMessage || 'Start chatting about this listing...' %></span>
+                                        <span class="unread-pill conv-unread-pill <%= conv.unreadCount > 0 ? '' : 'is-zero' %>" data-conv-unread="<%= conv._id %>">
+                                            <%= conv.unreadCount %>
+                                        </span>
+                                    </div>
+                                </div>
+                            </button>
+                        <% }); %>
+                    </div>
+                </aside>
+
+                <!-- ══ Right Column: Active Chat Workspace ══ -->
+                <section class="inbox-col inbox-col--chat" aria-label="Active host conversation">
+                    <div id="guest-chat-panel" style="display: flex; flex-direction: column; height: 100%; min-height: 0;">
+                        <% if (activeConversation) {
+                            const activeHostName = activeConversation.host ? activeConversation.host.name : 'StayNest Host';
+                            const activeHostPhoto = activeConversation.host && activeConversation.host.profilePhoto ? activeConversation.host.profilePhoto : '';
+                        %>
+                            <header class="chat-header">
+                                <div class="chat-header-left">
+                                    <button type="button" class="mobile-back-btn" onclick="setGuestMobileView('threads')">← Inbox</button>
+                                    <div class="avatar-circle">
+                                        <% if (activeHostPhoto) { %>
+                                            <img src="<%= activeHostPhoto %>" alt="<%= activeHostName.charAt(0).toUpperCase() %>" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
+                                            <span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;"><%= activeHostName.charAt(0).toUpperCase() %></span>
+                                        <% } else { %>
+                                            <%= activeHostName.charAt(0).toUpperCase() %>
+                                        <% } %>
+                                    </div>
+                                    <div style="min-width: 0;">
+                                        <div class="chat-host-title">
+                                            <span><%= activeHostName %></span>
+                                            <span id="guest-chat-typing" class="typing-status-badge">Typing...</span>
+                                        </div>
+                                        <div class="chat-listing-context">
+                                            <img src="<%= activeConversation.listingThumbnail %>" alt="<%= activeConversation.listingTitle %>" onerror="this.src='/images/isometric-house.jpg'" />
+                                            <span class="chat-listing-context-title"><%= activeConversation.listingTitle %></span>
+                                            <span style="color:var(--text-muted);font-size:12px;">&middot;</span>
+                                            <span class="category-pill"><%= activeConversation.categoryLabel %></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="display:flex;align-items:center;gap:8px;">
+                                    <% if (activeConversation.listingType === 'property') { %>
+                                        <a href="<%= activeConversation.listingUrl %>" class="view-listing-btn">View Property ↗</a>
+                                    <% } %>
+                                    <button type="button" class="btn-close-chat" onclick="closeGuestChat()" title="Close chat">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                    </button>
+                                </div>
+                            </header>
+
+                            <div class="chat-messages-area" id="guest-chat-messages-box">
+                                <% (activeConversation.messages || []).forEach(function(msg) {
+                                    const isGuest = msg.senderRole === 'guest';
+                                %>
+                                    <div class="bubble-row <%= isGuest ? 'guest-bubble-row' : 'host-bubble-row' %>" data-msg-id="<%= msg._id || '' %>">
+                                        <div class="bubble-box">
+                                            <div><%= msg.text %></div>
+                                            <div class="bubble-footer">
+                                                <span><%= new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) %></span>
+                                                <% if (isGuest) { %>
+                                                    <span class="read-receipt-tag <%= msg.read ? 'is-seen' : '' %>">
+                                                        <%= msg.read ? '✓✓ Seen' : '✓ Sent' %>
+                                                    </span>
+                                                <% } %>
+                                            </div>
+                                        </div>
+                                    </div>
+                                <% }); %>
+                            </div>
+
+                            <form class="chat-composer-bar" id="guest-reply-form" onsubmit="handleGuestInboxReply(event)">
+                                <input type="hidden" id="guest-active-conv-id" value="<%= activeConversation._id %>" />
+                                <input
+                                    type="text"
+                                    id="guest-reply-input"
+                                    class="chat-input-box"
+                                    placeholder="Message <%= activeHostName %> about <%= activeConversation.listingTitle %>..."
+                                    autocomplete="off"
+                                    required
+                                />
+                                <button type="submit" class="btn-send-message" id="guest-send-btn">
+                                    <span>Send</span>
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                                </button>
+                            </form>
+                        <% } else { %>
+                            <div class="guest-chat-placeholder">
+                                <div class="guest-spotlight-card">
+                                    <div class="guest-spotlight-icon">
+                                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                                    </div>
+                                    <h3 class="guest-spotlight-title">Select a conversation</h3>
+                                    <p class="guest-spotlight-sub">
+                                        Choose any host conversation on the left to view your listing details and message history.
+                                    </p>
+                                </div>
+                            </div>
+                        <% } %>
+                    </div>
+                </section>
+            </div>
+        </main>
+    <% } %>
+
+    <%- include("../partials/03_footer.ejs") %>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        (function () {
+            const GUEST_USER_ID = "<%= user ? user._id : '' %>";
+            const GUEST_USER_NAME = <%- JSON.stringify(user ? user.name : 'Guest') %>;
+            let activeConvId = <%- JSON.stringify(activeConversation ? activeConversation._id : '') %>;
+            let activeGuestCat = 'all';
+
+            const renderedMsgIds = new Set(
+                Array.from(document.querySelectorAll('#guest-chat-messages-box [data-msg-id]'))
+                    .map(el => el.getAttribute('data-msg-id'))
+                    .filter(Boolean)
+            );
+
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function formatTime(dt) {
+                if (!dt) return '';
+                return new Date(dt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+
+            function scrollChatToBottom() {
+                const box = document.getElementById('guest-chat-messages-box');
+                if (box) box.scrollTop = box.scrollHeight;
+            }
+            scrollChatToBottom();
+
+            window.setGuestMobileView = function (view) {
+                const grid = document.getElementById('guest-inbox-grid');
+                if (grid) grid.setAttribute('data-mobile-view', view);
+            };
+
+            window.switchGuestCategoryTab = function (cat) {
+                activeGuestCat = cat || 'all';
+                document.querySelectorAll('.cat-pill-tab').forEach(btn => {
+                    btn.classList.toggle('active', btn.getAttribute('data-tab-cat') === activeGuestCat);
+                });
+                applyGuestFilters();
+            };
+
+            window.applyGuestFilters = function () {
+                const q = (document.getElementById('guest-search-input')?.value || '').toLowerCase().trim();
+                document.querySelectorAll('.guest-thread-item').forEach(btn => {
+                    const hay = btn.getAttribute('data-search-text') || '';
+                    const type = btn.getAttribute('data-listing-type') || 'property';
+                    const matchesText = !q || hay.includes(q);
+                    const matchesCat = activeGuestCat === 'all' || type === activeGuestCat;
+                    btn.style.display = (matchesText && matchesCat) ? 'flex' : 'none';
+                });
+            };
+
+            window.filterGuestThreads = window.applyGuestFilters;
+
+            function updateBadgeCount(el, count) {
+                if (!el) return;
+                const val = Math.max(0, Number(count) || 0);
+                el.textContent = el.id === 'guest-total-unread' ? `${val} unread` : String(val);
+                el.classList.toggle('is-zero', val === 0);
+            }
+
+            function recalculateGuestUnread() {
+                let total = 0;
+                document.querySelectorAll('.conv-unread-pill').forEach(p => {
+                    total += Number(p.textContent) || 0;
+                });
+                updateBadgeCount(document.getElementById('guest-total-unread'), total);
+            }
+
+            function renderGuestChatPanel(conv) {
+                const panel = document.getElementById('guest-chat-panel');
+                if (!panel || !conv) return;
+
+                const hostName = conv.host ? conv.host.name : 'StayNest Host';
+                const hostPhoto = conv.host && conv.host.profilePhoto ? conv.host.profilePhoto : '';
+                const hostInitial = escapeHtml(hostName.charAt(0).toUpperCase());
+                const avatarHtml = hostPhoto
+                    ? `<img src="${escapeHtml(hostPhoto)}" alt="${hostInitial}" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='flex';" /><span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;">${hostInitial}</span>`
+                    : hostInitial;
+
+                renderedMsgIds.clear();
+                const messagesHtml = (conv.messages || []).map(msg => {
+                    if (msg._id) renderedMsgIds.add(String(msg._id));
+                    const isGuest = msg.senderRole === 'guest';
+                    const receipt = isGuest
+                        ? `<span class="read-receipt-tag ${msg.read ? 'is-seen' : ''}">${msg.read ? '✓✓ Seen' : '✓ Sent'}</span>`
+                        : '';
+                    return `
+                        <div class="bubble-row ${isGuest ? 'guest-bubble-row' : 'host-bubble-row'}" data-msg-id="${escapeHtml(msg._id || '')}">
+                            <div class="bubble-box">
+                                <div>${escapeHtml(msg.text)}</div>
+                                <div class="bubble-footer">
+                                    <span>${escapeHtml(formatTime(msg.createdAt))}</span>
+                                    ${receipt}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                const viewBtn = conv.listingType === 'property'
+                    ? `<a href="${escapeHtml(conv.listingUrl)}" class="view-listing-btn">View Property ↗</a>`
+                    : '';
+
+                panel.innerHTML = `
+                    <header class="chat-header">
+                        <div class="chat-header-left">
+                            <button type="button" class="mobile-back-btn" onclick="setGuestMobileView('threads')">← Inbox</button>
+                            <div class="avatar-circle">${avatarHtml}</div>
+                            <div style="min-width:0;">
+                                <div class="chat-host-title">
+                                    <span>${escapeHtml(hostName)}</span>
+                                    <span id="guest-chat-typing" class="typing-status-badge">Typing...</span>
+                                </div>
+                                <div class="chat-listing-context">
+                                    <img src="${escapeHtml(conv.listingThumbnail)}" alt="${escapeHtml(conv.listingTitle)}" onerror="this.src='/images/isometric-house.jpg'" />
+                                    <span class="chat-listing-context-title">${escapeHtml(conv.listingTitle)}</span>
+                                    <span style="color:var(--text-muted);font-size:12px;">&middot;</span>
+                                    <span class="category-pill">${escapeHtml(conv.categoryLabel)}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            ${viewBtn}
+                            <button type="button" class="btn-close-chat" onclick="closeGuestChat()" title="Close chat">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                            </button>
+                        </div>
+                    </header>
+                    <div class="chat-messages-area" id="guest-chat-messages-box">${messagesHtml}</div>
+                    <form class="chat-composer-bar" id="guest-reply-form" onsubmit="handleGuestInboxReply(event)">
+                        <input type="hidden" id="guest-active-conv-id" value="${escapeHtml(conv._id)}" />
+                        <input
+                            type="text"
+                            id="guest-reply-input"
+                            class="chat-input-box"
+                            placeholder="Message ${escapeHtml(hostName)} about ${escapeHtml(conv.listingTitle)}..."
+                            autocomplete="off"
+                            required
+                        />
+                        <button type="submit" class="btn-send-message" id="guest-send-btn">
+                            <span>Send</span>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                        </button>
+                    </form>
+                `;
+
+                bindGuestTyping();
+                scrollChatToBottom();
+            }
+
+            function appendBubble(msg) {
+                const box = document.getElementById('guest-chat-messages-box');
+                if (!box || !msg) return;
+                const msgId = msg._id ? String(msg._id) : '';
+                if (msgId && renderedMsgIds.has(msgId)) return;
+                if (msgId) renderedMsgIds.add(msgId);
+
+                const isGuest = msg.senderRole === 'guest';
+                const row = document.createElement('div');
+                row.className = `bubble-row ${isGuest ? 'guest-bubble-row' : 'host-bubble-row'}`;
+                if (msgId) row.setAttribute('data-msg-id', msgId);
+
+                const receipt = isGuest
+                    ? `<span class="read-receipt-tag ${msg.read ? 'is-seen' : ''}">${msg.read ? '✓✓ Seen' : '✓ Sent'}</span>`
+                    : '';
+
+                row.innerHTML = `
+                    <div class="bubble-box">
+                        <div>${escapeHtml(msg.text)}</div>
+                        <div class="bubble-footer">
+                            <span>${escapeHtml(formatTime(msg.createdAt))}</span>
+                            ${receipt}
+                        </div>
+                    </div>
+                `;
+                box.appendChild(row);
+                scrollChatToBottom();
+            }
+
+            window.closeGuestChat = function () {
+                activeConvId = '';
+                document.querySelectorAll('.guest-thread-item').forEach(btn => btn.classList.remove('active'));
+                const panel = document.getElementById('guest-chat-panel');
+                if (panel) {
+                    panel.innerHTML = `
+                        <div class="guest-chat-placeholder">
+                            <div class="guest-spotlight-card">
+                                <div class="guest-spotlight-icon">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                                </div>
+                                <h3 class="guest-spotlight-title">Select a conversation</h3>
+                                <p class="guest-spotlight-sub">Choose any host conversation on the left to view your listing details and message history.</p>
+                            </div>
+                        </div>
+                    `;
+                }
+                setGuestMobileView('threads');
+                try {
+                    if (window.location.search) window.history.replaceState({}, '', window.location.pathname);
+                } catch {}
+            };
+
+            window.openGuestConversation = async function (conversationId) {
+                if (!conversationId) return;
+                activeConvId = conversationId;
+
+                document.querySelectorAll('.guest-thread-item').forEach(btn => {
+                    const match = btn.getAttribute('data-conv-id') === conversationId;
+                    btn.classList.toggle('active', match);
+                    if (match) btn.classList.remove('has-unread');
+                });
+
+                const convPill = document.querySelector(`[data-conv-unread="${CSS.escape(conversationId)}"]`);
+                if (convPill) {
+                    updateBadgeCount(convPill, 0);
+                    recalculateGuestUnread();
+                }
+
+                try {
+                    const res = await fetch(`/api/messages/conversation/${encodeURIComponent(conversationId)}`);
+                    const data = await res.json();
+                    if (!data.success || !data.conversation) return;
+
+                    renderGuestChatPanel(data.conversation);
+                    try {
+                        if (window.location.search) window.history.replaceState({}, '', window.location.pathname);
+                    } catch {}
+                    if (socket) socket.emit('join_conversation', conversationId);
+                    setGuestMobileView('chat');
+                } catch (err) {
+                    console.error('Error loading guest conversation:', err);
+                }
+            };
+
+            window.handleGuestInboxReply = async function (e) {
+                e.preventDefault();
+                const input = document.getElementById('guest-reply-input');
+                const btn = document.getElementById('guest-send-btn');
+                const convId = document.getElementById('guest-active-conv-id')?.value || activeConvId;
+                const text = input ? input.value.trim() : '';
+                if (!text || !convId) return;
+
+                if (btn) btn.disabled = true;
+                try {
+                    const res = await fetch(`/api/messages/${encodeURIComponent(convId)}/send`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify({ messageText: text }),
+                    });
+                    const data = await res.json();
+                    if (data.success && data.message) {
+                        if (input) input.value = '';
+                        appendBubble(data.message);
+                        const snippet = document.querySelector(`.guest-thread-item[data-conv-id="${CSS.escape(convId)}"] .thread-snippet`);
+                        if (snippet) snippet.textContent = data.message.text;
+                        if (socket) socket.emit('stop_typing', { conversationId: convId });
+                    }
+                } catch (err) {
+                    console.error('Error sending guest message:', err);
+                } finally {
+                    if (btn) btn.disabled = false;
+                    if (input) input.focus();
+                }
+            };
+
+            let typingTimer = null;
+            function bindGuestTyping() {
+                const input = document.getElementById('guest-reply-input');
+                if (!input || !socket) return;
+                input.addEventListener('input', () => {
+                    if (!activeConvId) return;
+                    socket.emit('typing', { conversationId: activeConvId, name: GUEST_USER_NAME, role: 'guest' });
+                    clearTimeout(typingTimer);
+                    typingTimer = setTimeout(() => {
+                        socket.emit('stop_typing', { conversationId: activeConvId });
+                    }, 1800);
+                });
+            }
+
+            const socket = GUEST_USER_ID ? io() : null;
+            if (socket) {
+                socket.on('connect', () => {
+                    socket.emit('join_user', GUEST_USER_ID);
+                    if (activeConvId) socket.emit('join_conversation', activeConvId);
+                });
+
+                socket.on('new_message', async (data) => {
+                    if (!data || !data.message) return;
+                    if (String(data.conversationId) === String(activeConvId)) {
+                        appendBubble(data.message);
+                        const typingBadge = document.getElementById('guest-chat-typing');
+                        if (typingBadge) typingBadge.classList.remove('is-visible');
+
+                        if (data.message.senderRole === 'host') {
+                            try {
+                                await fetch(`/api/messages/${encodeURIComponent(activeConvId)}/read`, {
+                                    method: 'POST',
+                                    headers: { 'Accept': 'application/json' },
+                                });
+                            } catch {}
+                        }
+                    }
+                });
+
+                socket.on('incoming_message_notification', (data) => {
+                    if (!data || data.senderRole !== 'host') return;
+                    const convId = String(data.conversationId || '');
+                    const item = document.querySelector(`.guest-thread-item[data-conv-id="${CSS.escape(convId)}"]`);
+                    if (item) {
+                        const snippet = item.querySelector('.thread-snippet');
+                        if (snippet) snippet.textContent = data.text || '';
+                        if (convId !== String(activeConvId)) {
+                            item.classList.add('has-unread');
+                            const pill = item.querySelector('.conv-unread-pill');
+                            if (pill) {
+                                updateBadgeCount(pill, (Number(pill.textContent) || 0) + 1);
+                                recalculateGuestUnread();
+                            }
+                        }
+                    }
+                });
+
+                socket.on('messages_read', (data) => {
+                    if (!data || String(data.conversationId) !== String(activeConvId) || data.readerRole !== 'host') return;
+                    document.querySelectorAll('#guest-chat-messages-box .guest-bubble-row .read-receipt-tag').forEach(tag => {
+                        tag.textContent = '✓✓ Seen';
+                        tag.classList.add('is-seen');
+                    });
+                });
+
+                socket.on('user_typing', (data) => {
+                    if (!data || String(data.conversationId) !== String(activeConvId) || data.role === 'guest') return;
+                    const badge = document.getElementById('guest-chat-typing');
+                    if (badge) badge.classList.add('is-visible');
+                });
+
+                socket.on('user_stop_typing', (data) => {
+                    if (!data || String(data.conversationId) !== String(activeConvId)) return;
+                    const badge = document.getElementById('guest-chat-typing');
+                    if (badge) badge.classList.remove('is-visible');
+                });
+
+                bindGuestTyping();
+            }
+        })();
+    </script>
+</body>
+</html>

@@ -12,7 +12,7 @@ const storage = new CloudinaryStorage({
     cloudinary: cloudinary,
     params: {
         folder: "staynest_uploads",
-        allowed_formats: ["jpg", "jpeg", "png", "webp", "avif"],
+        allowed_formats: ["jpg", "jpeg", "png", "webp", "avif", "jfif", "gif"],
         transformation: [{ quality: "auto", fetch_format: "auto" }]
     }
 });

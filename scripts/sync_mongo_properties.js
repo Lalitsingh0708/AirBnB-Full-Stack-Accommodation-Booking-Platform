@@ -54,6 +54,12 @@ async function syncAndPopulateProperties() {
             prop.host = new mongoose.Types.ObjectId(hostId);
             prop.status = "approved";
             prop.isAvailable = true;
+            if (!prop.description || prop.description.trim().length < 20) {
+                prop.description = safeDesc;
+            }
+            if (!prop.title || prop.title.trim().length < 5) {
+                prop.title = safeTitle;
+            }
             await prop.save();
         }
     }

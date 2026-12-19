@@ -7,7 +7,9 @@
     <meta name="description" content="Browse verified vacation rentals, boutique villas, and apartments across India on StayNest." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/home-hero.css" />
+    <script src="/js/home-hero.js" defer></script>
     
     <!-- Leaflet CSS for Interactive Map View -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
@@ -140,6 +142,11 @@
             margin: 28px auto 0 auto;
             padding: 0 20px;
             width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
         }
 
         .category-pills {
@@ -147,8 +154,10 @@
             align-items: center;
             gap: 10px;
             overflow-x: auto;
-            padding-bottom: 6px;
+            padding-bottom: 4px;
             scrollbar-width: none;
+            flex: 1 1 auto;
+            min-width: 0;
         }
 
         .category-pills::-webkit-scrollbar {
@@ -410,51 +419,160 @@
             }
         }
 
-        /* ── Floating Map Toggle Button (Airbnb Signature) ── */
+        /* ── Inline Map Toggle Button (Cleanly docked beside Category Filters) ── */
         .floating-map-toggle-wrap {
-            position: fixed;
-            bottom: 32px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 999;
-            pointer-events: none;
+            flex-shrink: 0;
         }
 
         .floating-map-toggle-btn {
-            pointer-events: auto;
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: #222222;
-            color: #FFFFFF;
-            font-size: 14px;
-            font-weight: 600;
-            padding: 13px 22px;
+            background: #143528;
+            color: #FAF8F5;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 650;
+            padding: 9px 18px;
             border-radius: 9999px;
-            border: none;
+            border: 1px solid rgba(212, 175, 106, 0.55);
             cursor: pointer;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
-            transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+            box-shadow: 0 4px 14px rgba(11, 28, 20, 0.16);
+            transition: all 0.18s cubic-bezier(0.2, 0, 0, 1);
             user-select: none;
+            white-space: nowrap;
         }
 
         .floating-map-toggle-btn:hover {
-            transform: scale(1.05);
-            background: #000000;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+            transform: translateY(-1px);
+            background: #0B1C14;
+            box-shadow: 0 6px 18px rgba(11, 28, 20, 0.24);
         }
 
         .homepage-map-container {
+            position: relative;
             max-width: 1320px;
-            margin: 20px auto 40px auto;
+            margin: 16px auto 40px auto;
             padding: 0 20px;
             width: 100%;
-            height: calc(85vh - 120px);
-            min-height: 520px;
+            height: calc(100vh - 180px);
+            min-height: 540px;
+        }
+
+        .homepage-map-frame {
+            position: relative;
+            width: 100%;
+            height: 100%;
             border-radius: 24px;
             overflow: hidden;
             border: 1px solid var(--border-light);
-            box-shadow: 0 8px 30px rgba(20, 53, 40, 0.08);
+            box-shadow: 0 10px 32px rgba(20, 53, 40, 0.12);
+            background: #EAE5DC;
+        }
+
+        .map-overlay-bar {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            right: 14px;
+            z-index: 650;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            pointer-events: none;
+        }
+
+        .map-overlay-group {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            padding: 6px 8px;
+            border-radius: 999px;
+            box-shadow: 0 4px 16px rgba(11, 28, 20, 0.14);
+            border: 1px solid rgba(20, 53, 40, 0.1);
+            pointer-events: auto;
+        }
+
+        .map-cat-chip {
+            border: none;
+            background: transparent;
+            color: #374151;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .map-cat-chip:hover {
+            background: #F3F0EA;
+            color: #143528;
+        }
+
+        .map-cat-chip.active {
+            background: #143528;
+            color: #FAF8F5;
+        }
+
+        .map-loc-status {
+            font-size: 12px;
+            font-weight: 600;
+            color: #143528;
+            padding: 0 8px;
+        }
+
+        .map-loc-btn {
+            border: 1px solid rgba(20, 53, 40, 0.22);
+            background: #F6F9F7;
+            color: #143528;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 11px;
+            border-radius: 999px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .map-loc-btn:hover {
+            background: #143528;
+            color: #FFFFFF;
+        }
+
+        .user-live-dot {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #2563EB;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.25), 0 3px 10px rgba(0, 0, 0, 0.25);
+        }
+
+        .map-price-pill--experience {
+            border-color: #E00B41;
+        }
+
+        .map-price-pill--service {
+            border-color: #D4AF6A;
+            background: #FFFDF7;
+        }
+
+        .map-pin-type-dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            margin-right: 5px;
+            vertical-align: middle;
         }
 
         #homepage-leaflet-map {
@@ -500,7 +618,26 @@
     <!-- 1. StayNest Global Header -->
     <%- include("../partials/01_header.ejs") %>
 
-    <!-- 2. Hero Banner (Deep Forest Emerald Gradient with Playfair Golden Heading) -->
+    <section class="home-photo-hero" aria-labelledby="home-photo-heading">
+        <div class="home-photo-slides" aria-hidden="true">
+            <img class="home-photo-slide is-active" src="https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?auto=format&amp;fit=crop&amp;w=900&amp;q=85" alt="" fetchpriority="high" />
+            <img class="home-photo-slide" src="/images/landing/home-slide-2.webp" alt="" />
+            <img class="home-photo-slide" src="/images/landing/home-slide-3.webp" alt="" />
+            <img class="home-photo-slide" src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&amp;fit=crop&amp;w=900&amp;q=85" alt="" />
+            <img class="home-photo-slide" src="https://images.unsplash.com/photo-1449844908441-8829872d2607?auto=format&amp;fit=crop&amp;w=900&amp;q=85" alt="" />
+            <img class="home-photo-slide" src="/images/landing/home-slide-6.webp" alt="" />
+            <img class="home-photo-slide" src="/images/landing/home-slide-7.webp" alt="" />
+        </div>
+        <div class="home-photo-copy">
+            <span class="home-photo-eyebrow"><span></span>A little closer to your kind of getaway</span>
+            <h1 id="home-photo-heading">Find your<br />place to <em>pause.</em></h1>
+            <p>One-of-a-kind stays for the stories you'll tell later.</p>
+        </div>
+        <p class="home-photo-note"><span aria-hidden="true">✳</span> Made with love, StayNest.</p>
+    </section>
+    <div class="home-search-slot" id="home-search-slot"></div>
+
+    <!-- Existing green landing-page banner -->
     <section class="hero-banner-wrap">
         <div class="hero-banner">
             <p class="hero-eyebrow">
@@ -514,7 +651,6 @@
                 Verified properties with instant booking, transparent pricing, and direct host communication.
             </p>
 
-            <!-- Search Bar -->
             <div class="search-filter-box">
                 <span class="search-icon" aria-hidden="true">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -522,18 +658,18 @@
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
                 </span>
-                <input 
-                    type="text" 
-                    id="filter-input" 
-                    class="search-input" 
-                    placeholder="Search by city, property name, or destination..." 
+                <input
+                    type="text"
+                    id="filter-input"
+                    class="search-input"
+                    placeholder="Search by city, property name, or destination..."
                     oninput="filterListings(this.value)"
                 />
             </div>
         </div>
     </section>
 
-    <!-- 3. Category Filter Chips -->
+    <!-- 3. Category Filter Chips + Map Toggle -->
     <div class="category-bar-wrap">
         <div class="category-pills" role="tablist">
             <button type="button" class="cat-pill active" onclick="filterCategory('all', this)">All Stays</button>
@@ -543,84 +679,190 @@
             <button type="button" class="cat-pill" onclick="filterCategory('Apartment', this)">Boutique Apartments</button>
             <button type="button" class="cat-pill" onclick="filterCategory('Mansion', this)">Heritage Stays</button>
         </div>
+        <div class="floating-map-toggle-wrap">
+            <button type="button" class="floating-map-toggle-btn" id="floating-map-toggle" onclick="toggleMapView()">
+                <span id="map-toggle-text">Show map</span>
+                <span id="map-toggle-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
+                </span>
+            </button>
+        </div>
     </div>
 
     <!-- 4. Listings Grid -->
+    <%
+        const viewCat = (typeof category !== 'undefined' && category) ? String(category).toLowerCase() : 'all';
+        const showStaysSection = viewCat !== 'experiences' && viewCat !== 'services';
+        const showExpSection = viewCat === 'experiences' || (viewCat === 'all' && typeof mapExperiences !== 'undefined' && mapExperiences.length > 0);
+        const showSvcSection = viewCat === 'services' || (viewCat === 'all' && typeof mapServices !== 'undefined' && mapServices.length > 0);
+        const expItems = (typeof mapExperiences !== 'undefined' && Array.isArray(mapExperiences)) ? mapExperiences : [];
+        const svcItems = (typeof mapServices !== 'undefined' && Array.isArray(mapServices)) ? mapServices : [];
+    %>
     <main class="listings-container">
-        <div class="section-header-row">
-            <h2 class="section-title">Explore Verified Accommodations</h2>
-            <span class="section-count" id="listings-count"><%= registeredHome.length %> stays available</span>
-        </div>
-
-        <% if (registeredHome && registeredHome.length > 0) { %>
-            <ul class="cards-grid" id="cards-grid">
-                <% registeredHome.forEach((home) => { %>
-                    <li class="card-item listing-card" data-title="<%= (home.houseName || '').toLowerCase() %>" data-loc="<%= (home.houseAddress || '').toLowerCase() %>">
-                        <div class="card-content">
-                            <!-- Image Box with Rating Badge -->
-                            <div class="image-box">
-                                <img 
-                                    src="<%= home.housePhoto %>" 
-                                    alt="<%= home.houseName %>"
-                                    loading="lazy"
-                                    onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=600&auto=format&fit=crop&q=80';" 
-                                />
-                                <span class="rating-badge">
-                                    <svg class="star-icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                                    </svg>
-                                    <span>4.95</span>
-                                </span>
-                            </div>
-
-                            <!-- Details -->
-                            <h3 class="title-text" title="<%= home.houseName %>"><%= home.houseName %></h3>
-                            <p class="location-text">
-                                <svg class="loc-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                                    <circle cx="12" cy="10" r="3"></circle>
-                                </svg>
-                                <span><%= home.houseAddress %></span>
-                            </p>
-                        </div>
-
-                        <!-- Price & Action Area -->
-                        <div class="card-footer">
-                            <div class="price-row">
-                                <span class="price-tag">₹<%= Number(home.housePrice).toLocaleString('en-IN') %> <span class="night-tag">/ night</span></span>
-                            </div>
-                            <div class="action-row">
-                                <a href="/homes/<%= home.id %>" class="btn-view-details">
-                                    View Details
-                                </a>
-                                <%- include("../partials/02_favourite", { home: home }) %>
-                            </div>
-                        </div>
-                    </li>
-                <% }) %>
-            </ul>
-        <% } else { %>
-            <div class="empty-listings-box">
-                <h3 class="empty-title">No Stays Listed Yet</h3>
-                <p class="empty-desc">Check back soon or be the first to list your own place on StayNest.</p>
-                <a href="/host/add-home" class="btn-view-details" style="display: inline-flex; width: auto; padding: 0 24px;">Host Your Home</a>
+        <% if (showStaysSection) { %>
+            <div class="section-header-row">
+                <h2 class="section-title">Explore Verified Accommodations</h2>
+                <span class="section-count" id="listings-count"><%= registeredHome.length %> stays available</span>
             </div>
+
+            <% if (registeredHome && registeredHome.length > 0) { %>
+                <ul class="cards-grid" id="cards-grid">
+                    <% registeredHome.forEach((home) => { %>
+                        <li class="card-item listing-card" data-title="<%= (home.houseName || '').toLowerCase() %>" data-loc="<%= (home.houseAddress || '').toLowerCase() %>">
+                            <div class="card-content">
+                                <!-- Image Box with Rating Badge -->
+                                <div class="image-box">
+                                    <img 
+                                        src="<%= home.housePhoto %>" 
+                                        alt="<%= home.houseName %>"
+                                        loading="lazy"
+                                        onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=600&auto=format&fit=crop&q=80';" 
+                                    />
+                                    <span class="rating-badge">
+                                        <svg class="star-icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                        </svg>
+                                        <span><%= (home.reviewCount && home.reviewCount > 0) ? Number(home.avgRating).toFixed(2) : 'New' %></span>
+                                    </span>
+                                </div>
+
+                                <!-- Details -->
+                                <h3 class="title-text" title="<%= home.houseName %>"><%= home.houseName %></h3>
+                                <p class="location-text">
+                                    <svg class="loc-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                        <circle cx="12" cy="10" r="3"></circle>
+                                    </svg>
+                                    <span><%= home.houseAddress %></span>
+                                </p>
+                            </div>
+
+                            <!-- Price & Action Area -->
+                            <div class="card-footer">
+                                <div class="price-row">
+                                    <span class="price-tag">₹<%= Number(home.housePrice).toLocaleString('en-IN') %> <span class="night-tag">/ night</span></span>
+                                </div>
+                                <div class="action-row">
+                                    <a href="/homes/<%= home.id %>" class="btn-view-details">
+                                        View Details
+                                    </a>
+                                    <%- include("../partials/02_favourite", { home: home }) %>
+                                </div>
+                            </div>
+                        </li>
+                    <% }) %>
+                </ul>
+            <% } else { %>
+                <div class="empty-listings-box">
+                    <h3 class="empty-title">No Stays Listed Yet</h3>
+                    <p class="empty-desc">Check back soon or be the first to list your own place on StayNest.</p>
+                    <a href="/host/add-home" class="btn-view-details" style="display: inline-flex; width: auto; padding: 0 24px;">Host Your Home</a>
+                </div>
+            <% } %>
+        <% } %>
+
+        <% if (showExpSection) { %>
+            <div class="section-header-row" style="<%= showStaysSection ? 'margin-top:40px;' : '' %>">
+                <h2 class="section-title">Curated Local Experiences</h2>
+                <span class="section-count"><%= expItems.length %> experience<%= expItems.length === 1 ? '' : 's' %> available</span>
+            </div>
+            <% if (expItems.length > 0) { %>
+                <ul class="cards-grid">
+                    <% expItems.forEach((exp) => { %>
+                        <li class="card-item listing-card" data-title="<%= (exp.houseName + ' ' + (exp.subtitle || '')).toLowerCase() %>" data-loc="<%= (exp.houseAddress || '').toLowerCase() %>">
+                            <div class="card-content">
+                                <div class="image-box">
+                                    <img src="<%= exp.housePhoto %>" alt="<%= exp.houseName %>" loading="lazy" onerror="this.onerror=null; this.src='/images/isometric-house.jpg';" />
+                                    <span class="rating-badge" style="background:#E00B41;color:#fff;"><span>Experience</span></span>
+                                </div>
+                                <h3 class="title-text" title="<%= exp.houseName %>"><%= exp.houseName %></h3>
+                                <p class="location-text">
+                                    <svg class="loc-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                                    <span><%= exp.houseAddress %></span>
+                                </p>
+                            </div>
+                            <div class="card-footer">
+                                <div class="price-row">
+                                    <span class="price-tag">₹<%= Number(exp.housePrice || 999).toLocaleString('en-IN') %> <span class="night-tag">/ guest</span></span>
+                                </div>
+                                <div class="action-row">
+                                    <a href="/experiences/<%= exp.id %>" class="btn-view-details">Explore &amp; Book</a>
+                                </div>
+                            </div>
+                        </li>
+                    <% }) %>
+                </ul>
+            <% } else { %>
+                <div class="empty-listings-box">
+                    <h3 class="empty-title">No Experiences Published Yet</h3>
+                    <p class="empty-desc">Host a guided workshop, culinary walk, or local adventure on StayNest.</p>
+                    <a href="/host/add-experience" class="btn-view-details" style="display: inline-flex; width: auto; padding: 0 24px;">Host an Experience</a>
+                </div>
+            <% } %>
+        <% } %>
+
+        <% if (showSvcSection) { %>
+            <div class="section-header-row" style="<%= (showStaysSection || showExpSection) ? 'margin-top:40px;' : '' %>">
+                <h2 class="section-title">Verified Hospitality Services</h2>
+                <span class="section-count"><%= svcItems.length %> service<%= svcItems.length === 1 ? '' : 's' %> available</span>
+            </div>
+            <% if (svcItems.length > 0) { %>
+                <ul class="cards-grid">
+                    <% svcItems.forEach((svc) => { %>
+                        <li class="card-item listing-card" data-title="<%= (svc.houseName + ' ' + (svc.subtitle || '')).toLowerCase() %>" data-loc="<%= (svc.houseAddress || '').toLowerCase() %>">
+                            <div class="card-content">
+                                <div class="image-box">
+                                    <img src="<%= svc.housePhoto %>" alt="<%= svc.houseName %>" loading="lazy" onerror="this.onerror=null; this.src='/images/isometric-house.jpg';" />
+                                    <span class="rating-badge" style="background:#D4AF6A;color:#0B1C14;"><span>Service</span></span>
+                                </div>
+                                <h3 class="title-text" title="<%= svc.houseName %>"><%= svc.houseName %></h3>
+                                <p class="location-text">
+                                    <svg class="loc-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                                    <span><%= svc.houseAddress %></span>
+                                </p>
+                            </div>
+                            <div class="card-footer">
+                                <div class="price-row">
+                                    <span class="price-tag">₹<%= Number(svc.housePrice || 999).toLocaleString('en-IN') %> <span class="night-tag">/ session</span></span>
+                                </div>
+                                <div class="action-row">
+                                    <a href="/services/<%= svc.id %>" class="btn-view-details">View &amp; Book</a>
+                                </div>
+                            </div>
+                        </li>
+                    <% }) %>
+                </ul>
+            <% } else { %>
+                <div class="empty-listings-box">
+                    <h3 class="empty-title">No Services Published Yet</h3>
+                    <p class="empty-desc">Offer photography, private chef, wellness, or bespoke hospitality services to StayNest guests.</p>
+                    <a href="/host/add-service" class="btn-view-details" style="display: inline-flex; width: auto; padding: 0 24px;">Host a Service</a>
+                </div>
+            <% } %>
         <% } %>
     </main>
 
     <!-- Interactive Leaflet Map View (Toggled via floating pill) -->
     <div id="homepage-map-wrap" class="homepage-map-container" style="display: none;">
-        <div id="homepage-leaflet-map"></div>
-    </div>
-
-    <!-- Floating Map Toggle Button (Airbnb Signature) -->
-    <div class="floating-map-toggle-wrap">
-        <button type="button" class="floating-map-toggle-btn" id="floating-map-toggle" onclick="toggleMapView()">
-            <span id="map-toggle-text">Show map</span>
-            <span id="map-toggle-icon">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
-            </span>
-        </button>
+        <div class="homepage-map-frame">
+            <div class="map-overlay-bar">
+                <div class="map-overlay-group" role="tablist" aria-label="Filter map pins by type">
+                    <button type="button" class="map-cat-chip active" onclick="setMapTypeFilter('all', this)">All</button>
+                    <button type="button" class="map-cat-chip" onclick="setMapTypeFilter('stay', this)">Stays</button>
+                    <button type="button" class="map-cat-chip" onclick="setMapTypeFilter('experience', this)">Experiences</button>
+                    <button type="button" class="map-cat-chip" onclick="setMapTypeFilter('service', this)">Services</button>
+                </div>
+                <div class="map-overlay-group">
+                    <span class="map-loc-status" id="map-loc-status">Loading map...</span>
+                    <button type="button" class="map-loc-btn" onclick="locateUserOnMap(true)">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3m0 14v3M2 12h3m14 0h3"></path></svg>
+                        <span>Live Location</span>
+                    </button>
+                    <button type="button" class="map-loc-btn" onclick="fitAllMapPins()">Show All</button>
+                </div>
+            </div>
+            <div id="homepage-leaflet-map"></div>
+        </div>
     </div>
 
     <!-- Leaflet Map JS -->
@@ -628,7 +870,9 @@
     <script>
         const rawHomes = <%- JSON.stringify((typeof registeredHome !== 'undefined' && Array.isArray(registeredHome) ? registeredHome : []).filter(Boolean).map(h => ({
             id: h.id || h._id || '',
+            listingType: 'stay',
             houseName: h.houseName || '',
+            subtitle: h.propertyType || 'Verified Stay',
             housePrice: h.housePrice || 0,
             housePhoto: h.housePhoto || (h.photos && h.photos[0]) || '',
             houseAddress: h.houseAddress || '',
@@ -637,28 +881,101 @@
             mapLng: h.mapLng || null
         }))) %>;
 
+        const rawExperiences = <%- JSON.stringify((typeof mapExperiences !== 'undefined' && Array.isArray(mapExperiences) ? mapExperiences : [])) %>;
+        const rawServices = <%- JSON.stringify((typeof mapServices !== 'undefined' && Array.isArray(mapServices) ? mapServices : [])) %>;
+
         const cityCoordinates = {
             'delhi': [28.6139, 77.2090],
             'new delhi': [28.6139, 77.2090],
+            'gurugram': [28.4595, 77.0266],
+            'gurgaon': [28.4595, 77.0266],
+            'noida': [28.5355, 77.3910],
+            'faridabad': [28.4089, 77.3178],
             'mumbai': [19.0760, 72.8777],
+            'pune': [18.5204, 73.8567],
             'goa': [15.2993, 74.1240],
             'bengaluru': [12.9716, 77.5946],
             'bangalore': [12.9716, 77.5946],
             'hyderabad': [17.3850, 78.4867],
+            'chennai': [13.0827, 80.2707],
+            'kolkata': [22.5726, 88.3639],
             'jaipur': [26.9124, 75.7873],
             'agra': [27.1767, 78.0081],
+            'udaipur': [24.5854, 73.7125],
             'manali': [32.2432, 77.1892],
             'shimla': [31.1048, 77.1734],
-            'udaipur': [24.5854, 73.7125],
             'rishikesh': [30.0869, 78.2676],
-            'chandigarh': [30.7333, 76.7794]
+            'dehradun': [30.3165, 78.0322],
+            'mussoorie': [30.4598, 78.0644],
+            'nainital': [29.3919, 79.4542],
+            'chandigarh': [30.7333, 76.7794],
+            'phagwara': [31.2240, 75.7708],
+            'फगवाड़ा': [31.2240, 75.7708],
+            'jalandhar': [31.3260, 75.5762],
+            'ludhiana': [30.9010, 75.8573],
+            'amritsar': [31.6340, 74.8723],
+            'kochi': [9.9312, 76.2673],
+            'coorg': [12.3375, 75.8069],
+            'varanasi': [25.3176, 82.9739]
         };
 
         let homepageMap = null;
+        let mapPinsLayer = null;
+        let userLiveLayer = null;
         let isMapViewActive = false;
+        let activeMapType = 'all';
+        let userCoords = null;
+        let resolvedAllSpots = [];
+
+        function haversineKm(lat1, lng1, lat2, lng2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLng = (lng2 - lng1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLng / 2) * Math.sin(dLng / 2);
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        function escapeMapHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function resolveSpotCoordinates(item, idx) {
+            let lat = Number(item.mapLat);
+            let lng = Number(item.mapLng);
+            const hasDbCoords = Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0;
+
+            // Default Delhi fallback seeded coords on Experience/Service should still match explicit city if city differs
+            const cityKey = (item.city || '').toLowerCase().trim();
+            const addrKey = (item.houseAddress || '').toLowerCase().trim();
+            if (!hasDbCoords || (Math.abs(lat - 28.6139) < 0.001 && Math.abs(lng - 77.209) < 0.001 && cityKey && !cityKey.includes('delhi'))) {
+                let matched = false;
+                for (const [ck, coords] of Object.entries(cityCoordinates)) {
+                    if (cityKey.includes(ck) || addrKey.includes(ck)) {
+                        const angle = (idx * 137.5) * Math.PI / 180;
+                        const offset = 0.006 + ((idx % 5) * 0.003);
+                        lat = coords[0] + Math.sin(angle) * offset;
+                        lng = coords[1] + Math.cos(angle) * offset;
+                        matched = true;
+                        break;
+                    }
+                }
+                if (!matched && !hasDbCoords) {
+                    lat = 28.6139 + ((idx % 7) * 0.012);
+                    lng = 77.2090 + ((idx % 7) * 0.012);
+                }
+            }
+            return { ...item, resolvedLat: lat, resolvedLng: lng };
+        }
 
         function toggleMapView() {
-            const gridEl = document.querySelector('.listings-main');
+            const heroEl = document.querySelector('.hero-banner-wrap');
+            const gridEl = document.querySelector('.listings-container');
             const mapWrap = document.getElementById('homepage-map-wrap');
             const toggleText = document.getElementById('map-toggle-text');
             const toggleIcon = document.getElementById('map-toggle-icon');
@@ -666,27 +983,177 @@
             isMapViewActive = !isMapViewActive;
 
             if (isMapViewActive) {
+                if (heroEl) heroEl.style.display = 'none';
                 if (gridEl) gridEl.style.display = 'none';
                 if (mapWrap) mapWrap.style.display = 'block';
                 toggleText.textContent = 'Show list';
                 toggleIcon.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>`;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
 
                 if (!homepageMap) {
                     initHomepageMap();
                 } else {
                     setTimeout(() => {
                         homepageMap.invalidateSize();
-                    }, 100);
+                        if (!userCoords) locateUserOnMap(true);
+                    }, 120);
                 }
             } else {
-                if (gridEl) gridEl.style.display = 'block';
+                if (heroEl) heroEl.style.display = '';
+                if (gridEl) gridEl.style.display = '';
                 if (mapWrap) mapWrap.style.display = 'none';
                 toggleText.textContent = 'Show map';
                 toggleIcon.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>`;
             }
         }
 
+        function setMapTypeFilter(type, btn) {
+            activeMapType = type;
+            document.querySelectorAll('.map-cat-chip').forEach(c => c.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderMapMarkers(Boolean(userCoords));
+        }
+
+        function fitAllMapPins() {
+            if (!homepageMap || !resolvedAllSpots.length) return;
+            const filtered = activeMapType === 'all'
+                ? resolvedAllSpots
+                : resolvedAllSpots.filter(s => s.listingType === activeMapType);
+            const pts = filtered.map(s => [s.resolvedLat, s.resolvedLng]);
+            if (userCoords) pts.push([userCoords.lat, userCoords.lng]);
+            if (pts.length) {
+                homepageMap.fitBounds(pts, { padding: [55, 55], maxZoom: 13 });
+            }
+        }
+
+        function renderMapMarkers(focusNearby = false) {
+            if (!homepageMap || !mapPinsLayer) return;
+            mapPinsLayer.clearLayers();
+
+            const filtered = activeMapType === 'all'
+                ? resolvedAllSpots
+                : resolvedAllSpots.filter(s => s.listingType === activeMapType);
+
+            const allPts = [];
+            const nearbyPts = [];
+
+            filtered.forEach((spot) => {
+                const lat = spot.resolvedLat;
+                const lng = spot.resolvedLng;
+                allPts.push([lat, lng]);
+
+                let distKm = null;
+                if (userCoords) {
+                    distKm = haversineKm(userCoords.lat, userCoords.lng, lat, lng);
+                    if (distKm <= 120) nearbyPts.push([lat, lng]);
+                }
+
+                const priceNum = Number(spot.housePrice) || 999;
+                const formattedPrice = priceNum.toLocaleString('en-IN');
+                const typeColor = spot.listingType === 'experience' ? '#E00B41' : (spot.listingType === 'service' ? '#D4AF6A' : '#143528');
+                const typeLabel = spot.listingType === 'experience' ? 'Experience' : (spot.listingType === 'service' ? 'Service' : 'Stay');
+                const pillModifier = spot.listingType === 'experience' ? 'map-price-pill--experience' : (spot.listingType === 'service' ? 'map-price-pill--service' : '');
+
+                const priceIcon = L.divIcon({
+                    className: 'leaflet-price-pill-container',
+                    html: `<div class="map-price-pill ${pillModifier}"><span class="map-pin-type-dot" style="background:${typeColor};"></span>₹${formattedPrice}</div>`,
+                    iconSize: [96, 32],
+                    iconAnchor: [48, 16]
+                });
+
+                const marker = L.marker([lat, lng], { icon: priceIcon }).addTo(mapPinsLayer);
+                const actionUrl = spot.listingType === 'stay'
+                    ? `/homes/${encodeURIComponent(spot.id)}`
+                    : `/${spot.listingType}s/${encodeURIComponent(spot.id)}`;
+                const actionText = spot.listingType === 'stay' ? 'View Stay →' : 'View & Book →';
+                const distBadge = distKm !== null
+                    ? `<span style="display:inline-block;background:#E9F3EE;color:#143528;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;margin-left:6px;">${Math.round(distKm)} km away</span>`
+                    : '';
+
+                const popupContent = `
+                    <div style="width: 230px; font-family: 'Inter', sans-serif;">
+                        <img src="${escapeMapHtml(spot.housePhoto)}" style="width: 100%; height: 120px; object-fit: cover; border-radius: 10px; margin-bottom: 8px;" onerror="this.src='https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=800&auto=format&fit=crop&q=80';" />
+                        <div style="margin-bottom:4px;">
+                            <span style="display:inline-block;background:${typeColor};color:#fff;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;">${typeLabel}</span>${distBadge}
+                        </div>
+                        <div style="font-weight: 700; font-size: 13.5px; margin-bottom: 3px; color: #111;">${escapeMapHtml(spot.houseName)}</div>
+                        <div style="color: #717171; font-size: 12px; margin-bottom: 6px;">${escapeMapHtml(spot.city || spot.houseAddress)}</div>
+                        <div style="font-weight: 700; font-size: 13.5px; color: #143528; display: flex; justify-content: space-between; align-items: center;">
+                            <span>₹${formattedPrice} <span style="font-weight: 400; font-size: 11.5px;">${spot.listingType === 'stay' ? '/ night' : ''}</span></span>
+                            <a href="${actionUrl}" style="color: #143528; text-decoration: none; font-size: 12.5px; font-weight: 700;">${actionText}</a>
+                        </div>
+                    </div>
+                `;
+                marker.bindPopup(popupContent, { offset: [0, -10] });
+            });
+
+            const statusEl = document.getElementById('map-loc-status');
+            if (focusNearby && userCoords) {
+                if (nearbyPts.length > 0) {
+                    if (statusEl) statusEl.textContent = `Live Location: ${nearbyPts.length} nearby spot(s) within 120 km`;
+                    homepageMap.fitBounds([[userCoords.lat, userCoords.lng], ...nearbyPts], { padding: [60, 60], maxZoom: 13 });
+                } else {
+                    if (statusEl) statusEl.textContent = `Live Location active • ${filtered.length} StayNest spots across India`;
+                    homepageMap.setView([userCoords.lat, userCoords.lng], 10);
+                }
+            } else if (allPts.length > 0) {
+                if (statusEl && !userCoords) statusEl.textContent = `Showing ${filtered.length} StayNest spots`;
+                homepageMap.fitBounds(allPts, { padding: [55, 55], maxZoom: 13 });
+            }
+        }
+
+        function locateUserOnMap(shouldRecenter = true) {
+            const statusEl = document.getElementById('map-loc-status');
+            if (!navigator.geolocation) {
+                if (statusEl) statusEl.textContent = `Showing ${resolvedAllSpots.length} StayNest spots (GPS unavailable)`;
+                renderMapMarkers(false);
+                return;
+            }
+            if (statusEl) statusEl.textContent = 'Detecting your live location...';
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                    if (homepageMap && userLiveLayer) {
+                        userLiveLayer.clearLayers();
+                        const liveIcon = L.divIcon({
+                            className: 'leaflet-price-pill-container',
+                            html: '<div class="user-live-dot" title="Your live location"></div>',
+                            iconSize: [24, 24],
+                            iconAnchor: [12, 12]
+                        });
+                        L.marker([userCoords.lat, userCoords.lng], { icon: liveIcon })
+                            .bindPopup('<strong>You are here</strong><br><span style="font-size:12px;color:#555;">Live GPS location</span>')
+                            .addTo(userLiveLayer);
+                        L.circle([userCoords.lat, userCoords.lng], {
+                            radius: 50000,
+                            color: '#2563EB',
+                            fillColor: '#3B82F6',
+                            fillOpacity: 0.08,
+                            weight: 1.5,
+                            dashArray: '5, 5'
+                        }).addTo(userLiveLayer);
+                    }
+                    renderMapMarkers(shouldRecenter);
+                },
+                () => {
+                    userCoords = null;
+                    if (statusEl) statusEl.textContent = `Showing all ${resolvedAllSpots.length} StayNest spots`;
+                    renderMapMarkers(false);
+                },
+                { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+            );
+        }
+
         function initHomepageMap() {
+            if (typeof L === 'undefined') {
+                const mapEl = document.getElementById('homepage-leaflet-map');
+                if (mapEl) mapEl.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-family:Inter,sans-serif;color:#555;">Map tiles could not load. Please check your internet connection.</div>';
+                return;
+            }
+
+            const combined = [...rawHomes, ...rawExperiences, ...rawServices];
+            resolvedAllSpots = combined.map((item, idx) => resolveSpotCoordinates(item, idx));
+
             homepageMap = L.map('homepage-leaflet-map', {
                 center: [22.5937, 78.9629],
                 zoom: 5,
@@ -698,57 +1165,16 @@
                 maxZoom: 19
             }).addTo(homepageMap);
 
-            const boundsGroup = [];
+            mapPinsLayer = L.layerGroup().addTo(homepageMap);
+            userLiveLayer = L.layerGroup().addTo(homepageMap);
 
-            rawHomes.forEach((home, idx) => {
-                let lat = Number(home.mapLat);
-                let lng = Number(home.mapLng);
-
-                const cityKey = (home.city || '').toLowerCase().trim();
-                for (const [ck, coords] of Object.entries(cityCoordinates)) {
-                    if (cityKey.includes(ck) || (home.houseAddress || '').toLowerCase().includes(ck)) {
-                        lat = coords[0] + (idx * 0.008);
-                        lng = coords[1] + (idx * 0.008);
-                        break;
-                    }
-                }
-
-                if (!lat || !lng) {
-                    lat = 28.6139 + (idx * 0.015);
-                    lng = 77.2090 + (idx * 0.015);
-                }
-
-                const priceNum = Number(home.housePrice) || 3500;
-                const formattedPrice = priceNum.toLocaleString('en-IN');
-
-                const priceIcon = L.divIcon({
-                    className: 'leaflet-price-pill-container',
-                    html: `<div class="map-price-pill" id="home-pill-${home.id}">₹${formattedPrice}</div>`,
-                    iconSize: [80, 32],
-                    iconAnchor: [40, 16]
-                });
-
-                const marker = L.marker([lat, lng], { icon: priceIcon }).addTo(homepageMap);
-                boundsGroup.push([lat, lng]);
-
-                const popupContent = `
-                    <div style="width: 220px; font-family: 'Inter', sans-serif;">
-                        <img src="${home.housePhoto}" style="width: 100%; height: 125px; object-fit: cover; border-radius: 10px; margin-bottom: 8px;" onerror="this.src='https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=800&auto=format&fit=crop&q=80';" />
-                        <div style="font-weight: 700; font-size: 14px; margin-bottom: 3px; color: #111;">${home.houseName}</div>
-                        <div style="color: #717171; font-size: 12px; margin-bottom: 6px;">${home.city || home.houseAddress}</div>
-                        <div style="font-weight: 700; font-size: 14px; color: #143528; display: flex; justify-content: space-between; align-items: center;">
-                            <span>₹${formattedPrice} <span style="font-weight: 400; font-size: 12px;">/ night</span></span>
-                            <a href="/homes/${home.id}" style="color: #143528; text-decoration: none; font-size: 12.5px; font-weight: 700;">View &rarr;</a>
-                        </div>
-                    </div>
-                `;
-                marker.bindPopup(popupContent, { offset: [0, -10] });
-            });
-
-            if (boundsGroup.length > 0) {
-                homepageMap.fitBounds(boundsGroup, { padding: [50, 50], maxZoom: 14 });
-            }
+            setTimeout(() => {
+                if (homepageMap) homepageMap.invalidateSize();
+                renderMapMarkers(false);
+                locateUserOnMap(true);
+            }, 140);
         }
+    </script>
 
     <!-- Client Filter Logic -->
     <script>
@@ -773,6 +1199,7 @@
         }
 
         function filterCategory(category, btn) {
+            if (isMapViewActive) toggleMapView();
             document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
             btn.classList.add('active');
 

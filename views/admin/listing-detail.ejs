@@ -1,0 +1,405 @@
+<%
+    const d = initialDetail;
+    const raw = d.raw || {};
+    const h = d.hostDetail || {};
+%>
+<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:20px;">
+    <div>
+        <a href="/admin/pending" style="font-size:12.5px;color:var(--admin-ink-muted);text-decoration:none;">&larr; Back to Pending Queue</a>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:6px;flex-wrap:wrap;">
+            <h2 style="margin:0;font-size:21px;font-weight:600;"><%= d.title %></h2>
+            <span class="status-badge status-<%= d.status %>" id="detail-status-badge"><%= d.status.replace(/_/g, ' ') %></span>
+            <span style="font-size:12px;color:var(--admin-ink-muted);">Rev v<%= d.reviewVersion || 1 %> &bull; <%= d.categoryLabel %></span>
+        </div>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;" id="moderation-action-bar">
+        <% if (d.status === 'PENDING') { %>
+            <button type="button" class="btn" onclick="markUnderReview()">Mark Under Review</button>
+        <% } %>
+        <% if (['PENDING', 'UNDER_REVIEW', 'CHANGES_REQUIRED', 'REJECTED'].includes(d.status)) { %>
+            <button type="button" class="btn btn-success" onclick="openApproveDialog()">Approve Listing</button>
+            <button type="button" class="btn btn-bronze" onclick="openChangesDialog()">Request Changes</button>
+            <button type="button" class="btn btn-danger" onclick="openRejectDialog()">Reject</button>
+        <% } %>
+        <% if (d.status === 'SUSPENDED') { %>
+            <button type="button" class="btn btn-success" onclick="openRestoreDialog()">Restore Listing</button>
+        <% } else if (['APPROVED', 'PUBLISHED'].includes(d.status)) { %>
+            <button type="button" class="btn btn-bronze" onclick="openChangesDialog()">Request Changes</button>
+            <button type="button" class="btn btn-danger" onclick="openSuspendDialog()">Suspend Listing</button>
+        <% } %>
+    </div>
+</div>
+
+<% if (d.rejectionReason) { %>
+    <div style="padding:13px 16px;background:var(--admin-danger-bg);border:1px solid #FECDCA;border-radius:6px;margin-bottom:18px;color:var(--admin-danger);font-size:13px;">
+        <strong>Rejection Reason:</strong> <%= d.rejectionReason %>
+    </div>
+<% } %>
+<% if (d.suspensionReason) { %>
+    <div style="padding:13px 16px;background:var(--admin-danger-bg);border:1px solid #FECDCA;border-radius:6px;margin-bottom:18px;color:var(--admin-danger);font-size:13px;">
+        <strong>Suspension Reason:</strong> <%= d.suspensionReason %>
+    </div>
+<% } %>
+
+<div class="two-col-grid">
+    <!-- Left Column: Listing Details, Photos, Documents, History -->
+    <div style="display:flex;flex-direction:column;gap:20px;">
+        <!-- Gallery Card -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Uploaded Media (<%= (d.photos || []).length %>)</h3>
+            </div>
+            <div class="card-body">
+                <% if (d.photos && d.photos.length) { %>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;">
+                        <% d.photos.forEach(p => { %>
+                            <a href="<%= p %>" target="_blank" rel="noopener" style="display:block;border-radius:6px;overflow:hidden;border:1px solid var(--admin-border);height:105px;">
+                                <img src="<%= p %>" alt="Listing photo" style="width:100%;height:100%;object-fit:cover;" />
+                            </a>
+                        <% }) %>
+                    </div>
+                <% } else { %>
+                    <div style="color:var(--admin-ink-muted);">No photographs uploaded yet.</div>
+                <% } %>
+            </div>
+        </div>
+
+        <!-- Category-Specific Specification Card -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><%= d.categoryLabel %> Specification</h3>
+            </div>
+            <div class="card-body">
+                <p style="margin-top:0;color:var(--admin-ink-secondary);line-height:1.6;"><%= d.description || 'No description provided.' %></p>
+
+                <% if (d.category === 'property') { %>
+                    <div class="meta-kv-grid" style="margin-top:16px;">
+                        <div><div class="meta-kv-label">Property Type</div><div class="meta-kv-value"><%= raw.propertyType %> (<%= raw.placeType || 'Entire place' %>)</div></div>
+                        <div><div class="meta-kv-label">Pricing</div><div class="meta-kv-value">₹<%= Number(raw.pricePerNight || 0).toLocaleString('en-IN') %> / night (Weekend ₹<%= Number(raw.weekendPrice || 0).toLocaleString('en-IN') %>)</div></div>
+                        <div><div class="meta-kv-label">Complete Address</div><div class="meta-kv-value"><%= [raw.address, raw.city, raw.state].filter(Boolean).join(', ') %></div></div>
+                        <div><div class="meta-kv-label">Coordinates</div><div class="meta-kv-value"><%= raw.latitude || '28.6139' %>, <%= raw.longitude || '77.2090' %> &bull; <a href="https://maps.google.com/?q=<%= raw.latitude || 28.6139 %>,<%= raw.longitude || 77.2090 %>" target="_blank" style="color:var(--admin-bronze);">Open Map</a></div></div>
+                        <div><div class="meta-kv-label">Capacity &amp; Rooms</div><div class="meta-kv-value"><%= raw.maxGuests %> Guests &bull; <%= raw.bedrooms %> Bedrooms &bull; <%= raw.beds || raw.bedrooms %> Beds &bull; <%= raw.bathrooms %> Bathrooms</div></div>
+                        <div><div class="meta-kv-label">Availability &amp; Booking</div><div class="meta-kv-value"><%= raw.bookingSettings === 'instant_book' ? 'Instant Book' : 'Approve First 5' %> &bull; <%= raw.availabilitySummary || 'Available' %></div></div>
+                        <div><div class="meta-kv-label">Amenities</div><div class="meta-kv-value"><%= (raw.amenitiesList || []).join(', ') || 'Standard' %></div></div>
+                        <div><div class="meta-kv-label">House Rules &amp; Safety</div><div class="meta-kv-value"><%= raw.houseRules || 'Standard guest rules' %> <% if (raw.safetyDetails?.securityCameras) { %>(Security cameras disclosed)<% } %></div></div>
+                    </div>
+                <% } else if (d.category === 'experience') { %>
+                    <div class="meta-kv-grid" style="margin-top:16px;">
+                        <div><div class="meta-kv-label">Activity Category</div><div class="meta-kv-value"><%= raw.category %> <% if (raw.subCategory) { %>(<%= raw.subCategory %>)<% } %></div></div>
+                        <div><div class="meta-kv-label">Location</div><div class="meta-kv-value"><%= d.location %></div></div>
+                        <div><div class="meta-kv-label">Duration &amp; Group Size</div><div class="meta-kv-value"><%= raw.durationHours || 2 %> hours &bull; Max <%= raw.maxGroupSize || 8 %> guests</div></div>
+                        <div><div class="meta-kv-label">Pricing</div><div class="meta-kv-value">₹<%= Number(d.price || 0).toLocaleString('en-IN') %> / guest (Min ₹<%= Number(raw.privateGroupMinimum || 0).toLocaleString('en-IN') %>)</div></div>
+                        <div><div class="meta-kv-label">Host Qualifications</div><div class="meta-kv-value"><%= raw.yearsOfExperience || 0 %> yrs experience &bull; <%= raw.hostIntroTitle || '' %> &bull; <%= raw.hostQualifications || 'None specified' %></div></div>
+                        <div><div class="meta-kv-label">Safety &amp; Legal Info</div><div class="meta-kv-value"><%= raw.safetyInformation || (raw.legalQuestions?.agreedToTerms ? 'Agreed to legal terms; Vehicle: ' + (raw.legalQuestions?.operatesVehicle || 'no') : 'Pending review') %></div></div>
+                    </div>
+                <% } else { %>
+                    <div class="meta-kv-grid" style="margin-top:16px;">
+                        <div><div class="meta-kv-label">Service Category</div><div class="meta-kv-value"><%= raw.category %> (<%= raw.businessType || 'Individual' %>)</div></div>
+                        <div><div class="meta-kv-label">Service Location &amp; Mode</div><div class="meta-kv-value"><%= raw.serviceProvisionType || 'Flexible' %> &bull; <%= d.location %></div></div>
+                        <div><div class="meta-kv-label">Pricing &amp; Availability</div><div class="meta-kv-value">₹<%= Number(d.price || 0).toLocaleString('en-IN') %> / guest &bull; <%= raw.availabilitySummary || 'By appointment' %></div></div>
+                        <div><div class="meta-kv-label">Professional Experience</div><div class="meta-kv-value"><%= raw.yearsOfExperience || 0 %> yrs &bull; <%= raw.hostExperience || raw.qualifications || 'N/A' %></div></div>
+                        <div><div class="meta-kv-label">Qualifications &amp; Certificates</div><div class="meta-kv-value"><%= [raw.hostDegree, raw.hostCareerHighlight].filter(Boolean).join(' • ') || 'None specified' %></div></div>
+                        <div><div class="meta-kv-label">Legal / Permits</div><div class="meta-kv-value">License/Permit: <%= raw.legalQuestions?.hasLicenseOrPermit || 'N/A' %></div></div>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+
+        <!-- Secure Private Document Verification Card -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Document Verification (<%= (d.verificationDocs || []).length %>)</h3>
+                <span style="font-size:12px;color:var(--admin-ink-muted);">Served securely from private storage</span>
+            </div>
+            <div class="card-body">
+                <% if (d.verificationDocs && d.verificationDocs.length) { %>
+                    <div style="display:flex;flex-direction:column;gap:12px;">
+                        <% d.verificationDocs.forEach(doc => { %>
+                            <div style="border:1px solid var(--admin-border);border-radius:6px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                                <div>
+                                    <div style="font-weight:600;font-size:13.5px;"><%= doc.label %> <span class="status-badge status-<%= doc.status %>" style="margin-left:6px;"><%= doc.status.replace(/_/g, ' ') %></span></div>
+                                    <div style="font-size:12px;color:var(--admin-ink-muted);margin-top:2px;"><%= doc.docType %> &bull; <%= doc.originalName %> &bull; Uploaded <%= new Date(doc.uploadedAt).toLocaleDateString() %></div>
+                                    <% if (doc.adminNote) { %><div style="font-size:12px;color:var(--admin-ink-secondary);margin-top:4px;">Note: <%= doc.adminNote %></div><% } %>
+                                </div>
+                                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                    <button type="button" class="btn btn-sm" onclick='openDocPreview("<%= d.category %>", "<%= d._id %>", "<%= doc.docId %>", <%= JSON.stringify(doc.mimeType) %>, <%= JSON.stringify(doc.label) %>)'>Preview</button>
+                                    <a href="/admin/api/documents/<%= d.category %>/<%= d._id %>/<%= doc.docId %>/download" class="btn btn-sm">Download</a>
+                                    <button type="button" class="btn btn-sm btn-success" onclick='updateDocStatus("<%= d.category %>", "<%= d._id %>", "<%= doc.docId %>", "VERIFIED")'>Mark Verified</button>
+                                    <button type="button" class="btn btn-sm btn-danger" onclick='updateDocStatus("<%= d.category %>", "<%= d._id %>", "<%= doc.docId %>", "REQUIRES_ATTENTION")'>Flag</button>
+                                </div>
+                            </div>
+                        <% }) %>
+                    </div>
+                <% } else { %>
+                    <div style="color:var(--admin-ink-muted);font-size:13px;">No private verification documents attached to this listing.</div>
+                <% } %>
+            </div>
+        </div>
+
+        <!-- Approval History Timeline -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Approval &amp; Moderation History</h3>
+            </div>
+            <div class="card-body" style="padding:0;">
+                <% if (d.approvalHistory && d.approvalHistory.length) { %>
+                    <% d.approvalHistory.forEach(item => { %>
+                        <div style="padding:12px 20px;border-bottom:1px solid var(--admin-border-subtle);display:flex;justify-content:space-between;gap:12px;">
+                            <div>
+                                <div style="font-weight:600;font-size:13px;"><%= item.action.replace(/_/g, ' ') %> (<%= item.fromStatus || 'NEW' %> &rarr; <%= item.toStatus %>)</div>
+                                <% if (item.reason) { %><div style="font-size:12.5px;color:var(--admin-ink-secondary);margin-top:3px;"><%= item.reason %></div><% } %>
+                                <% if (item.adminNotes) { %><div style="font-size:12px;color:var(--admin-ink-muted);margin-top:2px;">Internal note: <%= item.adminNotes %></div><% } %>
+                            </div>
+                            <div style="text-align:right;font-size:12px;color:var(--admin-ink-muted);white-space:nowrap;">
+                                <div><%= item.actor?.name || item.actorRole %></div>
+                                <div><%= new Date(item.createdAt).toLocaleString() %></div>
+                            </div>
+                        </div>
+                    <% }) %>
+                <% } else { %>
+                    <div class="empty-state">No moderation history entries yet.</div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Host Profile & History -->
+    <div style="display:flex;flex-direction:column;gap:20px;">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Host Information</h3>
+                <span class="status-badge status-<%= String(h.identityVerificationStatus || 'unverified').toUpperCase() %>"><%= String(h.identityVerificationStatus || 'unverified').toUpperCase() %></span>
+            </div>
+            <div class="card-body">
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+                    <% if (h.profilePhoto) { %>
+                        <img src="<%= h.profilePhoto %>" alt="<%= h.name %>" style="width:48px;height:48px;border-radius:6px;object-fit:cover;" />
+                    <% } else { %>
+                        <div style="width:48px;height:48px;border-radius:6px;background:#15171A;color:#D4B27A;display:grid;place-items:center;font-weight:600;font-size:18px;"><%= (h.name || 'H').charAt(0).toUpperCase() %></div>
+                    <% } %>
+                    <div>
+                        <div style="font-weight:600;font-size:15px;"><%= h.name %></div>
+                        <div style="font-size:12.5px;color:var(--admin-ink-muted);"><%= h.email %></div>
+                    </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
+                    <div><strong>Joined:</strong> <%= h.createdAt ? new Date(h.createdAt).toLocaleDateString() : '—' %></div>
+                    <div><strong>Email Verified:</strong> <%= h.isEmailVerified ? 'Yes' : 'No' %> &bull; <strong>Phone Verified:</strong> <%= h.isPhoneVerified ? 'Yes' : 'No' %></div>
+                    <div><strong>Other Listings:</strong> <%= (h.previousListings || []).length %></div>
+                </div>
+                <% if (h.previousListings && h.previousListings.length) { %>
+                    <div style="margin-top:14px;border-top:1px solid var(--admin-border-subtle);padding-top:12px;">
+                        <div style="font-size:11.5px;font-weight:600;color:var(--admin-ink-muted);text-transform:uppercase;margin-bottom:8px;">Other Host Listings</div>
+                        <% h.previousListings.slice(0, 5).forEach(pl => { %>
+                            <a href="/admin/listings/<%= pl.category %>/<%= pl._id %>" style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;text-decoration:none;color:inherit;font-size:12.5px;">
+                                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px;"><%= pl.title %></span>
+                                <span class="status-badge status-<%= pl.status %>"><%= pl.status %></span>
+                            </a>
+                        <% }) %>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Past Decisions on Host</h3>
+            </div>
+            <div class="card-body" style="padding:0;">
+                <% if (h.approvalHistory && h.approvalHistory.length) { %>
+                    <% h.approvalHistory.slice(0, 6).forEach(hh => { %>
+                        <div style="padding:10px 16px;border-bottom:1px solid var(--admin-border-subtle);font-size:12.5px;">
+                            <div><strong><%= hh.action %></strong> &bull; <%= hh.listingTitle %></div>
+                            <div style="color:var(--admin-ink-muted);margin-top:2px;"><%= new Date(hh.createdAt).toLocaleDateString() %></div>
+                        </div>
+                    <% }) %>
+                <% } else { %>
+                    <div style="padding:16px;color:var(--admin-ink-muted);font-size:13px;">No prior moderation decisions recorded for this host.</div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Action Modals -->
+<div class="modal-backdrop" id="approve-modal">
+    <div class="modal-dialog">
+        <div class="modal-header"><h3 class="modal-title">Approve Listing</h3><button type="button" class="btn btn-sm" onclick="closeDetailModal('approve-modal')">Close</button></div>
+        <div class="modal-body">
+            <p style="margin-top:0;">Confirm that <strong><%= d.title %></strong> has passed content, safety, and policy verification checks. Approving makes this listing eligible for host publication.</p>
+            <div class="form-field"><label>Internal Review Notes (Optional)</label><textarea id="approve-notes" rows="2"></textarea></div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn" onclick="closeDetailModal('approve-modal')">Cancel</button>
+            <button type="button" class="btn btn-success" onclick="submitApprove()">Confirm Approval</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="reject-modal">
+    <div class="modal-dialog">
+        <div class="modal-header"><h3 class="modal-title">Reject Listing</h3><button type="button" class="btn btn-sm" onclick="closeDetailModal('reject-modal')">Close</button></div>
+        <div class="modal-body">
+            <div class="form-field"><label>Rejection Reason (Required — shown to host)</label><textarea id="reject-reason" rows="3" placeholder="Explain clearly why this submission cannot be approved..."></textarea></div>
+            <div class="form-field"><label>Internal Admin Notes (Optional)</label><textarea id="reject-notes" rows="2"></textarea></div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn" onclick="closeDetailModal('reject-modal')">Cancel</button>
+            <button type="button" class="btn btn-danger" onclick="submitReject()">Submit Rejection</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="changes-modal">
+    <div class="modal-dialog">
+        <div class="modal-header"><h3 class="modal-title">Request Changes</h3><button type="button" class="btn btn-sm" onclick="closeDetailModal('changes-modal')">Close</button></div>
+        <div class="modal-body">
+            <p style="margin-top:0;font-size:13px;color:var(--admin-ink-secondary);">Specify one or more corrections required before resubmission.</p>
+            <div id="changes-list">
+                <div class="change-row" style="display:flex;gap:8px;margin-bottom:8px;">
+                    <input type="text" class="control-input change-field" placeholder="Field (e.g. Photos)" style="width:35%;" />
+                    <input type="text" class="control-input change-msg" placeholder="Requested correction..." style="flex:1;" />
+                </div>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="addChangeRow()" style="margin-bottom:14px;">+ Add another item</button>
+            <div class="form-field"><label>Summary / Internal Notes</label><textarea id="changes-notes" rows="2"></textarea></div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn" onclick="closeDetailModal('changes-modal')">Cancel</button>
+            <button type="button" class="btn btn-bronze" onclick="submitChanges()">Send Change Request</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="suspend-detail-modal">
+    <div class="modal-dialog">
+        <div class="modal-header"><h3 class="modal-title">Suspend Listing</h3><button type="button" class="btn btn-sm" onclick="closeDetailModal('suspend-detail-modal')">Close</button></div>
+        <div class="modal-body">
+            <div class="form-field"><label>Suspension Reason (Required)</label><textarea id="suspend-detail-reason" rows="3"></textarea></div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn" onclick="closeDetailModal('suspend-detail-modal')">Cancel</button>
+            <button type="button" class="btn btn-danger" onclick="submitSuspend()">Confirm Suspend</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="doc-preview-modal">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-header"><h3 class="modal-title" id="doc-preview-title">Document Preview</h3><button type="button" class="btn btn-sm" onclick="closeDetailModal('doc-preview-modal')">Close</button></div>
+        <div class="modal-body" id="doc-preview-body" style="text-align:center;"></div>
+    </div>
+</div>
+
+<script>
+const CAT = '<%= d.category %>';
+const ID = '<%= d._id %>';
+
+function closeDetailModal(id) { document.getElementById(id).classList.remove('open'); }
+function openApproveDialog() { document.getElementById('approve-modal').classList.add('open'); }
+function openRejectDialog() { document.getElementById('reject-modal').classList.add('open'); }
+function openChangesDialog() { document.getElementById('changes-modal').classList.add('open'); }
+function openSuspendDialog() { document.getElementById('suspend-detail-modal').classList.add('open'); }
+
+function addChangeRow() {
+    const row = document.createElement('div');
+    row.className = 'change-row';
+    row.style.cssText = 'display:flex;gap:8px;margin-bottom:8px;';
+    row.innerHTML = `<input type="text" class="control-input change-field" placeholder="Field" style="width:35%;" />
+                     <input type="text" class="control-input change-msg" placeholder="Requested correction..." style="flex:1;" />`;
+    document.getElementById('changes-list').appendChild(row);
+}
+
+async function markUnderReview() {
+    try {
+        await window.adminApi(`/admin/api/listings/${CAT}/${ID}/under-review`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        window.location.reload();
+    } catch (e) { window.adminToast(e.message, true); }
+}
+
+async function submitApprove() {
+    try {
+        await window.adminApi(`/admin/api/listings/${CAT}/${ID}/approve`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ adminNotes: document.getElementById('approve-notes').value }),
+        });
+        window.location.reload();
+    } catch (e) { window.adminToast(e.message, true); }
+}
+
+async function submitReject() {
+    const reason = document.getElementById('reject-reason').value.trim();
+    if (!reason) return window.adminToast('Rejection reason is required.', true);
+    try {
+        await window.adminApi(`/admin/api/listings/${CAT}/${ID}/reject`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reason, adminNotes: document.getElementById('reject-notes').value }),
+        });
+        window.location.reload();
+    } catch (e) { window.adminToast(e.message, true); }
+}
+
+async function submitChanges() {
+    const changes = [...document.querySelectorAll('#changes-list .change-row')].map(r => ({
+        field: r.querySelector('.change-field').value.trim() || 'General',
+        message: r.querySelector('.change-msg').value.trim(),
+    })).filter(c => c.message);
+    if (!changes.length) return window.adminToast('Add at least one requested change.', true);
+    try {
+        await window.adminApi(`/admin/api/listings/${CAT}/${ID}/request-changes`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ changes, adminNotes: document.getElementById('changes-notes').value }),
+        });
+        window.location.reload();
+    } catch (e) { window.adminToast(e.message, true); }
+}
+
+async function submitSuspend() {
+    const reason = document.getElementById('suspend-detail-reason').value.trim();
+    if (!reason) return window.adminToast('Suspension reason is required.', true);
+    try {
+        await window.adminApi(`/admin/api/listings/${CAT}/${ID}/suspend`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reason }),
+        });
+        window.location.reload();
+    } catch (e) { window.adminToast(e.message, true); }
+}
+
+async function openRestoreDialog() {
+    if (!confirm('Restore this suspended listing?')) return;
+    try {
+        await window.adminApi(`/admin/api/listings/${CAT}/${ID}/restore`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        window.location.reload();
+    } catch (e) { window.adminToast(e.message, true); }
+}
+
+function openDocPreview(targetType, targetId, docId, mimeType, label) {
+    document.getElementById('doc-preview-title').textContent = label || 'Document Preview';
+    const url = `/admin/api/documents/${targetType}/${targetId}/${docId}/preview`;
+    const body = document.getElementById('doc-preview-body');
+    if ((mimeType || '').includes('pdf')) {
+        body.innerHTML = `<iframe src="${url}" style="width:100%;height:520px;border:1px solid #E6E1D6;border-radius:6px;"></iframe>`;
+    } else {
+        body.innerHTML = `<img src="${url}" alt="Verification document" style="max-width:100%;max-height:520px;border-radius:6px;" />`;
+    }
+    document.getElementById('doc-preview-modal').classList.add('open');
+}
+
+async function updateDocStatus(targetType, targetId, docId, status) {
+    const adminNote = prompt(`Enter verification note for marking document as ${status}:`, '') ?? '';
+    try {
+        await window.adminApi(`/admin/api/documents/${targetType}/${targetId}/${docId}/status`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status, adminNote }),
+        });
+        window.location.reload();
+    } catch (e) { window.adminToast(e.message, true); }
+}
+</script>

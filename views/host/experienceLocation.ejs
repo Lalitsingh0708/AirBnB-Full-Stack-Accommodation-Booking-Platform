@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Location Step 2 of 7 - StayNest Experiences</title>
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+    
+    <!-- Google Fonts & Leaflet Map CSS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+    <style>
+        :root {
+            --bg-dark-sidebar: #0B1C14;
+            --bg-sidebar-panel: #121413;
+            --gold-accent: #D4AF6A;
+            --cream-bg: #FAF7F0;
+            --text-dark: #222222;
+            --text-muted: #717171;
+            --border-subtle: #DDDDDD;
+            --border-dark: #222222;
+            --card-hover-bg: #F7F5F0;
+            --pill-inactive: #F2EFE9;
+            --pill-inactive-text: #929292;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark-sidebar);
+            color: var(--text-dark);
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Left Sidebar Navigation (Matching media_1795365707367_162f0a99.png) ── */
+        .sidebar-icon-bar {
+            width: 80px;
+            height: 100vh;
+            background: var(--bg-dark-sidebar);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 0 24px 0;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .sidebar-brand-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .sidebar-brand-logo:hover {
+            transform: scale(1.06);
+        }
+
+        .sidebar-steps-nav {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* ── Step 1: Avatar Circle (Completed State) ── */
+        .step-avatar-btn {
+            background: transparent;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            position: relative;
+            outline: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        .step-avatar-btn .avatar-ring-outer {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            transition: all 0.25s ease;
+        }
+
+        .step-avatar-btn .avatar-inner-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #DFF1E6;
+            color: #143528;
+            font-size: 19px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .step-avatar-btn:hover .avatar-inner-circle {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        /* ── Steps 2 to 7: Squircle Rounded Squares ── */
+        .step-squircle-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            color: rgba(255, 255, 255, 0.38);
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .step-squircle-btn:hover {
+            color: #FAF7F0;
+            background: rgba(255, 255, 255, 0.16);
+            transform: scale(1.05);
+        }
+
+        /* ACTIVE Step 2 (Location): Map preview squircle with white highlight ring matching media_1795365707367_162f0a99.png */
+        .step-squircle-btn.active {
+            background: #FFFFFF;
+            color: #222222;
+            box-shadow: 0 0 0 2px #FFFFFF;
+            outline: none;
+            overflow: hidden;
+            padding: 2px;
+        }
+
+        /* Mini Map Thumbnail inside Active Squircle matching screenshot */
+        .sidebar-mini-map-preview {
+            width: 100%;
+            height: 100%;
+            border-radius: 11px;
+            background: #CBE2D4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-mini-map-preview::before {
+            content: '';
+            position: absolute;
+            width: 45px;
+            height: 9px;
+            background: #FFFFFF;
+            transform: rotate(35deg);
+            opacity: 0.85;
+        }
+
+        .mini-map-pin {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #222222;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+            z-index: 2;
+        }
+
+        .step-avatar-btn::after,
+        .step-squircle-btn::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            left: 58px;
+            background: #143528;
+            color: #FAF7F0;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 6px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateX(-6px);
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            border: 1px solid rgba(212, 175, 106, 0.25);
+            z-index: 50;
+        }
+
+        .step-avatar-btn:hover::after,
+        .step-squircle-btn:hover::after {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* ── Exit Button at Bottom ── */
+        .sidebar-bottom-action {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .btn-sidebar-exit {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #222222;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn-sidebar-exit:hover {
+            background: #2E3330;
+            color: var(--gold-accent);
+            transform: scale(1.08);
+        }
+
+        /* ── Main Canvas (White Floating Shell) ── */
+        .main-stage-container {
+            flex: 1;
+            height: calc(100vh - 32px);
+            margin: 16px 16px 16px 0;
+            background: #FFFFFF;
+            border-radius: 32px;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px 44px 28px 44px;
+            position: relative;
+            overflow-y: auto;
+            animation: canvasEnter 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes canvasEnter {
+            from { opacity: 0; transform: scale(0.98) translateX(10px); }
+            to { opacity: 1; transform: scale(1) translateX(0); }
+        }
+
+        /* ── Canvas Header (Top bar) ── */
+        .canvas-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding-bottom: 8px;
+            position: sticky;
+            top: 0;
+            background: #FFFFFF;
+            z-index: 10;
+        }
+
+        .btn-header-back-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #F2EFE9;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #222222;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-header-back-circle:hover {
+            background: #E5E0D6;
+            transform: scale(1.06);
+        }
+
+        .header-step-indicator {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 14.5px;
+            font-weight: 600;
+            color: #222222;
+            letter-spacing: -0.01em;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .btn-save-exit {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #222222;
+            padding: 8px 18px;
+            border-radius: 24px;
+            border: 1px solid transparent;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-save-exit:hover {
+            background: #F7F5F0;
+            border-color: #E2DBD0;
+        }
+
+        /* ── Views Wrapper ── */
+        .view-content-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 16px 0 20px 0;
+            flex-grow: 1;
+        }
+
+        /* ── VIEW 1: "Where should guests meet you?" ── */
+        .location-heading {
+            font-size: 34px;
+            font-weight: 700;
+            color: #222222;
+            text-align: center;
+            letter-spacing: -0.02em;
+            line-height: 1.25;
+            margin-bottom: 10px;
+        }
+
+        .location-subheading {
+            font-size: 15px;
+            font-weight: 400;
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 34px;
+        }
+
+        .search-module-wrap {
+            width: 100%;
+            max-width: 580px;
+            position: relative;
+        }
+
+        .search-pill-box {
+            width: 100%;
+            height: 56px;
+            border: 2px solid #222222;
+            border-radius: 9999px;
+            padding: 0 22px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: #FFFFFF;
+            transition: box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .search-pill-box:focus-within {
+            box-shadow: 0 0 0 2px rgba(11, 28, 20, 0.2);
+            border-color: #0B1C14;
+        }
+
+        .search-glass-icon {
+            color: #222222;
+            flex-shrink: 0;
+        }
+
+        .search-text-input {
+            width: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 15.5px;
+            font-weight: 500;
+            color: #222222;
+            font-family: inherit;
+        }
+
+        .search-text-input::placeholder {
+            color: #717171;
+            font-weight: 400;
+        }
+
+        .btn-clear-search {
+            background: #EDEAE4;
+            border: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #555555;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
+        }
+
+        .suggestions-dropdown {
+            position: absolute;
+            top: 64px;
+            left: 0;
+            right: 0;
+            background: #FFFFFF;
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14);
+            max-height: 280px;
+            overflow-y: auto;
+            z-index: 100;
+            display: none;
+            padding: 8px 0;
+        }
+
+        .suggestion-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .suggestion-item:hover {
+            background: #F7F5F0;
+        }
+
+        .suggestion-pin {
+            color: #222222;
+            flex-shrink: 0;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #F2EFE9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .suggestion-text-box {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .suggestion-primary {
+            font-size: 14.5px;
+            font-weight: 600;
+            color: #222222;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .suggestion-secondary {
+            font-size: 12.5px;
+            color: #717171;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .live-location-action-wrap {
+            width: 100%;
+            max-width: 580px;
+            margin-top: 18px;
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .btn-use-live-location {
+            background: transparent;
+            border: none;
+            outline: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            margin-left: 6px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background-color 0.18s ease;
+            user-select: none;
+        }
+
+        .btn-use-live-location:hover {
+            background-color: #F7F5F0;
+        }
+
+        .live-loc-icon-square {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #F4F1EA;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #222222;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .btn-use-live-location:hover .live-loc-icon-square {
+            background: #EAE5DC;
+            transform: scale(1.05);
+        }
+
+        .live-loc-title {
+            font-size: 15px;
+            font-weight: 500;
+            color: #222222;
+        }
+
+        .loc-spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(11, 28, 20, 0.2);
+            border-top-color: #0B1C14;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ── VIEW 2: "Confirm location" (media_1795365163714_1604d5b4.png) ── */
+        .confirm-loc-heading {
+            font-size: 32px;
+            font-weight: 700;
+            color: #222222;
+            text-align: center;
+            letter-spacing: -0.02em;
+            line-height: 1.25;
+            margin-bottom: 12px;
+        }
+
+        .confirm-loc-subheading {
+            font-size: 15px;
+            font-weight: 400;
+            color: #717171;
+            text-align: center;
+            line-height: 1.45;
+            max-width: 460px;
+            margin-bottom: 34px;
+        }
+
+        .confirm-form-container {
+            width: 100%;
+            max-width: 540px;
+        }
+
+        .country-select-box {
+            width: 100%;
+            height: 60px;
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 8px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #FFFFFF;
+            margin-bottom: 16px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+        }
+
+        .country-select-box:focus-within {
+            border-color: #222222;
+            box-shadow: 0 0 0 1px #222222;
+        }
+
+        .country-select-meta {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .country-field-label {
+            font-size: 11.5px;
+            color: #717171;
+            font-weight: 500;
+            line-height: 1.1;
+        }
+
+        .country-field-select {
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 15.5px;
+            font-weight: 500;
+            color: #222222;
+            font-family: inherit;
+            cursor: pointer;
+            padding: 2px 0 0 0;
+            width: 100%;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+
+        .dropdown-chevron-icon {
+            color: #222222;
+            pointer-events: none;
+            flex-shrink: 0;
+        }
+
+        .grouped-address-box {
+            width: 100%;
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 14px;
+            background: #FFFFFF;
+            overflow: hidden;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .grouped-address-box:focus-within {
+            border-color: #222222;
+            box-shadow: 0 0 0 1px #222222;
+        }
+
+        .grouped-field-row {
+            width: 100%;
+            border-bottom: 1px solid var(--border-subtle);
+            position: relative;
+        }
+
+        .grouped-field-row:last-child {
+            border-bottom: none;
+        }
+
+        .grouped-text-input {
+            width: 100%;
+            height: 56px;
+            padding: 16px 18px;
+            font-size: 15.5px;
+            font-weight: 400;
+            color: #222222;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-family: inherit;
+            transition: background-color 0.15s ease;
+        }
+
+        .grouped-text-input::placeholder {
+            color: #717171;
+            font-weight: 400;
+        }
+
+        .grouped-text-input:focus {
+            background-color: rgba(250, 247, 240, 0.45);
+        }
+
+        /* ── VIEW 3: "Is the pin in the right spot?" (Matching media_1795365707367_162f0a99.png) ── */
+        .pin-stage-heading {
+            font-size: 32px;
+            font-weight: 700;
+            color: #222222;
+            text-align: center;
+            letter-spacing: -0.02em;
+            line-height: 1.25;
+            margin-bottom: 22px;
+        }
+
+        .interactive-map-frame {
+            width: 100%;
+            max-width: 680px;
+            height: 400px;
+            border-radius: 24px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 6px 26px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .spot-map-viewport {
+            width: 100%;
+            height: 100%;
+            background: #EAE6DF;
+        }
+
+        /* Prominent Center Black Pin Marker with White Dot matching Airbnb screenshot */
+        .airbnb-center-pin {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -100%);
+            z-index: 500;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .pin-head-bubble {
+            width: 38px;
+            height: 38px;
+            background: #222222;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+        }
+
+        .pin-inner-dot {
+            width: 11px;
+            height: 11px;
+            background: #FFFFFF;
+            border-radius: 50%;
+        }
+
+        .pin-pointer-tip {
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 8px solid #222222;
+            margin-top: -1px;
+        }
+
+        .pin-ground-shadow {
+            width: 14px;
+            height: 5px;
+            background: rgba(0, 0, 0, 0.32);
+            border-radius: 50%;
+            margin-top: 2px;
+            filter: blur(1.5px);
+        }
+
+        /* Floating Pill Badge: Drag the map to reposition the pin */
+        .map-reposition-badge {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #7D8676; /* Exact olive-grey badge in Airbnb screenshot */
+            color: #FFFFFF;
+            font-size: 13.5px;
+            font-weight: 600;
+            padding: 10px 24px;
+            border-radius: 9999px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+            z-index: 500;
+            pointer-events: none;
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        /* Custom Leaflet Zoom styling on top right */
+        .spot-map-viewport .leaflet-top.leaflet-right {
+            top: 14px;
+            right: 14px;
+        }
+
+        .spot-map-viewport .leaflet-control-zoom {
+            border: none !important;
+            border-radius: 8px !important;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16) !important;
+            overflow: hidden;
+        }
+
+        .spot-map-viewport .leaflet-control-zoom a {
+            width: 34px !important;
+            height: 34px !important;
+            line-height: 34px !important;
+            color: #222222 !important;
+            background-color: #FFFFFF !important;
+            font-size: 16px !important;
+            font-weight: 600 !important;
+        }
+
+        .spot-map-viewport .leaflet-control-zoom a:hover {
+            background-color: #F7F5F0 !important;
+        }
+
+        /* ── Canvas Footer (Sticky Bottom Action Bar) ── */
+        .canvas-footer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            width: 100%;
+            padding-top: 14px;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+            background: #FFFFFF;
+            position: sticky;
+            bottom: 0;
+            z-index: 10;
+        }
+
+        .btn-footer-next {
+            height: 48px;
+            padding: 0 32px;
+            border-radius: 10px;
+            font-size: 15.5px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-footer-next.disabled {
+            background-color: var(--pill-inactive);
+            color: var(--pill-inactive-text);
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .btn-footer-next.active {
+            background-color: #222222;
+            color: #FFFFFF;
+            cursor: pointer;
+            pointer-events: auto;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-footer-next.active:hover {
+            background-color: #000000;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        /* ── Toast Feedback Notification ── */
+        .toast-notification {
+            position: fixed;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%) translateY(30px);
+            background: #121413;
+            color: #FAF7F0;
+            border: 1px solid rgba(212, 175, 106, 0.3);
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 16px 36px rgba(0,0,0,0.4);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 999;
+        }
+
+        .toast-notification.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar-icon-bar {
+                display: none;
+            }
+            .main-stage-container {
+                margin: 0;
+                border-radius: 0;
+                height: 100vh;
+                padding: 16px 20px;
+            }
+            .location-heading, .confirm-loc-heading, .pin-stage-heading {
+                font-size: 26px;
+            }
+            .interactive-map-frame {
+                height: 320px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── Left Sidebar Navigation (Matching media_1795365707367_162f0a99.png) ── -->
+    <aside class="sidebar-icon-bar">
+        <!-- StayNest Logo Mark -->
+        <a href="/host" class="sidebar-brand-logo" aria-label="StayNest Dashboard">
+            <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M17 5L5 15V27C5 27.5523 5.44772 28 6 28H13V20H21V28H28C28.5523 28 29 27.5523 29 27V15L17 5Z" stroke="#FAF7F0" stroke-width="2.2" stroke-linejoin="round"/>
+                <circle cx="17" cy="14" r="2.5" fill="#D4AF6A"/>
+            </svg>
+        </a>
+
+        <!-- 7 Main Process Step Icons matching media_1795365707367_162f0a99.png -->
+        <nav class="sidebar-steps-nav" aria-label="Experience Setup Steps">
+            <!-- 1. Profile / About you (COMPLETED - Neutral Avatar without ring) -->
+            <a href="/host/experience/<%= experience._id %>/host" class="step-avatar-btn" data-tooltip="About you">
+                <div class="avatar-ring-outer">
+                    <div class="avatar-inner-circle">
+                        <%= (user && user.name) ? user.name.trim().charAt(0).toUpperCase() : 'L' %>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 2. Location / Venue (ACTIVE - Map Thumbnail Squircle with White Highlight Ring) -->
+            <button type="button" class="step-squircle-btn active" data-tooltip="Location">
+                <div class="sidebar-mini-map-preview">
+                    <div class="mini-map-pin"></div>
+                </div>
+            </button>
+
+            <!-- 3. Photos / Media (Squircle) -->
+            <button type="button" class="step-squircle-btn" data-tooltip="Photos">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+            </button>
+
+            <!-- 4. Story & Description (Squircle) -->
+            <button type="button" class="step-squircle-btn" data-tooltip="Story & Itinerary">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+            </button>
+
+            <!-- 5. What you'll do (Squircle) -->
+            <button type="button" class="step-squircle-btn" data-tooltip="Experience Activities">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                    <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                </svg>
+            </button>
+
+            <!-- 6. Requirements (Squircle) -->
+            <button type="button" class="step-squircle-btn" data-tooltip="Requirements">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                </svg>
+            </button>
+
+            <!-- 7. Pricing & Availability (Squircle) -->
+            <button type="button" class="step-squircle-btn" data-tooltip="Pricing & Settings">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                </svg>
+            </button>
+        </nav>
+
+        <!-- Exit / Back button -->
+        <div class="sidebar-bottom-action">
+            <a href="/host/today" class="btn-sidebar-exit" aria-label="Exit setup">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" y1="12" x2="16" y2="12"></line>
+                    <polyline points="11 7 16 12 11 17"></polyline>
+                    <line x1="20" y1="4" x2="20" y2="20"></line>
+                </svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ── Main Canvas (White Floating Shell) ── -->
+    <main class="main-stage-container">
+        <!-- Top Bar Header -->
+        <header class="canvas-header">
+            <button type="button" id="btn-header-back" class="btn-header-back-circle" onclick="handleHeaderBack()" aria-label="Go Back">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+            </button>
+
+            <div class="header-step-indicator">
+                Location <span style="font-weight: 500; color: #717171;">Step 2 of 7</span>
+            </div>
+
+            <button type="button" onclick="handleSaveAndExit()" class="btn-save-exit">
+                Save and exit
+            </button>
+        </header>
+
+        <!-- Main Form Wrapper -->
+        <form id="experience-location-form" action="/host/experience/<%= experience._id %>/location" method="POST" style="display: contents;">
+            <input type="hidden" id="form-latitude" name="latitude" value="<%= (experience.location && experience.location.latitude) || 31.2240 %>">
+            <input type="hidden" id="form-longitude" name="longitude" value="<%= (experience.location && experience.location.longitude) || 75.7708 %>">
+
+            <!-- ── VIEW 1: SEARCH & LIVE LOCATION DETECTION ── -->
+            <div id="view-search-stage" class="view-content-wrapper" style="display: none;">
+                <h1 class="location-heading">Where should guests meet you?</h1>
+                <p class="location-subheading">Guests will see this address on your listing.</p>
+
+                <!-- Search Bar with Live Autocomplete -->
+                <div class="search-module-wrap">
+                    <div class="search-pill-box">
+                        <svg class="search-glass-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input 
+                            type="text" 
+                            id="address-search-input" 
+                            class="search-text-input" 
+                            placeholder="Enter an address"
+                            autocomplete="off"
+                            value="<%= (experience.location && experience.location.address) ? experience.location.address : '' %>"
+                        >
+                        <button type="button" id="btn-clear-search" class="btn-clear-search" style="display: none;" onclick="clearAddressSearch()" aria-label="Clear input">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Autocomplete Suggestions Dropdown -->
+                    <div id="search-suggestions" class="suggestions-dropdown"></div>
+                </div>
+
+                <!-- Live Location Detect Module Button -->
+                <div class="live-location-action-wrap">
+                    <button type="button" id="btn-live-location" class="btn-use-live-location" onclick="detectLiveLocation()">
+                        <div class="live-loc-icon-square" id="live-loc-icon-container">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+                            </svg>
+                        </div>
+                        <span class="live-loc-title" id="live-loc-label">Use my current location</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── VIEW 2: CONFIRM LOCATION (Matching media_1795365163714_1604d5b4.png) ── -->
+            <div id="view-confirm-stage" class="view-content-wrapper" style="display: none;">
+                <h1 class="confirm-loc-heading">Confirm location</h1>
+                <p class="confirm-loc-subheading">
+                    Make sure this address is correct. You can't change it once you submit your listing.
+                </p>
+
+                <div class="confirm-form-container">
+                    <!-- Country / Region Select -->
+                    <div class="country-select-box">
+                        <div class="country-select-meta">
+                            <span class="country-field-label">Country/region</span>
+                            <select name="country" id="confirm-country" class="country-field-select" onchange="validateConfirmForm()">
+                                <option value="India" <%= (!experience.location || !experience.location.country || experience.location.country === 'India') ? 'selected' : '' %>>India</option>
+                                <option value="United States" <%= (experience.location && experience.location.country === 'United States') ? 'selected' : '' %>>United States</option>
+                                <option value="United Kingdom" <%= (experience.location && experience.location.country === 'United Kingdom') ? 'selected' : '' %>>United Kingdom</option>
+                                <option value="United Arab Emirates" <%= (experience.location && experience.location.country === 'United Arab Emirates') ? 'selected' : '' %>>United Arab Emirates</option>
+                                <option value="Singapore" <%= (experience.location && experience.location.country === 'Singapore') ? 'selected' : '' %>>Singapore</option>
+                                <option value="Canada" <%= (experience.location && experience.location.country === 'Canada') ? 'selected' : '' %>>Canada</option>
+                                <option value="Australia" <%= (experience.location && experience.location.country === 'Australia') ? 'selected' : '' %>>Australia</option>
+                            </select>
+                        </div>
+                        <svg class="dropdown-chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </div>
+
+                    <!-- Grouped Address Card (7 Fields matching media_1795365163714_1604d5b4.png) -->
+                    <div class="grouped-address-box">
+                        <!-- 1. Flat, house, etc. (if applicable) -->
+                        <div class="grouped-field-row">
+                            <input 
+                                type="text" 
+                                name="flatHouse" 
+                                id="confirm-flat-house" 
+                                class="grouped-text-input" 
+                                placeholder="Flat, house, etc. (if applicable)"
+                                value="<%= (experience.location && experience.location.flatHouse) || '' %>"
+                                oninput="validateConfirmForm()"
+                            >
+                        </div>
+
+                        <!-- 2. Street address -->
+                        <div class="grouped-field-row">
+                            <input 
+                                type="text" 
+                                name="streetAddress" 
+                                id="confirm-street-address" 
+                                class="grouped-text-input" 
+                                placeholder="Street address"
+                                value="<%= (experience.location && experience.location.streetAddress) || '' %>"
+                                oninput="validateConfirmForm()"
+                            >
+                        </div>
+
+                        <!-- 3. Nearby landmark (if applicable) -->
+                        <div class="grouped-field-row">
+                            <input 
+                                type="text" 
+                                name="landmark" 
+                                id="confirm-landmark" 
+                                class="grouped-text-input" 
+                                placeholder="Nearby landmark (if applicable)"
+                                value="<%= (experience.location && experience.location.landmark) || '' %>"
+                                oninput="validateConfirmForm()"
+                            >
+                        </div>
+
+                        <!-- 4. District/locality (if applicable) -->
+                        <div class="grouped-field-row">
+                            <input 
+                                type="text" 
+                                name="locality" 
+                                id="confirm-locality" 
+                                class="grouped-text-input" 
+                                placeholder="District/locality (if applicable)"
+                                value="<%= (experience.location && experience.location.locality) || 'Phagwara' %>"
+                                oninput="validateConfirmForm()"
+                            >
+                        </div>
+
+                        <!-- 5. City/town -->
+                        <div class="grouped-field-row">
+                            <input 
+                                type="text" 
+                                name="city" 
+                                id="confirm-city" 
+                                class="grouped-text-input" 
+                                placeholder="City/town"
+                                value="<%= (experience.location && experience.location.city) || 'Kapurthala' %>"
+                                oninput="validateConfirmForm()"
+                            >
+                        </div>
+
+                        <!-- 6. State/union territory -->
+                        <div class="grouped-field-row">
+                            <input 
+                                type="text" 
+                                name="state" 
+                                id="confirm-state" 
+                                class="grouped-text-input" 
+                                placeholder="State/union territory"
+                                value="<%= (experience.location && experience.location.state) || 'Punjab' %>"
+                                oninput="validateConfirmForm()"
+                            >
+                        </div>
+
+                        <!-- 7. PIN code -->
+                        <div class="grouped-field-row">
+                            <input 
+                                type="text" 
+                                name="pinCode" 
+                                id="confirm-pincode" 
+                                class="grouped-text-input" 
+                                placeholder="PIN code"
+                                value="<%= (experience.location && experience.location.pinCode) || '144401' %>"
+                                oninput="validateConfirmForm()"
+                            >
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── VIEW 3: "Is the pin in the right spot?" (Matching media_1795365707367_162f0a99.png) ── -->
+            <div id="view-pin-stage" class="view-content-wrapper">
+                <h1 class="pin-stage-heading">Is the pin in the right spot?</h1>
+
+                <div class="interactive-map-frame">
+                    <!-- Leaflet Interactive Map Viewport -->
+                    <div id="spot-check-map" class="spot-map-viewport"></div>
+
+                    <!-- Prominent Airbnb Black Center Pin with White Dot -->
+                    <div class="airbnb-center-pin" aria-hidden="true">
+                        <div class="pin-head-bubble">
+                            <div class="pin-inner-dot"></div>
+                        </div>
+                        <div class="pin-pointer-tip"></div>
+                        <div class="pin-ground-shadow"></div>
+                    </div>
+
+                    <!-- Floating Badge at the Bottom of the Map -->
+                    <div class="map-reposition-badge">
+                        Drag the map to reposition the pin
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sticky Bottom Footer Action -->
+            <footer class="canvas-footer">
+                <button type="button" id="btn-next-action" class="btn-footer-next active" onclick="handleNextClick()">
+                    Next
+                </button>
+            </footer>
+        </form>
+    </main>
+
+    <!-- Floating Feedback Toast -->
+    <div id="toast-notification" class="toast-notification">
+        <span id="toast-text">Location saved</span>
+    </div>
+
+    <!-- Leaflet JS for Map Dragging & Interactive Pin Spotting -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <script>
+        // Sub-view sequence: 'search' -> 'confirm' -> 'pin'
+        // In the screenshot media_1795365707367_162f0a99.png, the user is on 'pin'!
+        let currentSubView = 'pin';
+
+        // State coordinates & details
+        let selectedLat = <%= (experience.location && experience.location.latitude) || 31.2240 %>;
+        let selectedLng = <%= (experience.location && experience.location.longitude) || 75.7708 %>;
+
+        const viewSearch = document.getElementById('view-search-stage');
+        const viewConfirm = document.getElementById('view-confirm-stage');
+        const viewPin = document.getElementById('view-pin-stage');
+
+        const addressSearchInput = document.getElementById('address-search-input');
+        const clearBtn = document.getElementById('btn-clear-search');
+        const suggestionsBox = document.getElementById('search-suggestions');
+        const nextBtn = document.getElementById('btn-next-action');
+
+        const inputCountry = document.getElementById('confirm-country');
+        const inputFlatHouse = document.getElementById('confirm-flat-house');
+        const inputStreet = document.getElementById('confirm-street-address');
+        const inputLandmark = document.getElementById('confirm-landmark');
+        const inputLocality = document.getElementById('confirm-locality');
+        const inputCity = document.getElementById('confirm-city');
+        const inputState = document.getElementById('confirm-state');
+        const inputPinCode = document.getElementById('confirm-pincode');
+        const formLat = document.getElementById('form-latitude');
+        const formLng = document.getElementById('form-longitude');
+
+        let searchDebounceTimer = null;
+        let spotMap = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // Check query param for subview or default to 'pin' matching the user screenshot
+            const urlParams = new URLSearchParams(window.location.search);
+            const viewParam = urlParams.get('step') || urlParams.get('view');
+
+            if (viewParam === 'search') {
+                switchToView('search');
+            } else if (viewParam === 'confirm') {
+                switchToView('confirm');
+            } else {
+                // Default to 'pin' as requested by the user's latest screenshot
+                switchToView('pin');
+            }
+
+            addressSearchInput.addEventListener('input', handleAddressInput);
+
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.search-module-wrap')) {
+                    suggestionsBox.style.display = 'none';
+                }
+            });
+        });
+
+        function switchToView(viewName) {
+            currentSubView = viewName;
+            viewSearch.style.display = 'none';
+            viewConfirm.style.display = 'none';
+            viewPin.style.display = 'none';
+
+            if (viewName === 'search') {
+                viewSearch.style.display = 'flex';
+                validateSearchForm();
+            } else if (viewName === 'confirm') {
+                viewConfirm.style.display = 'flex';
+                validateConfirmForm();
+            } else if (viewName === 'pin') {
+                viewPin.style.display = 'flex';
+                nextBtn.classList.add('active');
+                nextBtn.classList.remove('disabled');
+                nextBtn.removeAttribute('disabled');
+                initSpotCheckMap();
+            }
+        }
+
+        // ── Interactive Map Initialization for Pin Spotting ──
+        function initSpotCheckMap() {
+            setTimeout(() => {
+                if (!spotMap && typeof L !== 'undefined') {
+                    spotMap = L.map('spot-check-map', {
+                        center: [selectedLat, selectedLng],
+                        zoom: 17,
+                        zoomControl: false,
+                        attributionControl: false
+                    });
+
+                    // Google-like clean light road tiles
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        maxZoom: 19
+                    }).addTo(spotMap);
+
+                    // Add zoom controls to top right corner
+                    L.control.zoom({ position: 'topright' }).addTo(spotMap);
+
+                    // When host drags or moves the map, update coordinates in real time
+                    spotMap.on('move', () => {
+                        const center = spotMap.getCenter();
+                        selectedLat = center.lat;
+                        selectedLng = center.lng;
+                        formLat.value = selectedLat;
+                        formLng.value = selectedLng;
+                    });
+                } else if (spotMap) {
+                    spotMap.setView([selectedLat, selectedLng], 17);
+                    spotMap.invalidateSize();
+                }
+            }, 60);
+        }
+
+        // Header Back Button Logic
+        function handleHeaderBack() {
+            if (currentSubView === 'pin') {
+                // Return to Confirm Location view
+                switchToView('confirm');
+            } else if (currentSubView === 'confirm') {
+                // Return to Search & Live Location view
+                switchToView('search');
+            } else {
+                // Return to previous step: business type
+                window.location.href = '/host/experience/<%= experience._id %>/business-type';
+            }
+        }
+
+        // ── Next Button Action ──
+        function handleNextClick() {
+            if (currentSubView === 'search') {
+                switchToView('confirm');
+            } else if (currentSubView === 'confirm') {
+                switchToView('pin');
+            } else if (currentSubView === 'pin') {
+                // Final submission to POST /host/experience/:id/location
+                submitLocationForm();
+            }
+        }
+
+        function submitLocationForm() {
+            const form = document.getElementById('experience-location-form');
+            form.submit();
+        }
+
+        function validateConfirmForm() {
+            const locality = inputLocality.value.trim();
+            const city = inputCity.value.trim();
+            const street = inputStreet.value.trim();
+
+            const isValid = (city.length > 0 || locality.length > 0 || street.length > 0);
+            if (isValid) {
+                nextBtn.classList.add('active');
+                nextBtn.classList.remove('disabled');
+                nextBtn.removeAttribute('disabled');
+            } else {
+                nextBtn.classList.remove('active');
+                nextBtn.classList.add('disabled');
+                nextBtn.setAttribute('disabled', 'true');
+            }
+        }
+
+        function validateSearchForm() {
+            const query = addressSearchInput.value.trim();
+            if (query.length > 0) {
+                nextBtn.classList.add('active');
+                nextBtn.classList.remove('disabled');
+                nextBtn.removeAttribute('disabled');
+            } else {
+                nextBtn.classList.remove('active');
+                nextBtn.classList.add('disabled');
+                nextBtn.setAttribute('disabled', 'true');
+            }
+        }
+
+        // ── Autocomplete Search Handling ──
+        function handleAddressInput(e) {
+            const query = e.target.value.trim();
+            clearBtn.style.display = query.length > 0 ? 'flex' : 'none';
+
+            if (query.length < 3) {
+                suggestionsBox.style.display = 'none';
+                suggestionsBox.innerHTML = '';
+                validateSearchForm();
+                return;
+            }
+
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(() => {
+                fetchNominatimSuggestions(query);
+            }, 300);
+        }
+
+        async function fetchNominatimSuggestions(query) {
+            try {
+                const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&addressdetails=1&limit=5`;
+                const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                const data = await response.json();
+
+                if (Array.isArray(data) && data.length > 0) {
+                    renderSuggestions(data);
+                } else {
+                    suggestionsBox.innerHTML = `
+                        <div style="padding: 12px 20px; font-size: 13.5px; color: #717171; text-align: center;">
+                            No locations found. Try entering city or landmark.
+                        </div>
+                    `;
+                    suggestionsBox.style.display = 'block';
+                }
+            } catch (err) {
+                console.error('Error fetching suggestions:', err);
+            }
+        }
+
+        function renderSuggestions(places) {
+            suggestionsBox.innerHTML = '';
+            places.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'suggestion-item';
+
+                const addr = item.address || {};
+                const primary = addr.road || addr.suburb || addr.neighbourhood || addr.city || addr.town || item.display_name.split(',')[0];
+                const secondary = item.display_name;
+
+                row.innerHTML = `
+                    <div class="suggestion-pin">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                            <circle cx="12" cy="10" r="3"></circle>
+                        </svg>
+                    </div>
+                    <div class="suggestion-text-box">
+                        <span class="suggestion-primary">${escapeHtml(primary)}</span>
+                        <span class="suggestion-secondary">${escapeHtml(secondary)}</span>
+                    </div>
+                `;
+
+                row.addEventListener('click', () => {
+                    populateAddressFields(item.address, item.display_name, parseFloat(item.lat), parseFloat(item.lon));
+                    switchToView('confirm');
+                });
+
+                suggestionsBox.appendChild(row);
+            });
+            suggestionsBox.style.display = 'block';
+        }
+
+        function clearAddressSearch() {
+            addressSearchInput.value = '';
+            clearBtn.style.display = 'none';
+            suggestionsBox.style.display = 'none';
+            validateSearchForm();
+            addressSearchInput.focus();
+        }
+
+        // ── Live Geolocation Module ("Use my current location") ──
+        async function detectLiveLocation() {
+            const iconContainer = document.getElementById('live-loc-icon-container');
+            const label = document.getElementById('live-loc-label');
+
+            if (!navigator.geolocation) {
+                showToast('Geolocation is not supported by your browser', 'error');
+                return;
+            }
+
+            iconContainer.innerHTML = '<div class="loc-spinner"></div>';
+            label.textContent = 'Detecting current location...';
+
+            navigator.geolocation.getCurrentPosition(
+                async (position) => {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+
+                    try {
+                        const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`;
+                        const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                        const data = await response.json();
+
+                        populateAddressFields(data.address, data.display_name, lat, lon);
+                        showToast('Live location detected successfully!');
+                        switchToView('confirm');
+                    } catch (err) {
+                        console.error('Reverse geocode error:', err);
+                        formLat.value = lat;
+                        formLng.value = lon;
+                        switchToView('confirm');
+                    } finally {
+                        restoreLiveLocButton();
+                    }
+                },
+                (err) => {
+                    console.error('Geolocation error:', err);
+                    restoreLiveLocButton();
+                    showToast('Location permission denied or timed out. Please enter address.', 'error');
+                },
+                { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+            );
+        }
+
+        function restoreLiveLocButton() {
+            const iconContainer = document.getElementById('live-loc-icon-container');
+            const label = document.getElementById('live-loc-label');
+            iconContainer.innerHTML = `
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+                </svg>
+            `;
+            label.textContent = 'Use my current location';
+        }
+
+        // Fill all confirm fields from detected/chosen place
+        function populateAddressFields(addr = {}, displayName = '', lat = 31.2240, lon = 75.7708) {
+            selectedLat = lat;
+            selectedLng = lon;
+            formLat.value = lat;
+            formLng.value = lon;
+
+            if (addr.country) {
+                const opts = Array.from(inputCountry.options);
+                const matched = opts.find(o => o.value.toLowerCase() === addr.country.toLowerCase());
+                if (matched) inputCountry.value = matched.value;
+            }
+
+            if (addr.house_number) inputFlatHouse.value = addr.house_number;
+            if (addr.road) inputStreet.value = addr.road;
+            if (addr.neighbourhood || addr.suburb) inputLocality.value = addr.neighbourhood || addr.suburb;
+            if (addr.city || addr.town || addr.village || addr.county) {
+                inputCity.value = addr.city || addr.town || addr.village || addr.county;
+            }
+            if (addr.state) inputState.value = addr.state;
+            if (addr.postcode) inputPinCode.value = addr.postcode;
+
+            addressSearchInput.value = displayName || [addr.road, addr.city, addr.state].filter(Boolean).join(', ');
+            validateConfirmForm();
+        }
+
+        async function handleSaveAndExit() {
+            try {
+                await fetch('/host/experience/<%= experience._id %>/location', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        country: inputCountry.value,
+                        flatHouse: inputFlatHouse.value,
+                        streetAddress: inputStreet.value,
+                        landmark: inputLandmark.value,
+                        locality: inputLocality.value,
+                        city: inputCity.value,
+                        state: inputState.value,
+                        pinCode: inputPinCode.value,
+                        latitude: formLat.value,
+                        longitude: formLng.value
+                    })
+                });
+                window.location.href = '/host/today';
+            } catch (err) {
+                window.location.href = '/host/today';
+            }
+        }
+
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast-notification');
+            const text = document.getElementById('toast-text');
+            text.textContent = msg;
+            toast.style.borderColor = (type === 'error') ? '#E57373' : 'rgba(212, 175, 106, 0.4)';
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3500);
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>

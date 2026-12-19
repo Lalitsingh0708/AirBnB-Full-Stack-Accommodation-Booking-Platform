@@ -31,6 +31,10 @@ export const hostProfileSchema = new mongoose.Schema(
             code: { type: String, default: null },
             expiresAt: { type: Date, default: null },
         },
+        resetPasswordOtp: {
+            code: { type: String, default: null },
+            expiresAt: { type: Date, default: null },
+        },
         about: {
             type: String,
             default: "",
@@ -52,6 +56,19 @@ export const hostProfileSchema = new mongoose.Schema(
                 type: String,
             },
         ],
+        identityVerificationStatus: {
+            type: String,
+            enum: ["unverified", "pending", "verified", "rejected", "additional_docs_required"],
+            default: "unverified",
+        },
+        identityVerifiedAt: {
+            type: Date,
+            default: null,
+        },
+        identityRejectionReason: {
+            type: String,
+            default: null,
+        },
     },
     { _id: false }
 );
@@ -132,8 +149,21 @@ const userSchema = new mongoose.Schema(
             type: String,
             enum: ["customer", "host", "admin"],
             default: function () {
+                if (this.role === "admin") return "admin";
                 return this.role === "host" ? "host" : "customer";
             },
+        },
+        isActive: {
+            type: Boolean,
+            default: true,
+        },
+        suspendedAt: {
+            type: Date,
+            default: null,
+        },
+        lastLoginAt: {
+            type: Date,
+            default: null,
         },
         profilePhoto: {
             type: String,
@@ -173,6 +203,10 @@ const userSchema = new mongoose.Schema(
             default: false,
         },
         emailOtp: {
+            code: { type: String, default: null },
+            expiresAt: { type: Date, default: null },
+        },
+        resetPasswordOtp: {
             code: { type: String, default: null },
             expiresAt: { type: Date, default: null },
         },
@@ -223,6 +257,12 @@ userSchema.pre("save", async function () {
             this.customerProfile.savedProperties = this.savedProperties;
         }
     }
+
+    // 4. Sync Admin role invariant
+    if (this.role === "admin") {
+        this.userType = "admin";
+        this.isApproved = true;
+    }
 });
 
 // Post-init hook: Ensure top-level fields mirror sub-schema fields when loading documents
@@ -265,8 +305,9 @@ userSchema.post("save", async function (doc) {
 // Master User model
 const User = mongoose.model("User", userSchema);
 
-// Dedicated Models for Host and Customer (Mongoose Discriminators)
+// Dedicated Models for Host, Customer, and Admin (Mongoose Discriminators)
 export const Host = mongoose.models.host || User.discriminator("host", new mongoose.Schema({}));
 export const Customer = mongoose.models.guest || User.discriminator("guest", new mongoose.Schema({}));
+export const Admin = mongoose.models.admin || User.discriminator("admin", new mongoose.Schema({}));
 
 export default User;

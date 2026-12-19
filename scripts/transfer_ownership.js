@@ -3,20 +3,26 @@ import dotenv from 'dotenv';
 import fs from 'fs';
 import path from 'path';
 import paths from '../utils/pathUtil.js';
+import connectDB from '../config/db.js';
 import User from '../models/User.js';
 import Property from '../models/Property.js';
+import Experience from '../models/Experience.js';
+import Service from '../models/Service.js';
 
 dotenv.config();
 
+async function waitForConnection(timeoutMs = 35000) {
+    const start = Date.now();
+    while (mongoose.connection.readyState !== 1) {
+        if (Date.now() - start > timeoutMs) throw new Error("Timed out waiting for MongoDB connection.");
+        await new Promise((r) => setTimeout(r, 250));
+    }
+}
+
 async function transferOwnership() {
     console.log("Connecting to MongoDB Atlas...");
-    const uri = process.env.MONGODB_URI;
-    if (!uri) {
-        console.error("MONGODB_URI not found in .env");
-        process.exit(1);
-    }
-
-    await mongoose.connect(uri);
+    await connectDB();
+    await waitForConnection();
     console.log("Connected to MongoDB successfully.");
 
     const targetEmail = "lalitbaghel0708@gmail.com";
@@ -41,11 +47,22 @@ async function transferOwnership() {
         console.log("Created user with ID:", targetUser._id.toString());
     } else {
         console.log(`Found target user: ${targetUser.name} (${targetUser._id})`);
-        if (targetUser.role !== 'host') {
-            targetUser.role = 'host';
-            await targetUser.save();
-            console.log("Updated user role to host.");
-        }
+        await User.collection.updateOne(
+            { _id: targetUser._id },
+            {
+                $set: {
+                    role: "host",
+                    userType: "host",
+                    isApproved: true,
+                    isEmailVerified: true,
+                    isActive: true,
+                    "hostProfile.isApproved": true,
+                },
+            }
+        );
+        targetUser = await User.findById(targetUser._id);
+        await targetUser.save();
+        console.log("Verified user role is host.");
     }
 
     const hostId = targetUser._id.toString();
@@ -57,12 +74,18 @@ async function transferOwnership() {
         {
             $set: {
                 host: targetUser._id,
-                status: "approved",
+                status: "PUBLISHED",
                 isAvailable: true
             }
         }
     );
     console.log(`Updated MongoDB Property collection: ${propertyUpdateResult.modifiedCount} documents matched & updated.`);
+
+    const [expResult, svcResult] = await Promise.all([
+        Experience.updateMany({}, { $set: { host: targetUser._id } }),
+        Service.updateMany({}, { $set: { host: targetUser._id } }),
+    ]);
+    console.log(`Updated Experience owner: ${expResult.matchedCount}, Service owner: ${svcResult.matchedCount}`);
 
     // 2. Update all homes in data/homes.json
     const homesFilePath = path.join(paths, 'data', 'homes.json');
@@ -89,11 +112,18 @@ async function transferOwnership() {
     console.log(`SUCCESS! All stays are now owned by ${targetEmail} (ID: ${hostId}).`);
     console.log("==========================================");
 
-    await mongoose.disconnect();
+    await Promise.race([
+        mongoose.disconnect().catch(() => {}),
+        new Promise((r) => setTimeout(r, 1500)),
+    ]);
     process.exit(0);
 }
 
-transferOwnership().catch(err => {
+transferOwnership().catch(async (err) => {
     console.error("Error transferring ownership:", err);
+    await Promise.race([
+        mongoose.disconnect().catch(() => {}),
+        new Promise((r) => setTimeout(r, 1500)),
+    ]);
     process.exit(1);
 });

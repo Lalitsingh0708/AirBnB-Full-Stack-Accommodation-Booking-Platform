@@ -1,6 +1,6 @@
-import User from "../models/User.js";
-import { generateToken } from "../middleware/auth.js";
-import { sendOtpEmail } from "../utils/emailService.js";
+import User from "../models/User.js" ;
+import { generateToken } from "../middleware/auth.js" ;
+import { sendOtpEmail, sendPasswordResetOtpEmail } from "../utils/emailService.js" ;
 
 // GET /auth/register
 export const getRegister = (req, res) => {
@@ -18,11 +18,15 @@ export const getRegister = (req, res) => {
 // GET /auth/login
 export const getLogin = (req, res) => {
     const returnUrl = req.query.returnUrl || "";
-    if (req.cookies?.staynest_token) return res.redirect(returnUrl || "/");
+    if (req.cookies?.staynest_token && req.user) {
+        if (req.user.role === "admin") return res.redirect("/admin");
+        return res.redirect(returnUrl || "/");
+    }
     res.render("auth/auth", {
         title: "Sign In | StayNest",
         mode: "login",
         error: null,
+        successMessage: req.query.reset === "success" ? "Your password has been updated. Please sign in." : null,
         formData: {},
         returnUrl: returnUrl,
     });
@@ -53,17 +57,19 @@ export const postRegister = async (req, res) => {
     }
 
     try {
-        const existing = await User.findOne({ email });
+        const cleanEmail = email.trim().toLowerCase();
+        const existing = await User.findOne({ email: cleanEmail });
         if (existing) {
             return res.render("auth/auth", {
                 title: "Create Account | StayNest",
                 mode: "register",
                 error: "An account with this email already exists.",
-                formData: { name, email, role },
+                formData: { name, email: cleanEmail, role },
                 returnUrl: returnUrl || "",
             });
         }
 
+        // Security: self-registration can NEVER assign admin role regardless of email or form input
         const allowedRole = role === "host" ? "host" : "guest";
 
         // Generate 6-digit OTP code & 10-minute expiry
@@ -142,14 +148,17 @@ export const postLogin = async (req, res) => {
     }
 
     try {
-        const user = await User.findOne({ email }).select("+password");
+        const cleanEmail = email.trim().toLowerCase();
+        const user = await User.findOne({ email: cleanEmail }).select("+password");
 
-        if (!user || !(await user.comparePassword(password))) {
+        if (!user || user.isActive === false || !(await user.comparePassword(password))) {
             return res.render("auth/auth", {
                 title: "Sign In | StayNest",
                 mode: "login",
-                error: "Incorrect email or password.",
-                formData: { email },
+                error: user && user.isActive === false
+                    ? "This account has been deactivated. Contact support."
+                    : "Incorrect email or password.",
+                formData: { email: cleanEmail },
                 returnUrl: returnUrl || "",
             });
         }
@@ -166,13 +175,20 @@ export const postLogin = async (req, res) => {
             return res.redirect(`/auth/verify-email?email=${encodeURIComponent(user.email)}&returnUrl=${encodeURIComponent(returnUrl || '')}&sent=true`);
         }
 
+        await User.updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date() } });
         generateToken(user._id, res);
+
+        if (user.role === "admin") {
+            const adminDest = returnUrl && returnUrl.startsWith("/admin") && !returnUrl.startsWith("//")
+                ? returnUrl
+                : "/admin";
+            return res.redirect(adminDest);
+        }
 
         if (returnUrl && returnUrl.startsWith("/") && !returnUrl.startsWith("//")) {
             return res.redirect(returnUrl);
         }
 
-        if (user.role === "admin")  return res.redirect("/admin");
         if (user.role === "host")   return user.isApproved ? res.redirect("/host") : res.redirect("/host/pending");
         return res.redirect("/");
     } catch (err) {
@@ -512,5 +528,122 @@ export const getGoogleCallback = async (req, res) => {
             formData: {},
             returnUrl: returnUrl,
         });
+    }
+};
+
+// GET /forgot-password & /auth/forgot-password
+export const getForgotPassword = (req, res) => {
+    const email = String(req.query.email || "").trim().toLowerCase();
+    const step = email ? "reset" : "request";
+    res.render("auth/forgotPassword", {
+        step,
+        email,
+        errorMessage: null,
+        successMessage: req.query.sent === "true"
+            ? "If an account exists for that email, a 6-digit password reset code has been sent."
+            : null,
+    });
+};
+
+// POST /forgot-password & /auth/forgot-password
+export const postForgotPassword = async (req, res) => {
+    const cleanEmail = String(req.body?.email || "").trim().toLowerCase();
+    if (!cleanEmail || !/^\S+@\S+\.\S+$/.test(cleanEmail)) {
+        return res.status(400).render("auth/forgotPassword", {
+            step: "request",
+            email: cleanEmail,
+            errorMessage: "Please enter a valid email address.",
+            successMessage: null,
+        });
+    }
+
+    try {
+        const user = await User.findOne({ email: cleanEmail });
+        if (user && user.isActive !== false) {
+            const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+            user.resetPasswordOtp = {
+                code: otpCode,
+                expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+            };
+            await user.save();
+            await sendPasswordResetOtpEmail(user.email, otpCode, user.name || "StayNest Guest");
+        }
+
+        return res.render("auth/forgotPassword", {
+            step: "reset",
+            email: cleanEmail,
+            errorMessage: null,
+            successMessage: "If an account exists for that email, a 6-digit password reset code has been sent.",
+        });
+    } catch (err) {
+        console.error("Forgot password error:", err);
+        return res.status(500).render("auth/forgotPassword", {
+            step: "request",
+            email: cleanEmail,
+            errorMessage: "Unable to send reset code right now. Please try again.",
+            successMessage: null,
+        });
+    }
+};
+
+// GET /reset-password & /auth/reset-password
+export const getResetPassword = (req, res) => {
+    const email = String(req.query.email || "").trim().toLowerCase();
+    return res.render("auth/forgotPassword", {
+        step: "reset",
+        email,
+        errorMessage: null,
+        successMessage: null,
+    });
+};
+
+// POST /reset-password & /auth/reset-password
+export const postResetPassword = async (req, res) => {
+    const cleanEmail = String(req.body?.email || "").trim().toLowerCase();
+    const cleanOtp = String(req.body?.otp || "").trim();
+    const newPassword = String(req.body?.newPassword || "");
+    const confirmPassword = String(req.body?.confirmPassword || "");
+
+    const renderResetError = (statusCode, errorMessage) =>
+        res.status(statusCode).render("auth/forgotPassword", {
+            step: "reset",
+            email: cleanEmail,
+            errorMessage,
+            successMessage: null,
+        });
+
+    if (!cleanEmail || cleanOtp.length < 6) {
+        return renderResetError(400, "Please enter your email and the 6-digit reset code.");
+    }
+    if (newPassword.length < 6) {
+        return renderResetError(400, "New password must be at least 6 characters.");
+    }
+    if (newPassword !== confirmPassword) {
+        return renderResetError(400, "New password and confirmation do not match.");
+    }
+
+    try {
+        const user = await User.findOne({ email: cleanEmail }).select("+password");
+        if (
+            !user ||
+            !user.resetPasswordOtp?.code ||
+            user.resetPasswordOtp.code !== cleanOtp
+        ) {
+            return renderResetError(400, "Invalid email or password reset code.");
+        }
+
+        if (new Date() > new Date(user.resetPasswordOtp.expiresAt)) {
+            return renderResetError(400, "This reset code has expired. Please request a fresh code.");
+        }
+
+        user.password = newPassword;
+        user.resetPasswordOtp = { code: null, expiresAt: null };
+        user.isEmailVerified = true;
+        await user.save();
+
+        return res.redirect("/auth/login?reset=success");
+    } catch (err) {
+        console.error("Reset password error:", err);
+        return renderResetError(500, "Failed to update password. Please try again.");
     }
 };

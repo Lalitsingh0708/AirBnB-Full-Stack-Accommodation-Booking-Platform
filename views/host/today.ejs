@@ -576,21 +576,78 @@
             </div>
         </div>
 
-        <!-- Pill Tabs: Today / Upcoming matching screenshot -->
+        <%
+            const tList = (typeof todayBookings !== 'undefined' && Array.isArray(todayBookings)) ? todayBookings : [];
+            const uList = (typeof upcomingBookings !== 'undefined' && Array.isArray(upcomingBookings)) ? upcomingBookings : [];
+        %>
+
+        <!-- Pill Tabs: Today / Upcoming -->
         <div class="tabs-pill-row">
             <button type="button" class="filter-pill-btn active" id="tab-today-btn" onclick="switchReservationTab('today')">
-                Today
+                Today<%= tList.length > 0 ? (' (' + tList.length + ')') : '' %>
             </button>
             <button type="button" class="filter-pill-btn" id="tab-upcoming-btn" onclick="switchReservationTab('upcoming')">
-                Upcoming
+                Upcoming<%= uList.length > 0 ? (' (' + uList.length + ')') : '' %>
             </button>
         </div>
 
-        <!-- Tab 1: Today Content -->
+        <!-- Tab 1: Today Content (Check-ins, active stays, or checkouts today only) -->
         <div id="section-today" class="tab-content-panel">
-            <% if (typeof bookings !== 'undefined' && bookings && bookings.length > 0) { %>
+            <% if (tList.length > 0) { %>
                 <div class="reservations-grid">
-                    <% bookings.forEach(b => { %>
+                    <% tList.forEach(b => { %>
+                        <div class="reservation-card">
+                            <div class="res-header">
+                                <span class="res-guest-name"><%= (b.guest && b.guest.name) ? b.guest.name : 'Guest Reservation' %></span>
+                                <span class="res-status-badge"><%= b.todayLabel || b.status || 'Confirmed' %></span>
+                            </div>
+                            <p class="res-property-title"><%= b.propertyTitle || 'Listing' %></p>
+                            <div class="res-dates-row">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                                <span><%= new Date(b.checkIn).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', timeZone: 'Asia/Kolkata' }) %> &ndash; <%= new Date(b.checkOut).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'Asia/Kolkata' }) %></span>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:8px;border-top:1px solid #F0F0F0;">
+                                <div class="res-payout" style="margin-top:0;padding-top:0;border-top:none;">
+                                    ₹<%= Number(b.totalAmount || 0).toLocaleString('en-IN') %>
+                                </div>
+                                <a href="/host/bookings" style="font-size:12.5px;font-weight:700;color:#B91C1C;text-decoration:none;background:#FEF2F2;border:1px solid #FECACA;padding:5px 11px;border-radius:999px;">Manage / Cancel &rarr;</a>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+            <% } else { %>
+                <div class="empty-reservations-box">
+                    <img 
+                        src="/images/reservations_empty_book.jpg" 
+                        alt="No reservations today" 
+                        class="empty-book-illustration" 
+                    />
+                    <h2 class="empty-reservations-title">No reservations scheduled for today</h2>
+                    <p class="empty-reservations-sub">
+                        <% if (uList.length > 0) { %>
+                            You have <%= uList.length %> upcoming <%= uList.length === 1 ? 'reservation' : 'reservations' %> scheduled for future dates. Check the Upcoming tab to view arrival details.
+                        <% } else { %>
+                            When guests check in, stay, or check out today, their reservations will appear here.
+                        <% } %>
+                    </p>
+                    <% if (uList.length > 0) { %>
+                        <button type="button" class="btn-complete-listing" onclick="switchReservationTab('upcoming')" style="border:none;cursor:pointer;">
+                            View Upcoming (<%= uList.length %>)
+                        </button>
+                    <% } else { %>
+                        <a href="<%= (typeof hostHomes !== 'undefined' && hostHomes && hostHomes.length > 0) ? '/host/listings' : '/host/add-home' %>" class="btn-complete-listing">
+                            <%= (typeof hostHomes !== 'undefined' && hostHomes && hostHomes.length > 0) ? 'Manage your listings' : 'Complete your listing' %>
+                        </a>
+                    <% } %>
+                </div>
+            <% } %>
+        </div>
+
+        <!-- Tab 2: Upcoming Content (Future check-in dates > today) -->
+        <div id="section-upcoming" class="tab-content-panel" style="display: none;">
+            <% if (uList.length > 0) { %>
+                <div class="reservations-grid">
+                    <% uList.forEach(b => { %>
                         <div class="reservation-card">
                             <div class="res-header">
                                 <span class="res-guest-name"><%= (b.guest && b.guest.name) ? b.guest.name : 'Guest Reservation' %></span>
@@ -599,45 +656,32 @@
                             <p class="res-property-title"><%= b.propertyTitle || 'Listing' %></p>
                             <div class="res-dates-row">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                                <span><%= new Date(b.checkIn).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' }) %> &ndash; <%= new Date(b.checkOut).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' }) %></span>
+                                <span><%= new Date(b.checkIn).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', timeZone: 'Asia/Kolkata' }) %> &ndash; <%= new Date(b.checkOut).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'Asia/Kolkata' }) %></span>
                             </div>
-                            <div class="res-payout">
-                                ₹<%= Number(b.totalAmount || 0).toLocaleString('en-IN') %>
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:8px;border-top:1px solid #F0F0F0;">
+                                <div class="res-payout" style="margin-top:0;padding-top:0;border-top:none;">₹<%= Number(b.totalAmount || 0).toLocaleString('en-IN') %></div>
+                                <div style="display:flex;gap:8px;align-items:center;">
+                                    <a href="/host/messages" style="font-size:12.5px;font-weight:600;color:#143528;text-decoration:none;">Message</a>
+                                    <a href="/host/bookings" style="font-size:12.5px;font-weight:700;color:#B91C1C;text-decoration:none;background:#FEF2F2;border:1px solid #FECACA;padding:5px 11px;border-radius:999px;">Manage / Cancel &rarr;</a>
+                                </div>
                             </div>
                         </div>
                     <% }) %>
                 </div>
             <% } else { %>
-                <!-- Empty state matching screenshot exactly -->
                 <div class="empty-reservations-box">
                     <img 
                         src="/images/reservations_empty_book.jpg" 
-                        alt="You don't have any reservations" 
+                        alt="No upcoming reservations" 
                         class="empty-book-illustration" 
                     />
-                    <h2 class="empty-reservations-title">You don’t have any reservations</h2>
-                    <p class="empty-reservations-sub">To get booked, you’ll need to complete and publish your listing.</p>
-                    <a href="<%= (typeof hostHomes !== 'undefined' && hostHomes && hostHomes.length > 0) ? '/host/listings' : '/host/add-home' %>" class="btn-complete-listing">
-                        <%= (typeof hostHomes !== 'undefined' && hostHomes && hostHomes.length > 0) ? 'Manage your listings' : 'Complete your listing' %>
+                    <h2 class="empty-reservations-title">No upcoming reservations yet</h2>
+                    <p class="empty-reservations-sub">When guests book your home for future dates, their arrival schedules and details will show up here.</p>
+                    <a href="/host/calendar" class="btn-complete-listing">
+                        View availability calendar
                     </a>
                 </div>
             <% } %>
-        </div>
-
-        <!-- Tab 2: Upcoming Content -->
-        <div id="section-upcoming" class="tab-content-panel" style="display: none;">
-            <div class="empty-reservations-box">
-                <img 
-                    src="/images/reservations_empty_book.jpg" 
-                    alt="No upcoming reservations" 
-                    class="empty-book-illustration" 
-                />
-                <h2 class="empty-reservations-title">No upcoming reservations yet</h2>
-                <p class="empty-reservations-sub">When guests book your home for future dates, their arrival schedules and details will show up here.</p>
-                <a href="/host/calendar" class="btn-complete-listing">
-                    View availability calendar
-                </a>
-            </div>
         </div>
     </main>
 

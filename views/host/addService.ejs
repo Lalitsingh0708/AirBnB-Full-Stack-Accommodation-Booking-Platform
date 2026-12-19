@@ -3,21 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Host a Service | StayNest</title>
-    <meta name="description" content="Offer specialized hospitality, concierge, private chef, and wellness services on StayNest." />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet" />
+    <title>Set up your service | StayNest Studio</title>
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+
     <style>
         :root {
-            --bg-beige: #FAF7F0;
-            --surface-card: #FFFFFF;
+            --bg-page: #FFFFFF;
+            --text-dark: #222222;
+            --text-muted: #717171;
+            --border-light: #EBEBEB;
+            --border-card: #DDDDDD;
+            --card-hover-border: #222222;
+            --black-btn: #222222;
             --emerald-dark: #0B1C14;
             --emerald-mid: #143528;
             --gold-accent: #D4AF6A;
-            --text-dark: #121A16;
-            --text-muted: #6B7770;
-            --border-light: #E8E2D5;
         }
 
         *, *::before, *::after {
@@ -26,272 +31,1328 @@
             padding: 0;
         }
 
+        html, body {
+            height: 100vh;
+            width: 100vw;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
         body {
-            background-color: var(--bg-beige);
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-page);
             color: var(--text-dark);
-            min-height: 100vh;
             display: flex;
             flex-direction: column;
         }
 
-        .wizard-header {
-            position: sticky;
-            top: 0;
-            z-index: 50;
-            background: rgba(250, 247, 240, 0.96);
-            backdrop-filter: blur(12px);
+        /* ── Top Header Navigation (StayNest Signature Experience Host Navbar - Firm Top Anchor) ── */
+        .experience-header {
+            position: relative;
+            height: 72px;
+            width: 100%;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(14px);
             border-bottom: 1px solid var(--border-light);
-            padding: 16px 40px;
+            padding: 0 48px;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            z-index: 1000;
+            box-sizing: border-box;
         }
 
-        .brand-logo-link {
-            display: flex;
+        .brand-link {
+            display: inline-flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             text-decoration: none;
             color: var(--emerald-dark);
-            font-weight: 800;
-            font-size: 20px;
+            transition: transform 0.2s ease;
         }
 
-        .brand-logo-link span {
+        .brand-link:hover {
+            transform: scale(1.02);
+        }
+
+        .brand-logo-icon {
+            display: block;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(11, 28, 20, 0.15);
+        }
+
+        .brand-name {
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -0.6px;
+            color: var(--emerald-dark);
+        }
+
+        .brand-name-accent {
             color: var(--gold-accent);
         }
 
-        .btn-exit {
+        .nav-center-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            background: rgba(20, 53, 40, 0.06);
+            border: 1px solid rgba(20, 53, 40, 0.12);
+            border-radius: 9999px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--emerald-mid);
+            letter-spacing: 0.04em;
+        }
+
+        .badge-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--gold-accent);
+            box-shadow: 0 0 6px rgba(212, 175, 106, 0.7);
+        }
+
+        .btn-top-exit {
+            font-family: inherit;
             font-size: 13.5px;
             font-weight: 600;
             color: var(--text-muted);
             text-decoration: none;
-            padding: 8px 18px;
+            padding: 8px 20px;
             border-radius: 9999px;
             border: 1px solid var(--border-light);
             background: #FFFFFF;
-            transition: all 0.2s ease;
+            cursor: pointer;
+            outline: none;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        .btn-exit:hover {
+        .btn-top-exit:hover {
             color: var(--emerald-dark);
             border-color: var(--gold-accent);
+            box-shadow: 0 4px 12px rgba(20, 53, 40, 0.08);
         }
 
-        .service-stage {
+        /* ── Stage Wrapper (Middle Section - Perfectly Fits Viewport Height Without Scrolling) ── */
+        .stage-viewport {
             flex: 1;
+            height: calc(100vh - 72px);
+            max-height: calc(100vh - 72px);
+            padding: 0 32px;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 60px 24px 120px 24px;
-            max-width: 1080px;
             width: 100%;
-            margin: 0 auto;
+            box-sizing: border-box;
+            overflow: hidden;
+            position: relative;
         }
 
-        .service-card-hero {
-            background: #FFFFFF;
-            border-radius: 28px;
-            border: 1px solid var(--border-light);
-            box-shadow: 0 20px 50px rgba(20, 53, 40, 0.06);
-            padding: 56px 48px;
+        /* ══════════════════════════════════════════════
+           STAGE 1: CATEGORY SELECTION (Grid View)
+        ══════════════════════════════════════════════ */
+        .stage-category-select {
             width: 100%;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 48px;
-            align-items: center;
-        }
-
-        .tag-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 6px 14px;
-            background: rgba(20, 53, 40, 0.1);
-            color: var(--emerald-mid);
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
-            border-radius: 9999px;
-            margin-bottom: 18px;
-        }
-
-        .hero-title {
-            font-family: 'Playfair Display', Georgia, serif;
-            font-size: 38px;
-            line-height: 1.18;
-            font-weight: 600;
-            color: var(--emerald-dark);
-            margin-bottom: 16px;
-        }
-
-        .hero-subtitle {
-            font-size: 15.5px;
-            line-height: 1.6;
-            color: var(--text-muted);
-            margin-bottom: 28px;
-        }
-
-        .perks-list {
-            list-style: none;
+            max-width: 1040px;
+            margin: auto 0;
             display: flex;
             flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 0;
+            transition: opacity 0.38s cubic-bezier(0.16, 1, 0.3, 1), transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+            transform: translateX(0);
+            opacity: 1;
+            position: relative;
+        }
+
+        .stage-category-select.stage-hidden {
+            opacity: 0;
+            transform: translateX(-40px);
+            pointer-events: none;
+            position: absolute;
+            visibility: hidden;
+        }
+
+        .service-heading {
+            font-size: 30px;
+            font-weight: 700;
+            color: var(--text-dark);
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto 16px auto;
+        }
+
+        .services-cards-grid-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .services-row-5, .services-row-4 {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+        .service-card-item {
+            width: 148px;
+            height: 136px;
+            background: #FFFFFF;
+            border: 1px solid var(--border-card);
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 8px 8px 8px;
+            cursor: pointer;
+            transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+            user-select: none;
+            position: relative;
+        }
+
+        .service-card-item:hover {
+            border-color: var(--card-hover-border);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .service-card-item:hover .service-icon-img {
+            transform: scale(1.06);
+        }
+
+        .service-card-item.selected {
+            border-color: var(--text-dark);
+            box-shadow: 0 0 0 2px var(--text-dark);
+            background: #FFFFFF;
+        }
+
+        .service-icon-box {
+            width: 88px;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 4px;
+        }
+
+        .service-icon-img {
+            max-width: 84px;
+            max-height: 64px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            pointer-events: none;
+            image-rendering: -webkit-optimize-contrast;
+            filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.08));
+            transition: transform 0.22s ease;
+        }
+
+        .service-title-text {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-dark);
+            text-align: center;
+            line-height: 1.25;
+            letter-spacing: -0.2px;
+        }
+
+        /* ══════════════════════════════════════════════
+           STAGE 2 & 3: LOCATION & "CREATE YOUR LISTING"
+           (Left: Dynamic Pane | Right: Docked Floating Card)
+        ══════════════════════════════════════════════ */
+        .stage-split-layout {
+            width: 100%;
+            max-width: 960px;
+            margin: auto 0;
+            display: grid;
+            grid-template-columns: 1.15fr 320px;
+            gap: 70px;
+            align-items: center;
+            opacity: 0;
+            transform: translateX(40px);
+            pointer-events: none;
+            position: absolute;
+            visibility: hidden;
+            transition: opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1), transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .stage-split-layout.stage-active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: auto;
+            position: relative;
+            visibility: visible;
+        }
+
+        .split-left-pane {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            min-height: 220px;
+        }
+
+        /* ── Step 2 Left Content: Where will you offer your service? ── */
+        .step-2-left-content {
+            transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .step-2-left-content.content-hidden {
+            opacity: 0;
+            transform: translateY(-12px);
+            pointer-events: none;
+            position: absolute;
+            visibility: hidden;
+        }
+
+        .location-heading-title {
+            font-size: 38px;
+            font-weight: 700;
+            color: var(--text-dark);
+            letter-spacing: -0.7px;
+            line-height: 1.15;
+            margin-bottom: 32px;
+            max-width: 440px;
+        }
+
+        /* "Enter a city" Trigger Input Box (Airbnb Exact Style) */
+        .city-trigger-container {
+            width: 100%;
+            max-width: 420px;
+            border: 1px solid #B0B0B0;
+            border-radius: 12px;
+            padding: 18px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #FFFFFF;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            user-select: none;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+        }
+
+        .city-trigger-container:hover {
+            border-color: var(--text-dark);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+        }
+
+        .city-trigger-left {
+            display: flex;
+            align-items: center;
             gap: 14px;
         }
 
-        .perks-list li {
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            font-size: 14.5px;
-            color: #2D3732;
-        }
-
-        .perk-icon {
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            background: #E8F0EA;
-            color: var(--emerald-mid);
+        .city-pin-icon {
+            color: var(--text-muted);
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            margin-top: 1px;
         }
 
-        .interactive-preview-box {
-            background: #FAF7F0;
-            border: 1.5px dashed var(--border-light);
-            border-radius: 20px;
-            padding: 36px 30px;
-            text-align: center;
+        .city-trigger-text {
+            font-size: 15px;
+            font-weight: 500;
+            color: #717171;
+            letter-spacing: -0.15px;
+        }
+
+        .city-trigger-text.has-value {
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        .city-change-badge {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+            text-decoration: underline;
+            display: none;
+        }
+
+        /* ── Step 3 Left Content: Create your listing (media_1795466268894_78ecedf2.png) ── */
+        .step-3-left-content {
+            opacity: 0;
+            transform: translateY(16px);
+            pointer-events: none;
+            position: absolute;
+            visibility: hidden;
+            transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .step-3-left-content.content-active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+            position: relative;
+            visibility: visible;
+        }
+
+        .create-listing-heading {
+            font-size: 44px;
+            font-weight: 700;
+            color: var(--text-dark);
+            letter-spacing: -1px;
+            line-height: 1.15;
+            margin-bottom: 18px;
+            max-width: 440px;
+        }
+
+        .create-listing-subtext {
+            font-size: 16px;
+            line-height: 1.5;
+            color: #222222;
+            max-width: 420px;
+        }
+
+        /* ── Right Docked 3D Preview Card (Exact Airbnb Layout from media_1795524159773_1d6d6138.png) ── */
+        .docked-card-wrapper {
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
         }
 
-        .footer-action-bar {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
+        .docked-service-card {
+            width: 250px;
+            height: 290px;
             background: #FFFFFF;
-            border-top: 1px solid var(--border-light);
-            padding: 16px 40px;
+            border-radius: 20px;
+            border: 1px solid #EBEBEB;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.02);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 26px 20px;
+            text-align: center;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+        }
+
+        /* Step 3 Playful Tilted Card (media_1795466268894_78ecedf2.png) */
+        .docked-service-card.tilted-step3 {
+            transform: rotate(5deg) scale(1.05);
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.03);
+        }
+
+        .docked-service-card.tilted-step3:hover {
+            transform: rotate(3deg) scale(1.07);
+        }
+
+        .docked-card-icon-box {
+            width: 140px;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .docked-card-icon-img {
+            max-width: 130px;
+            max-height: 110px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            image-rendering: -webkit-optimize-contrast;
+            filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.08));
+            transition: transform 0.25s ease;
+        }
+
+        .docked-service-card:hover .docked-card-icon-img {
+            transform: scale(1.06);
+        }
+
+        .docked-card-title {
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--text-dark);
+            letter-spacing: -0.2px;
+        }
+
+        /* Floating Bottom Right Next Button (Matching Airbnb exact position in media_1795524159773_1d6d6138.png) */
+        .btn-floating-next {
+            position: fixed;
+            bottom: 28px;
+            right: 48px;
+            z-index: 100;
+            background: #F7F7F7;
+            color: #C4C4C4;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 32px;
+            font-size: 15.5px;
+            font-weight: 600;
+            cursor: not-allowed;
+            pointer-events: none;
+            transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .btn-floating-next.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .btn-floating-next.active {
+            background: #222222;
+            color: #FFFFFF;
+            cursor: pointer;
+            pointer-events: auto;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-floating-next.active:hover {
+            background: #000000;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+        }
+
+        .docked-card-city-tag {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        /* ══════════════════════════════════════════════
+           CITY SEARCH MODAL (Matching Screenshots 2 & 3)
+        ══════════════════════════════════════════════ */
+        .city-modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.22s ease;
+        }
+
+        .city-modal-overlay.open {
+            display: flex;
+            opacity: 1;
+        }
+
+        .city-modal-sheet {
+            background: #FFFFFF;
+            width: 90%;
+            max-width: 480px;
+            border-radius: 24px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            max-height: 85vh;
+            animation: modalPopIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes modalPopIn {
+            from {
+                transform: scale(0.92) translateY(16px);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .city-modal-header {
+            padding: 18px 24px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            z-index: 40;
+            position: relative;
         }
 
-        .btn-back-link {
-            font-size: 14.5px;
-            font-weight: 600;
+        .city-modal-title {
+            font-size: 16px;
+            font-weight: 700;
             color: var(--text-dark);
-            text-decoration: underline;
+            width: 100%;
+            text-align: center;
+            letter-spacing: -0.2px;
         }
 
-        .btn-primary-emerald {
-            background: var(--emerald-mid);
-            color: #FAF7F0;
-            font-size: 15px;
-            font-weight: 600;
-            padding: 14px 34px;
-            border-radius: 10px;
+        .btn-modal-close {
+            position: absolute;
+            right: 20px;
+            background: none;
             border: none;
             cursor: pointer;
-            transition: all 0.2s ease;
-            text-decoration: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-dark);
+            transition: background 0.2s;
+        }
+
+        .btn-modal-close:hover {
+            background: #F2F2F2;
+        }
+
+        .city-modal-body {
+            padding: 12px 24px 28px 24px;
+            overflow-y: auto;
+        }
+
+        /* Search Box */
+        .city-search-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            border: 1px solid var(--border-card);
+            border-radius: 14px;
+            background: #FFFFFF;
+            margin-bottom: 20px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .city-search-box:focus-within {
+            border-color: var(--text-dark);
+            box-shadow: 0 0 0 1px var(--text-dark);
+        }
+
+        .city-search-input {
+            width: 100%;
+            border: none;
+            outline: none;
+            font-size: 15px;
+            font-family: inherit;
+            color: var(--text-dark);
+        }
+
+        .city-search-input::placeholder {
+            color: #717171;
+        }
+
+        /* "Use my current location" Item */
+        .use-live-location-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.18s ease;
+            margin-bottom: 8px;
+        }
+
+        .use-live-location-row:hover {
+            background: #F7F7F7;
+        }
+
+        .live-loc-arrow-box {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #F2F2F2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-dark);
+            flex-shrink: 0;
+            transition: transform 0.2s ease;
+        }
+
+        .use-live-location-row:hover .live-loc-arrow-box {
+            transform: scale(1.08);
+            background: #EBEBEB;
+        }
+
+        .live-loc-label {
+            font-size: 14.5px;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        /* Suggestions List */
+        .city-suggestions-group {
+            margin-top: 6px;
+            border-top: 1px solid var(--border-light);
+            padding-top: 12px;
+        }
+
+        .city-item-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .city-item-row:hover {
+            background: #F7F7F7;
+        }
+
+        .city-item-pin {
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .city-item-name {
+            font-size: 14.5px;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ── Inline Action Buttons (Seamlessly Placed in Content) ── */
+        .btn-inline-next {
+            background: var(--black-btn);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 8px; /* Airbnb exact 8px radius */
+            padding: 13px 34px;
+            font-size: 15.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            justify-content: center;
+            min-width: 140px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
         }
 
-        .btn-primary-emerald:hover {
-            background: var(--emerald-dark);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 14px rgba(20, 53, 40, 0.25);
+        .btn-inline-next:hover {
+            transform: translateY(-2px);
+            background: #000000;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
         }
 
-        @media (max-width: 860px) {
-            .service-card-hero {
+        @media (max-width: 960px) {
+            .experience-header {
+                padding: 0 24px;
+            }
+            .stage-split-layout {
                 grid-template-columns: 1fr;
-                padding: 32px 24px;
-                gap: 32px;
+                gap: 40px;
+                text-align: center;
+            }
+            .location-heading-title, .create-listing-heading {
+                margin: 0 auto 28px auto;
+                font-size: 32px;
+            }
+            .create-listing-subtext {
+                margin: 0 auto;
+            }
+            .city-trigger-container {
+                margin: 0 auto;
+            }
+            .docked-card-wrapper {
+                margin-top: 10px;
             }
         }
     </style>
 </head>
 <body>
-    <header class="wizard-header">
-        <a href="/" class="brand-logo-link">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
-                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                <polyline points="9 22 9 12 15 12 15 22"></polyline>
-            </svg>
-            Stay<span>Nest</span>
-        </a>
-        <a href="/host" class="btn-exit">Exit to Dashboard</a>
+
+    <!-- ── 1. StayNest Signature Experience Host Navbar ── -->
+    <header class="experience-header">
+        <div style="display: flex; align-items: center; gap: 14px;">
+            <button type="button" id="top-back-btn" onclick="handleBottomBack()" style="display: none; background: #FFFFFF; border: 1px solid var(--border-light); border-radius: 50%; width: 36px; height: 36px; cursor: pointer; align-items: center; justify-content: center; transition: all 0.2s;" title="Go back">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+            </button>
+            <a href="/host/listings" class="brand-link" aria-label="StayNest Home">
+                <svg class="brand-logo-icon" width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="34" height="34" rx="10" fill="#0B1C14"/>
+                    <path d="M17 7L8 14.5V25C8 25.5523 8.44772 26 9 26H14V19H20V26H25C25.5523 26 26 25.5523 26 25V14.5L17 7Z" fill="#FAF7F0"/>
+                    <circle cx="17" cy="14" r="2.2" fill="#D4AF6A"/>
+                </svg>
+                <span class="brand-name">Stay<span class="brand-name-accent">Nest</span></span>
+            </a>
+        </div>
+
+        <div class="nav-center-badge">
+            <span class="badge-dot"></span>
+            <span>Service Studio</span>
+        </div>
+
+        <button type="button" class="btn-top-exit" id="btn-top-action" onclick="handleTopExitClick()">Save and exit</button>
     </header>
 
-    <main class="service-stage">
-        <div class="service-card-hero">
-            <div>
-                <span class="tag-badge">StayNest Concierge Services</span>
-                <h1 class="hero-title">Provide personalised services like photography and massage</h1>
-                <p class="hero-subtitle">
-                    Offer specialized concierge, wellness therapies, private photography sessions, chauffeur transfers, or gourmet dining for guests staying across luxury StayNest properties.
-                </p>
 
-                <ul class="perks-list">
-                    <li>
-                        <span class="perk-icon">✓</span>
-                        <span><strong>Direct Booking Requests:</strong> Receive seamless reservation inquiries tied directly to guest itineraries.</span>
-                    </li>
-                    <li>
-                        <span class="perk-icon">✓</span>
-                        <span><strong>Service Radius Control:</strong> Set your custom city boundaries, availability hours, and equipment needs.</span>
-                    </li>
-                    <li>
-                        <span class="perk-icon">✓</span>
-                        <span><strong>Secure Payouts:</strong> Automated settlement through StayNest escrow system directly into your bank account.</span>
-                    </li>
-                </ul>
+    <!-- ── 2. Dynamic Main Viewport ── -->
+    <main class="stage-viewport">
+        <form id="service-form" action="/host/add-service" method="POST" style="width: 100%; display: flex; justify-content: center;">
+            <input type="hidden" name="category" id="selected-category-input" value="<%= (typeof draftService !== 'undefined' && draftService && draftService.category) ? draftService.category : '' %>">
+            <input type="hidden" name="city" id="selected-city-input" value="<%= (typeof draftService !== 'undefined' && draftService && draftService.location && draftService.location.city) ? draftService.location.city : '' %>">
+
+            <!-- ── STAGE 1: CATEGORY SELECTION (Grid View) ── -->
+            <section class="stage-category-select" id="stage-category">
+                <h1 class="service-heading">What service will you provide?</h1>
+
+                <div class="services-cards-grid-wrap">
+                    <!-- Row 1: 5 Categories -->
+                    <div class="services-row-5">
+                        <!-- 1. Catering -->
+                        <div class="service-card-item" onclick="selectService('Catering', '/images/services/catering.png?v=9', this)">
+                            <div class="service-icon-box">
+                                <img src="/images/services/catering.png?v=9" alt="Catering" class="service-icon-img">
+                            </div>
+                            <span class="service-title-text">Catering</span>
+                        </div>
+
+                        <!-- 2. Chef -->
+                        <div class="service-card-item" onclick="selectService('Chef', '/images/services/chef.png?v=9', this)">
+                            <div class="service-icon-box">
+                                <img src="/images/services/chef.png?v=9" alt="Chef" class="service-icon-img">
+                            </div>
+                            <span class="service-title-text">Chef</span>
+                        </div>
+
+                        <!-- 3. Hairstyling -->
+                        <div class="service-card-item" onclick="selectService('Hairstyling', '/images/services/hairstyling.png?v=9', this)">
+                            <div class="service-icon-box">
+                                <img src="/images/services/hairstyling.png?v=9" alt="Hairstyling" class="service-icon-img">
+                            </div>
+                            <span class="service-title-text">Hairstyling</span>
+                        </div>
+
+                        <!-- 4. Make-up -->
+                        <div class="service-card-item" onclick="selectService('Make-up', '/images/services/makeup.png?v=9', this)">
+                            <div class="service-icon-box">
+                                <img src="/images/services/makeup.png?v=9" alt="Make-up" class="service-icon-img">
+                            </div>
+                            <span class="service-title-text">Make-up</span>
+                        </div>
+
+                        <!-- 5. Massage -->
+                        <div class="service-card-item" onclick="selectService('Massage', '/images/services/massage.png?v=9', this)">
+                            <div class="service-icon-box">
+                                <img src="/images/services/massage.png?v=9" alt="Massage" class="service-icon-img">
+                            </div>
+                            <span class="service-title-text">Massage</span>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: 4 Categories -->
+                    <div class="services-row-4">
+                        <!-- 6. Personal training -->
+                        <div class="service-card-item" onclick="selectService('Personal training', '/images/services/personal_training.png?v=9', this)">
+                            <div class="service-icon-box">
+                                <img src="/images/services/personal_training.png?v=9" alt="Personal training" class="service-icon-img">
+                            </div>
+                            <span class="service-title-text">Personal training</span>
+                        </div>
+
+                        <!-- 7. Photography -->
+                        <div class="service-card-item" onclick="selectService('Photography', '/images/services/photography.png?v=9', this)">
+                            <div class="service-icon-box">
+                                <img src="/images/services/photography.png?v=9" alt="Photography" class="service-icon-img">
+                            </div>
+                            <span class="service-title-text">Photography</span>
+                        </div>
+
+                        <!-- 8. Prepared meals -->
+                        <div class="service-card-item" onclick="selectService('Prepared meals', '/images/services/prepared_meals.png?v=9', this)">
+                            <div class="service-icon-box">
+                                <img src="/images/services/prepared_meals.png?v=9" alt="Prepared meals" class="service-icon-img">
+                            </div>
+                            <span class="service-title-text">Prepared meals</span>
+                        </div>
+
+                        <!-- 9. Spa treatments -->
+                        <div class="service-card-item" onclick="selectService('Spa treatments', '/images/services/spa_treatments.png?v=9', this)">
+                            <div class="service-icon-box">
+                                <img src="/images/services/spa_treatments.png?v=9" alt="Spa treatments" class="service-icon-img">
+                            </div>
+                            <span class="service-title-text">Spa treatments</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ── STAGE 2 & 3: LOCATION & CREATE LISTING SPLIT VIEW ── -->
+            <section class="stage-split-layout" id="stage-split-view">
+                <!-- Left Pane: Switches between Step 2 and Step 3 smoothly -->
+                <div class="split-left-pane">
+                    
+                    <!-- Step 2 Left Content: Location (media_1795465615405_12a03d2e.png) -->
+                    <div class="step-2-left-content" id="step-2-content">
+                        <h2 class="location-heading-title">Where will you offer your service?</h2>
+
+                        <div class="city-trigger-container" id="city-trigger-box" onclick="openCityModal()">
+                            <div class="city-trigger-left">
+                                <span class="city-pin-icon">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                        <circle cx="12" cy="10" r="3"></circle>
+                                    </svg>
+                                </span>
+                                <span class="city-trigger-text" id="city-trigger-display-text">Enter a city</span>
+                            </div>
+                            <span class="city-change-badge" id="city-change-btn">Change</span>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 Left Content: Create your listing (media_1795466268894_78ecedf2.png) -->
+                    <div class="step-3-left-content" id="step-3-content">
+                        <h1 class="create-listing-heading">Create your listing</h1>
+                        <p class="create-listing-subtext">
+                            Tell us about yourself and the service you offer. We’ll review your listing to confirm it meets our requirements.
+                        </p>
+                        <!-- Step 3 Inline "Get started" Button matching Airbnb exact layout -->
+                        <div style="margin-top: 28px;">
+                            <button type="button" class="btn-inline-next" id="btn-step3-submit" onclick="submitService()">Get started</button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Right Pane: Docked Floating 3D Preview Card (Tilts playfully in Step 3!) -->
+                <div class="docked-card-wrapper">
+                    <div class="docked-service-card" id="docked-preview-card">
+                        <div class="docked-card-icon-box">
+                            <img src="/images/services/prepared_meals.png?v=9" alt="Selected Service" class="docked-card-icon-img" id="docked-card-img">
+                        </div>
+                        <div class="docked-card-title" id="docked-card-title">Prepared meals</div>
+                        <div class="docked-card-city-tag" id="docked-card-city" style="display: none;"></div>
+                    </div>
+                </div>
+            </section>
+        </form>
+    </main>
+
+    <!-- ── Floating Bottom Right Next Button (Airbnb Exact Position from media_1795524159773_1d6d6138.png) ── -->
+    <button type="button" class="btn-floating-next" id="btn-floating-next" onclick="handleFloatingNext()">Next</button>
+
+
+    <!-- ── 4. City Search Modal (Matching Screenshots 2 & 3) ── -->
+    <div class="city-modal-overlay" id="city-modal-overlay" onclick="handleModalBackdropClick(event)">
+        <div class="city-modal-sheet" id="city-modal-sheet">
+            <!-- Modal Header -->
+            <div class="city-modal-header">
+                <h3 class="city-modal-title">Enter a city</h3>
+                <button type="button" class="btn-modal-close" onclick="closeCityModal()" aria-label="Close modal">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
             </div>
 
-            <div class="interactive-preview-box">
-                <!-- 3D Service Bell Graphic -->
-                <svg width="96" height="80" viewBox="0 0 92 76" fill="none" style="margin-bottom: 20px;">
-                    <ellipse cx="46" cy="72" rx="36" ry="4" fill="rgba(0,0,0,0.1)"/>
-                    <g filter="drop-shadow(0 4px 8px rgba(0,0,0,0.12))">
-                        <ellipse cx="46" cy="67" rx="38" ry="6.5" fill="#1E2229"/>
-                        <ellipse cx="46" cy="61" rx="36" ry="5.5" fill="#64748B"/>
-                        <path d="M18 58 C18 42 28 26 46 26 C64 26 74 42 74 58 C68 59 58 59.5 46 59.5 C34 59.5 24 59 18 58 Z" fill="#CBD5E1"/>
-                        <path d="M16 57 C22 55.5 33 55 46 55 C59 55 70 55.5 76 57 C77 58.5 76 60 72 61 C62 62.2 52 62.6 46 62.6 C40 62.6 30 62.2 20 61 C16 60 15 58.5 16 57 Z" fill="#94A3B8"/>
-                        <rect x="44.2" y="16" width="3.6" height="11" rx="1.2" fill="#CBD5E1"/>
-                        <ellipse cx="46" cy="16" rx="9" ry="3.8" fill="#CBD5E1"/>
-                    </g>
-                </svg>
-                <h3 style="font-size: 18px; font-weight: 700; color: #143528; margin-bottom: 6px;">Service Provider Studio</h3>
-                <p style="font-size: 13.5px; color: #6B7770; max-width: 260px; margin-bottom: 20px;">
-                    Configure your service catalog, hourly or flat rates, and instant-book preferences.
-                </p>
-                <div style="background: #FFFFFF; border-radius: 12px; padding: 12px 18px; border: 1px solid var(--border-light); font-size: 13px; color: var(--emerald-mid); font-weight: 600;">
-                    ✦ Draft Mode Active
+            <!-- Modal Body -->
+            <div class="city-modal-body">
+                <!-- Search Box -->
+                <div class="city-search-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#717171" stroke-width="2.3">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="city-search-input" class="city-search-input" placeholder="Search for cities" autocomplete="off" oninput="filterCities(this.value)">
+                </div>
+
+                <!-- "Use my current location" option (Screenshot 3) -->
+                <div class="use-live-location-row" onclick="detectCurrentLocation()">
+                    <div class="live-loc-arrow-box">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+                        </svg>
+                    </div>
+                    <span class="live-loc-label" id="live-loc-status">Use my current location</span>
+                </div>
+
+                <!-- Suggestions List -->
+                <div class="city-suggestions-group" id="city-suggestions-list">
+                    <!-- Populated dynamically -->
                 </div>
             </div>
         </div>
-    </main>
+    </div>
 
-    <footer class="footer-action-bar">
-        <a href="/host/add-home" class="btn-back-link">← Back to Home Listing</a>
-        <button type="button" class="btn-primary-emerald" onclick="alert('Service listing wizard will be customized as per your requirement!')">
-            Continue Setting Up ➔
-        </button>
-    </footer>
+
+    <script>
+        let currentStep = 1;
+        let selectedCategory = "<%= (typeof draftService !== 'undefined' && draftService && draftService.category) ? draftService.category : '' %>";
+        let selectedCategoryIcon = "/images/services/massage.png?v=9";
+        let selectedCity = "<%= (typeof draftService !== 'undefined' && draftService && draftService.location && draftService.location.city) ? draftService.location.city : '' %>";
+
+        const defaultCities = [
+            { city: "Mumbai", state: "Maharashtra", country: "India" },
+            { city: "New Delhi", state: "Delhi", country: "India" },
+            { city: "Bengaluru", state: "Karnataka", country: "India" },
+            { city: "Goa", state: "Goa", country: "India" },
+            { city: "Jaipur", state: "Rajasthan", country: "India" },
+            { city: "Phagwara", state: "Punjab", country: "India" },
+            { city: "Pune", state: "Maharashtra", country: "India" },
+            { city: "Hyderabad", state: "Telangana", country: "India" },
+            { city: "Kolkata", state: "West Bengal", country: "India" },
+            { city: "Chennai", state: "Tamil Nadu", country: "India" },
+            { city: "Chandigarh", state: "Punjab", country: "India" },
+            { city: "Udaipur", state: "Rajasthan", country: "India" }
+        ];
+
+        // Service Select
+        function selectService(category, iconUrl, el) {
+            selectedCategory = category;
+            selectedCategoryIcon = iconUrl;
+            document.getElementById('selected-category-input').value = category;
+
+            document.querySelectorAll('.service-card-item').forEach(c => c.classList.remove('selected'));
+            if (el) el.classList.add('selected');
+
+            // Update docked preview card content
+            document.getElementById('docked-card-img').src = iconUrl;
+            document.getElementById('docked-card-title').innerText = category;
+
+            // Smoothly auto-advance to Step 2 with transition
+            setTimeout(() => {
+                transitionToStep2();
+            }, 220);
+        }
+
+        // Top Right Exit / Back Button Handler
+        function handleTopExitClick() {
+            if (currentStep === 3) {
+                transitionToStep2();
+            } else if (currentStep === 2) {
+                transitionToStep1();
+            } else {
+                window.location.href = '/host/listings';
+            }
+        }
+
+        // Handle Back Click
+        function handleBottomBack() {
+            handleTopExitClick();
+        }
+
+        // Floating Next Click (Airbnb Exact Flow)
+        function handleFloatingNext() {
+            if (currentStep === 2) {
+                if (!selectedCity) return;
+                transitionToStep3();
+            } else if (currentStep === 3) {
+                submitService();
+            }
+        }
+
+        // Smooth Transition to Step 2 (Location - media_1795524159773_1d6d6138.png)
+        function transitionToStep2() {
+            currentStep = 2;
+
+            const stage1 = document.getElementById('stage-category');
+            const splitView = document.getElementById('stage-split-view');
+            const step2Content = document.getElementById('step-2-content');
+            const step3Content = document.getElementById('step-3-content');
+            const dockedCard = document.getElementById('docked-preview-card');
+            const topBackBtn = document.getElementById('top-back-btn');
+            const topActionBtn = document.getElementById('btn-top-action');
+            const floatNext = document.getElementById('btn-floating-next');
+
+            // Ensure left pane shows Step 2 content
+            step2Content.classList.remove('content-hidden');
+            step3Content.classList.remove('content-active');
+
+            // Untilt right card if returning from Step 3
+            dockedCard.classList.remove('tilted-step3');
+
+            // Hide Stage 1, Show Split View
+            stage1.classList.add('stage-hidden');
+            setTimeout(() => {
+                splitView.classList.add('stage-active');
+            }, 100);
+
+            // Update Top Navbar action to "Back" as seen in Airbnb
+            if (topActionBtn) topActionBtn.innerText = 'Back';
+            if (topBackBtn) topBackBtn.style.display = 'inline-flex';
+
+            // Show floating Next button at bottom right
+            if (floatNext) {
+                floatNext.style.display = 'inline-flex';
+                floatNext.classList.add('visible');
+                floatNext.innerText = 'Next';
+                if (selectedCity) {
+                    floatNext.classList.add('active');
+                } else {
+                    floatNext.classList.remove('active');
+                }
+            }
+        }
+
+        // Smooth Transition to Step 3: Create your listing (media_1795466268894_78ecedf2.png)
+        function transitionToStep3() {
+            currentStep = 3;
+
+            const step2Content = document.getElementById('step-2-content');
+            const step3Content = document.getElementById('step-3-content');
+            const dockedCard = document.getElementById('docked-preview-card');
+            const topBackBtn = document.getElementById('top-back-btn');
+            const topActionBtn = document.getElementById('btn-top-action');
+            const floatNext = document.getElementById('btn-floating-next');
+
+            // Smoothly slide out Step 2 left content
+            step2Content.classList.add('content-hidden');
+
+            // Smoothly slide in Step 3 left content ("Create your listing")
+            setTimeout(() => {
+                step3Content.classList.add('content-active');
+            }, 160);
+
+            // Tilt the right docked card playfully clockwise by 5deg!
+            dockedCard.classList.add('tilted-step3');
+
+            // Keep "Back" on top navbar
+            if (topActionBtn) topActionBtn.innerText = 'Back';
+            if (topBackBtn) topBackBtn.style.display = 'inline-flex';
+
+            // Hide bottom floating button in Step 3 — Airbnb uses the prominent inline "Get started" button directly in content!
+            if (floatNext) {
+                floatNext.classList.remove('visible', 'active');
+                floatNext.style.display = 'none';
+            }
+        }
+
+        // Smooth Transition back to Step 1 (Cards Grid)
+        function transitionToStep1() {
+            currentStep = 1;
+
+            const stage1 = document.getElementById('stage-category');
+            const splitView = document.getElementById('stage-split-view');
+            const topBackBtn = document.getElementById('top-back-btn');
+            const topActionBtn = document.getElementById('btn-top-action');
+            const floatNext = document.getElementById('btn-floating-next');
+
+            splitView.classList.remove('stage-active');
+
+            setTimeout(() => {
+                stage1.classList.remove('stage-hidden');
+            }, 120);
+
+            // Revert Top Action button to "Save and exit"
+            if (topActionBtn) topActionBtn.innerText = 'Save and exit';
+            if (topBackBtn) topBackBtn.style.display = 'none';
+
+            // Hide floating Next button on Step 1
+            if (floatNext) {
+                floatNext.classList.remove('visible', 'active');
+                floatNext.style.display = 'none';
+            }
+        }
+
+        // City Modal Functions
+        function openCityModal() {
+            renderCitySuggestions(defaultCities);
+            const overlay = document.getElementById('city-modal-overlay');
+            overlay.classList.add('open');
+            setTimeout(() => {
+                document.getElementById('city-search-input').focus();
+            }, 100);
+        }
+
+        function closeCityModal() {
+            document.getElementById('city-modal-overlay').classList.remove('open');
+            document.getElementById('city-search-input').value = '';
+        }
+
+        function handleModalBackdropClick(e) {
+            if (e.target.id === 'city-modal-overlay') {
+                closeCityModal();
+            }
+        }
+
+        function renderCitySuggestions(cities) {
+            const list = document.getElementById('city-suggestions-list');
+            list.innerHTML = '';
+
+            if (cities.length === 0) {
+                list.innerHTML = `<div style="padding: 16px; text-align: center; color: #717171; font-size: 14px;">No cities found</div>`;
+                return;
+            }
+
+            cities.forEach(c => {
+                const item = document.createElement('div');
+                item.className = 'city-item-row';
+                item.onclick = () => chooseCity(c.city, c.state);
+                item.innerHTML = `
+                    <span class="city-item-pin">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                            <circle cx="12" cy="10" r="3"></circle>
+                        </svg>
+                    </span>
+                    <span class="city-item-name">${c.city}, ${c.state}</span>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function filterCities(query) {
+            const q = query.trim().toLowerCase();
+            if (!q) {
+                renderCitySuggestions(defaultCities);
+                return;
+            }
+            const filtered = defaultCities.filter(c => 
+                c.city.toLowerCase().includes(q) || c.state.toLowerCase().includes(q)
+            );
+            renderCitySuggestions(filtered);
+        }
+
+        function chooseCity(city, state) {
+            selectedCity = city;
+            document.getElementById('selected-city-input').value = city;
+
+            // Update Trigger Container
+            const displayText = document.getElementById('city-trigger-display-text');
+            displayText.innerText = state ? `${city}, ${state}` : city;
+            displayText.classList.add('has-value');
+
+            document.getElementById('city-change-btn').style.display = 'inline-block';
+
+            // Update docked preview card tag
+            const cityTag = document.getElementById('docked-card-city');
+            if (cityTag) {
+                cityTag.innerText = city;
+                cityTag.style.display = 'block';
+            }
+
+            // Activate floating Next button
+            const floatNext = document.getElementById('btn-floating-next');
+            if (floatNext) {
+                floatNext.classList.add('visible', 'active');
+            }
+
+            closeCityModal();
+        }
+
+        // Live Geolocation detection
+        async function detectCurrentLocation() {
+            const statusEl = document.getElementById('live-loc-status');
+            if (statusEl) statusEl.innerText = 'Detecting current location...';
+
+            const finishWith = (city, state) => {
+                if (statusEl) statusEl.innerText = 'Use my current location';
+                chooseCity(city, state);
+            };
+
+            if ("geolocation" in navigator) {
+                navigator.geolocation.getCurrentPosition(
+                    async (position) => {
+                        try {
+                            const lat = position.coords.latitude;
+                            const lon = position.coords.longitude;
+                            const controller = new AbortController();
+                            const timer = setTimeout(() => controller.abort(), 3500);
+                            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`, {
+                                signal: controller.signal,
+                            });
+                            clearTimeout(timer);
+                            const data = await res.json();
+                            const addr = data?.address || {};
+                            const city = addr.city || addr.town || addr.village || addr.state_district || "Phagwara";
+                            const state = addr.state || "Punjab";
+                            finishWith(city, state);
+                        } catch (e) {
+                            finishWith("Phagwara", "Punjab");
+                        }
+                    },
+                    () => {
+                        finishWith("Phagwara", "Punjab");
+                    },
+                    { timeout: 4500 }
+                );
+            } else {
+                finishWith("Phagwara", "Punjab");
+            }
+        }
+
+        // Submit Service Form
+        async function submitService() {
+            const submitBtn = document.getElementById('btn-step3-submit');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" style="animation: spin 0.75s linear infinite; margin-right: 8px;">
+                        <circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle>
+                        <path d="M12 2a10 10 0 0 1 10 10" stroke-opacity="1"></path>
+                    </svg>
+                    <span>Getting started...</span>
+                `;
+                submitBtn.style.opacity = '0.9';
+            }
+
+            const cat = selectedCategory || document.getElementById('selected-category-input').value || 'Massage';
+            const city = selectedCity || document.getElementById('selected-city-input').value || '';
+
+            document.getElementById('selected-category-input').value = cat;
+            document.getElementById('selected-city-input').value = city;
+
+            try {
+                const res = await fetch('/host/add-service', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ category: cat, city: city })
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.success && data.nextUrl) {
+                        window.location.href = data.nextUrl;
+                        return;
+                    }
+                }
+                document.getElementById('service-form').submit();
+            } catch (err) {
+                console.error('Submit error:', err);
+                document.getElementById('service-form').submit();
+            }
+        }
+
+        // Initialize state if category already selected from draft
+        window.addEventListener('DOMContentLoaded', () => {
+            if (selectedCategory) {
+                const matchedCard = Array.from(document.querySelectorAll('.service-card-item')).find(c => 
+                    c.querySelector('.service-title-text').innerText.trim() === selectedCategory
+                );
+                if (matchedCard) {
+                    matchedCard.classList.add('selected');
+                    const matchedImg = matchedCard.querySelector('.service-icon-img');
+                    if (matchedImg) {
+                        selectedCategoryIcon = matchedImg.getAttribute('src');
+                        document.getElementById('docked-card-img').src = selectedCategoryIcon;
+                    }
+                    document.getElementById('docked-card-title').innerText = selectedCategory;
+                }
+            }
+            if (selectedCity) {
+                chooseCity(selectedCity, '');
+            }
+        });
+    </script>
 </body>
 </html>

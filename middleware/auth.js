@@ -18,10 +18,21 @@ export const generateToken = (userId, res) => {
     return token;
 };
 
+function isJsonOrApiRequest(req) {
+    return Boolean(
+        req.originalUrl?.startsWith("/api/") ||
+        req.path?.startsWith("/api/") ||
+        req.originalUrl?.startsWith("/admin/api/") ||
+        req.path?.startsWith("/admin/api/") ||
+        req.xhr ||
+        req.headers["accept"]?.includes("application/json")
+    );
+}
+
 // Middleware: protect routes — user must be logged in
 export const protect = async (req, res, next) => {
     const token = req.cookies?.staynest_token;
-    const isApiRequest = req.originalUrl?.startsWith("/api/") || req.path?.startsWith("/api/");
+    const isApiRequest = isJsonOrApiRequest(req);
 
     if (!token) {
         if (isApiRequest) {
@@ -35,10 +46,10 @@ export const protect = async (req, res, next) => {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
         const user = await User.findById(decoded.id).select("-password");
 
-        if (!user) {
+        if (!user || user.isActive === false) {
             res.clearCookie("staynest_token");
             if (isApiRequest) {
-                return res.status(401).json({ success: false, message: "User account not found. Please log in again.", redirectUrl: "/auth/login" });
+                return res.status(401).json({ success: false, message: "User account unavailable. Please log in again.", redirectUrl: "/auth/login" });
             }
             const returnUrl = encodeURIComponent(req.originalUrl || "/");
             return res.redirect(`/auth/login?returnUrl=${returnUrl}`);
@@ -67,9 +78,11 @@ export const optionalAuth = async (req, res, next) => {
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
         const user = await User.findById(decoded.id).select("-password");
-        if (user) {
+        if (user && user.isActive !== false) {
             req.user = user;
             res.locals.user = user;
+        } else if (user && user.isActive === false) {
+            res.clearCookie("staynest_token");
         }
     } catch (err) {
         // Token invalid — just continue as guest
@@ -77,6 +90,41 @@ export const optionalAuth = async (req, res, next) => {
     }
 
     next();
+};
+
+// Strict Administrator authorization middleware (never auto-promotes, always verifies DB role)
+export const requireAdmin = async (req, res, next) => {
+    const isApiRequest = isJsonOrApiRequest(req);
+
+    if (!req.user) {
+        if (isApiRequest) {
+            return res.status(401).json({ success: false, message: "Administrator authentication required." });
+        }
+        return res.redirect(`/auth/login?returnUrl=${encodeURIComponent(req.originalUrl || "/admin")}`);
+    }
+
+    try {
+        const freshUser = await User.findById(req.user._id).select("role isActive isEmailVerified name email");
+        if (!freshUser || freshUser.isActive === false || freshUser.role !== "admin") {
+            if (isApiRequest) {
+                return res.status(403).json({ success: false, message: "Forbidden: Administrator privileges required." });
+            }
+            return res.status(403).render("01_404.ejs", {
+                message: "Access denied. Administrator privileges are required to view this resource.",
+            });
+        }
+
+        req.user.role = freshUser.role;
+        next();
+    } catch (err) {
+        console.error("Admin authorization error:", err);
+        if (isApiRequest) {
+            return res.status(500).json({ success: false, message: "Authorization verification failed." });
+        }
+        return res.status(500).render("01_404.ejs", {
+            message: "Unable to verify administrator privileges.",
+        });
+    }
 };
 
 // Middleware: restrict to specific roles (with auto-upgrade for host role)

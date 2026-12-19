@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Where do you provide your service? — Step 2 of 6 | StayNest Service Studio</title>
+    <meta name="description" content="Set your service area or meeting place for your service on StayNest." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --bg-canvas-dark: #0B1C14;
+            --bg-card: #FFFFFF;
+            --text-dark: #222222;
+            --text-muted: #717171;
+            --border-light: #DDDDDD;
+            --border-subtle: #CFC7B8;
+            --surface-hover: #F7F7F7;
+            --black-btn: #222222;
+            --brand-color: #222222;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-canvas-dark);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: var(--text-dark);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* ── Left Sidebar Navigation (6 Steps for Services) ── */
+        .sidebar-icon-bar {
+            width: 82px;
+            height: 100vh;
+            background-color: #121413;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 0 28px 0;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .sidebar-brand-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .sidebar-brand-logo:hover {
+            transform: scale(1.08);
+        }
+
+        .sidebar-steps-nav {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        /* Step 1: Host Avatar (Inactive in Step 2) */
+        .step-avatar-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: transform 0.2s ease;
+        }
+
+        .step-avatar-btn:hover {
+            transform: scale(1.06);
+        }
+
+        .avatar-circle-normal {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #E3F5EA;
+            color: #14532D;
+            font-size: 16px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+        }
+
+        /* Step Squircles */
+        .step-squircle-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            color: rgba(255, 255, 255, 0.38);
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .step-squircle-btn:hover {
+            color: #FFFFFF;
+            background: rgba(255, 255, 255, 0.16);
+            transform: scale(1.05);
+        }
+
+        /* Step 2: Location Squircle is ACTIVE (Matching media_1795535008489_bd8f6593.png) */
+        .step-squircle-btn.active {
+            background: #DFF1E6;
+            color: #121A16;
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        .step-avatar-btn::after,
+        .step-squircle-btn::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            left: 58px;
+            background: #143528;
+            color: #FAF7F0;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 6px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateX(-6px);
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            z-index: 50;
+        }
+
+        .step-avatar-btn:hover::after,
+        .step-squircle-btn:hover::after {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .sidebar-bottom-action {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .btn-sidebar-exit {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FAF7F0;
+            background: #222523;
+            border: none;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-sidebar-exit:hover {
+            background: #2E3330;
+            transform: scale(1.08);
+        }
+
+        /* ── Main Canvas (Floating White Stage) ── */
+        .main-stage-container {
+            flex: 1;
+            height: calc(100vh - 32px);
+            margin: 16px 16px 16px 0;
+            background: #FFFFFF;
+            border-radius: 32px;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px 44px 28px 44px;
+            position: relative;
+            overflow-y: auto;
+            animation: canvasEnter 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes canvasEnter {
+            from { opacity: 0; transform: scale(0.98) translateX(12px); }
+            to { opacity: 1; transform: scale(1) translateX(0); }
+        }
+
+        /* ── Canvas Header (Top bar) ── */
+        .canvas-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding-bottom: 8px;
+            position: sticky;
+            top: 0;
+            background: #FFFFFF;
+            z-index: 10;
+        }
+
+        .btn-header-back-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #222222;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-header-back-circle:hover {
+            border-color: #222222;
+            background: #F7F7F7;
+            transform: scale(1.05);
+        }
+
+        .header-center-info {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .step-name-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #222222;
+        }
+
+        .step-index-text {
+            font-size: 14.5px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .btn-save-exit {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #222222;
+            background: #FFFFFF;
+            border: 1px solid var(--border-subtle);
+            border-radius: 9999px;
+            padding: 8px 20px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-save-exit:hover {
+            border-color: #222222;
+            background: #F7F7F7;
+        }
+
+        /* ── Center Stage (media_1795534309543_08ad16ce.png) ── */
+        .canvas-center-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            max-width: 600px;
+            margin: auto;
+            width: 100%;
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .location-headline {
+            font-size: 34px;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #222222;
+            letter-spacing: -0.6px;
+            margin-bottom: 10px;
+        }
+
+        .location-subhead {
+            font-size: 15px;
+            color: var(--text-muted);
+            margin-bottom: 38px;
+        }
+
+        .cards-selection-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            width: 100%;
+        }
+
+        /* Actionable Card matching Airbnb */
+        .action-location-card {
+            background: #FFFFFF;
+            border: 1px solid #DDDDDD;
+            border-radius: 16px;
+            padding: 24px 28px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .action-location-card:hover {
+            border-color: #222222;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+            transform: translateY(-1px);
+        }
+
+        .action-location-card.is-active {
+            border: 2px solid #222222;
+            background: #FAFAFA;
+        }
+
+        .card-info-content {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .card-main-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: #222222;
+            letter-spacing: -0.2px;
+        }
+
+        .card-main-subtext {
+            font-size: 14.5px;
+            color: #717171;
+            font-weight: 400;
+        }
+
+        .card-checkmark-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #222222;
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+        }
+
+        /* ── Manage Location Modal (media_1795535008489_bd8f6593.png) ── */
+        .modal-manage-card {
+            background: #FFFFFF;
+            border-radius: 24px;
+            width: 440px;
+            max-width: 90vw;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.28);
+            padding: 24px 28px 28px 28px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transform: translateY(16px);
+            transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modal-overlay.open .modal-manage-card {
+            transform: translateY(0);
+        }
+
+        .manage-modal-header {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .manage-modal-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #222222;
+        }
+
+        .map-pin-badge-wrap {
+            width: 64px;
+            height: 64px;
+            border-radius: 18px;
+            background: #EDF7F0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04);
+        }
+
+        .map-grid-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.35;
+            background-image: 
+                linear-gradient(to right, #BFE3CD 1px, transparent 1px),
+                linear-gradient(to bottom, #BFE3CD 1px, transparent 1px);
+            background-size: 14px 14px;
+        }
+
+        .pin-icon-black {
+            position: relative;
+            z-index: 2;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #222222;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+        }
+
+        .pin-white-inner-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #FFFFFF;
+        }
+
+        .manage-addr-line1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #222222;
+            line-height: 1.3;
+            letter-spacing: -0.3px;
+            margin-bottom: 6px;
+            max-width: 90%;
+        }
+
+        .manage-addr-line2 {
+            font-size: 14.5px;
+            color: #717171;
+            font-weight: 400;
+            margin-bottom: 28px;
+            line-height: 1.4;
+            max-width: 90%;
+        }
+
+        .btn-manage-edit {
+            width: 100%;
+            height: 48px;
+            background: #333333;
+            color: #FFFFFF;
+            font-size: 15.5px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-manage-edit:hover {
+            background: #111111;
+        }
+
+        .btn-manage-remove {
+            background: transparent;
+            border: none;
+            color: #222222;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            cursor: pointer;
+            padding: 8px 16px;
+            transition: opacity 0.2s ease;
+        }
+
+        .btn-manage-remove:hover {
+            opacity: 0.7;
+        }
+
+        /* ── Sticky Bottom Canvas Footer ── */
+        .canvas-footer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            width: 100%;
+            padding-top: 16px;
+            position: sticky;
+            bottom: 0;
+            background: #FFFFFF;
+            z-index: 10;
+        }
+
+        .btn-canvas-next {
+            background: #222222;
+            color: #FFFFFF;
+            font-size: 15.5px;
+            font-weight: 600;
+            padding: 13px 40px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-canvas-next:hover:not(:disabled) {
+            background: #000000;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+        }
+
+        .btn-canvas-next:disabled {
+            background: #EBEBEB;
+            color: #B0B0B0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* ── Airbnb-style Modal Styles ── */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s ease;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background: #FFFFFF;
+            border-radius: 24px;
+            width: 540px;
+            max-width: 92vw;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+            padding: 28px 32px 32px 32px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            transform: translateY(16px);
+            transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modal-overlay.open .modal-card {
+            transform: translateY(0);
+        }
+
+        .modal-close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: transparent;
+            border: none;
+            color: #222222;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: background 0.15s ease;
+        }
+
+        .modal-close-btn:hover {
+            background: #F2F2F2;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #222222;
+            text-align: center;
+            margin-top: 10px;
+            margin-bottom: 8px;
+            letter-spacing: -0.4px;
+        }
+
+        .modal-subtitle {
+            font-size: 14.5px;
+            color: var(--text-muted);
+            text-align: center;
+            line-height: 1.45;
+            max-width: 440px;
+            margin: 0 auto 24px auto;
+        }
+
+        /* Pill Search Box matching Airbnb (media_1795534326773_88dbb3d8.png) */
+        .search-pill-container {
+            position: relative;
+            width: 100%;
+            margin-bottom: 14px;
+        }
+
+        .search-pill-input {
+            width: 100%;
+            height: 52px;
+            border: 1.5px solid #222222;
+            border-radius: 9999px;
+            padding: 0 20px 0 46px;
+            font-size: 15px;
+            font-family: inherit;
+            color: #222222;
+            outline: none;
+            transition: box-shadow 0.2s ease;
+        }
+
+        .search-pill-input:focus {
+            box-shadow: 0 0 0 2px rgba(34, 34, 34, 0.15);
+        }
+
+        .search-pill-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #222222;
+            pointer-events: none;
+        }
+
+        /* Quick "Use my current location" row */
+        .use-live-location-btn {
+            background: transparent;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 10px 4px;
+            cursor: pointer;
+            text-align: left;
+            font-family: inherit;
+            border-radius: 8px;
+            transition: background 0.15s ease;
+        }
+
+        .use-live-location-btn:hover {
+            background: #F7F7F7;
+        }
+
+        .live-loc-icon-pill {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            background: #F4F4F4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #222222;
+            flex-shrink: 0;
+        }
+
+        .live-loc-text {
+            font-size: 14.5px;
+            font-weight: 500;
+            color: #222222;
+        }
+
+        /* Drive Time Section in Modal 1 */
+        .drive-time-section {
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid #EBEBEB;
+            width: 100%;
+        }
+
+        .drive-time-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #222222;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .drive-time-options {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .drive-chip {
+            flex: 1;
+            padding: 10px 0;
+            text-align: center;
+            border: 1px solid #DDDDDD;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .drive-chip:hover {
+            border-color: #222222;
+        }
+
+        .drive-chip.active {
+            border-color: #222222;
+            background: #222222;
+            color: #FFFFFF;
+        }
+
+        /* Autocomplete suggestions dropdown */
+        .autocomplete-dropdown {
+            position: absolute;
+            top: 56px;
+            left: 0;
+            width: 100%;
+            background: #FFFFFF;
+            border: 1px solid #DDDDDD;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+            z-index: 50;
+            max-height: 220px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .autocomplete-item {
+            padding: 12px 18px;
+            font-size: 14px;
+            color: #222222;
+            cursor: pointer;
+            border-bottom: 1px solid #F0F0F0;
+            transition: background 0.15s ease;
+        }
+
+        .autocomplete-item:last-child {
+            border-bottom: none;
+        }
+
+        .autocomplete-item:hover {
+            background: #F7F7F7;
+        }
+
+        /* Modal Footer */
+        .modal-footer {
+            margin-top: 26px;
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .btn-modal-save {
+            background: #222222;
+            color: #FFFFFF;
+            font-size: 15px;
+            font-weight: 600;
+            padding: 12px 32px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-modal-save:hover:not(:disabled) {
+            background: #000000;
+        }
+
+        .btn-modal-save:disabled {
+            background: #EBEBEB;
+            color: #A0A0A0;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar-icon-bar {
+                display: none;
+            }
+            .main-stage-container {
+                margin: 10px;
+                height: calc(100vh - 20px);
+                padding: 20px;
+            }
+            .location-headline {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── Left Sidebar Navigation (6 Steps for Services) ── -->
+    <aside class="sidebar-icon-bar">
+        <a href="/host" class="sidebar-brand-logo" aria-label="StayNest Dashboard">
+            <svg width="32" height="32" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M17 5L5 15V27C5 27.5523 5.44772 28 6 28H13V20H21V28H28C28.5523 28 29 27.5523 29 27V15L17 5Z" stroke="#FAF7F0" stroke-width="2.2" stroke-linejoin="round"/>
+                <circle cx="17" cy="14" r="2.5" fill="#D4AF6A"/>
+            </svg>
+        </a>
+
+        <nav class="sidebar-steps-nav" aria-label="Service Setup Steps">
+            <!-- 1. About you (Inactive avatar) -->
+            <a href="/setup/services/<%= service._id %>/business-type" class="step-avatar-btn" data-tooltip="About you">
+                <div class="avatar-circle-normal">
+                    <%= (user && user.name) ? user.name.trim().charAt(0).toUpperCase() : 'L' %>
+                </div>
+            </a>
+
+            <!-- 2. Location (ACTIVE in Step 2) -->
+            <button type="button" class="step-squircle-btn active" data-tooltip="Location">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+            </button>
+
+            <!-- 3. Photos -->
+            <button type="button" class="step-squircle-btn" data-tooltip="Photos">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+            </button>
+
+            <!-- 4. Service details -->
+            <button type="button" class="step-squircle-btn" data-tooltip="Service details">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="8" y1="6" x2="21" y2="6"></line>
+                    <line x1="8" y1="12" x2="21" y2="12"></line>
+                    <line x1="8" y1="18" x2="21" y2="18"></line>
+                    <circle cx="3.5" cy="6" r="1.5" fill="currentColor"></circle>
+                    <circle cx="3.5" cy="12" r="1.5" fill="currentColor"></circle>
+                    <circle cx="3.5" cy="18" r="1.5" fill="currentColor"></circle>
+                </svg>
+            </button>
+
+            <!-- 5. Requirements -->
+            <button type="button" class="step-squircle-btn" data-tooltip="Requirements">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                </svg>
+            </button>
+
+            <!-- 6. Pricing / Finish -->
+            <button type="button" class="step-squircle-btn" data-tooltip="Pricing & Settings">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                </svg>
+            </button>
+        </nav>
+
+        <!-- Exit / Back button -->
+        <div class="sidebar-bottom-action">
+            <a href="/setup/services/<%= service._id %>/business-type" class="btn-sidebar-exit" aria-label="Back to business type">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" y1="12" x2="16" y2="12"></line>
+                    <polyline points="11 7 16 12 11 17"></polyline>
+                    <line x1="20" y1="5" x2="20" y2="19"></line>
+                </svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ── Main Floating White Stage ── -->
+    <main class="main-stage-container">
+        
+        <!-- Header Bar: Back Circle • Location Step 2 of 6 • Save and exit -->
+        <header class="canvas-header">
+            <a href="/setup/services/<%= service._id %>/business-type" class="btn-header-back-circle" aria-label="Go back">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+            </a>
+
+            <div class="header-center-info">
+                <span class="step-name-title">Location</span>
+                <span class="step-index-text">Step 2 of 6</span>
+            </div>
+
+            <button type="button" class="btn-save-exit" onclick="handleSaveAndExit()">
+                Save and exit
+            </button>
+        </header>
+
+        <!-- Center Stage (media_1795534309543_08ad16ce.png) -->
+        <section class="canvas-center-stage">
+            <h1 class="location-headline">Where do you provide your service?</h1>
+            <p class="location-subhead">Choose one or both.</p>
+
+            <div class="cards-selection-stack">
+                <!-- Card 1: You travel to guests (media_1795534309543_08ad16ce.png & media_1795535008489_bd8f6593.png) -->
+                <% 
+                    const hasTravel = (service.serviceProvisionType && service.serviceProvisionType.travelToGuests); 
+                    const travelLocation = (service.serviceArea && service.serviceArea.startingLocation) ? service.serviceArea.startingLocation : '';
+                    const driveMins = (service.serviceArea && service.serviceArea.maxDriveTimeMinutes) ? service.serviceArea.maxDriveTimeMinutes : 30;
+                %>
+                <div class="action-location-card <%= (hasTravel && travelLocation) ? 'is-active' : '' %>" id="card-travel" onclick="handleTravelCardClick()">
+                    <div class="card-info-content">
+                        <div class="card-main-title">You travel to guests</div>
+                        <div class="card-main-subtext" id="travel-card-subtext">
+                            <%= (hasTravel && travelLocation) ? `Within ${driveMins} mins of ${travelLocation}` : 'Set your service area' %>
+                        </div>
+                    </div>
+                    <div class="card-checkmark-icon" id="travel-checkmark" style="<%= (hasTravel && travelLocation) ? '' : 'display: none;' %>">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Card 2: Guests come to you (media_1795534309543_08ad16ce.png & media_1795535008489_bd8f6593.png) -->
+                <% 
+                    const hasMeeting = (service.serviceProvisionType && service.serviceProvisionType.guestsComeToYou);
+                    const meetingAddr = (service.meetingPlace && service.meetingPlace.address) ? service.meetingPlace.address : '';
+                    const addrParts = meetingAddr ? meetingAddr.split(',').map(s => s.trim()).filter(Boolean) : [];
+                    const meetingLine1 = addrParts.length >= 2 ? addrParts.slice(0, 2).join(', ') : (meetingAddr || 'Your meeting place');
+                    const meetingLine2 = addrParts.length > 2 ? addrParts.slice(2).join(', ') : '';
+                %>
+                <div class="action-location-card <%= (hasMeeting && meetingAddr) ? 'is-active' : '' %>" id="card-meeting" onclick="handleMeetingCardClick()">
+                    <div class="card-info-content">
+                        <div class="card-main-title">Guests come to you</div>
+                        <div class="card-main-subtext" id="meeting-card-subtext">
+                            <%= (hasMeeting && meetingAddr) ? meetingAddr : 'Add a meeting place' %>
+                        </div>
+                    </div>
+                    <div class="card-checkmark-icon" id="meeting-checkmark" style="<%= (hasMeeting && meetingAddr) ? '' : 'display: none;' %>">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sticky Bottom Canvas Footer -->
+        <footer class="canvas-footer">
+            <button type="button" 
+                    class="btn-canvas-next" 
+                    id="btn-next-step" 
+                    <%= (hasTravel || hasMeeting) ? '' : 'disabled' %> 
+                    onclick="handleNext()">
+                <span>Next</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+            </button>
+        </footer>
+
+    </main>
+
+    <!-- ── MODAL 1: SET YOUR SERVICE AREA (media_1795534326773_88dbb3d8.png) ── -->
+    <div class="modal-overlay" id="modal-travel">
+        <div class="modal-card">
+            <button type="button" class="modal-close-btn" onclick="closeTravelModal()" aria-label="Close modal">✕</button>
+
+            <h2 class="modal-title">Set your service area</h2>
+            <p class="modal-subtitle">
+                Enter your business address or starting point, then set your maximum drive time.
+            </p>
+
+            <div class="search-pill-container">
+                <svg class="search-pill-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" 
+                       class="search-pill-input" 
+                       id="input-travel-location" 
+                       placeholder="Enter your starting location" 
+                       value="<%= travelLocation %>" 
+                       autocomplete="off" 
+                       oninput="handleSearchInput('travel')" />
+                
+                <div class="autocomplete-dropdown" id="dropdown-travel"></div>
+            </div>
+
+            <button type="button" class="use-live-location-btn" onclick="detectLiveLocation('travel')">
+                <div class="live-loc-icon-pill" id="live-icon-travel">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+                    </svg>
+                </div>
+                <span class="live-loc-text" id="live-label-travel">Use my current location</span>
+            </button>
+
+            <div class="drive-time-section">
+                <label class="drive-time-label">Maximum drive time</label>
+                <div class="drive-time-options">
+                    <div class="drive-chip <%= driveMins == 15 ? 'active' : '' %>" onclick="selectDriveMins(15)">15 mins</div>
+                    <div class="drive-chip <%= driveMins == 30 ? 'active' : '' %>" onclick="selectDriveMins(30)">30 mins</div>
+                    <div class="drive-chip <%= driveMins == 45 ? 'active' : '' %>" onclick="selectDriveMins(45)">45 mins</div>
+                    <div class="drive-chip <%= driveMins == 60 ? 'active' : '' %>" onclick="selectDriveMins(60)">60 mins</div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" 
+                        class="btn-modal-save" 
+                        id="btn-save-travel" 
+                        <%= travelLocation ? '' : 'disabled' %> 
+                        onclick="saveTravelArea()">
+                    Save
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── MODAL 2: WHERE SHOULD GUESTS MEET YOU? (media_1795534315915_71620754.png) ── -->
+    <div class="modal-overlay" id="modal-meeting">
+        <div class="modal-card">
+            <button type="button" class="modal-close-btn" onclick="closeMeetingModal()" aria-label="Close modal">✕</button>
+
+            <h2 class="modal-title">Where should guests meet you?</h2>
+            <p class="modal-subtitle">
+                Guests will see this address on your listing.
+            </p>
+
+            <div class="search-pill-container">
+                <svg class="search-pill-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" 
+                       class="search-pill-input" 
+                       id="input-meeting-address" 
+                       placeholder="Enter an address" 
+                       value="<%= meetingAddr %>" 
+                       autocomplete="off" 
+                       oninput="handleSearchInput('meeting')" />
+
+                <div class="autocomplete-dropdown" id="dropdown-meeting"></div>
+            </div>
+
+            <button type="button" class="use-live-location-btn" onclick="detectLiveLocation('meeting')">
+                <div class="live-loc-icon-pill" id="live-icon-meeting">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+                    </svg>
+                </div>
+                <span class="live-loc-text" id="live-label-meeting">Use my current location</span>
+            </button>
+
+            <div class="modal-footer">
+                <button type="button" 
+                        class="btn-modal-save" 
+                        id="btn-save-meeting" 
+                        <%= meetingAddr ? '' : 'disabled' %> 
+                        onclick="saveMeetingPlace()">
+                    Save
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── MANAGE MODAL: GUESTS COME TO YOU (media_1795535008489_bd8f6593.png) ── -->
+    <div class="modal-overlay" id="modal-manage-meeting">
+        <div class="modal-manage-card">
+            <button type="button" class="modal-close-btn" onclick="closeMeetingManageModal()" aria-label="Close modal">✕</button>
+
+            <div class="manage-modal-header">
+                <span class="manage-modal-title">Guests come to you</span>
+            </div>
+
+            <!-- Map Icon with Green Grid and Black Location Pin -->
+            <div class="map-pin-badge-wrap">
+                <div class="map-grid-pattern"></div>
+                <div class="pin-icon-black">
+                    <div class="pin-white-inner-dot"></div>
+                </div>
+            </div>
+
+            <h3 class="manage-addr-line1" id="manage-meeting-line1"><%= meetingLine1 %></h3>
+            <p class="manage-addr-line2" id="manage-meeting-line2"><%= meetingLine2 %></p>
+
+            <button type="button" class="btn-manage-edit" onclick="editMeetingPlace()">
+                Edit
+            </button>
+            <button type="button" class="btn-manage-remove" onclick="removeMeetingPlace()">
+                Remove
+            </button>
+        </div>
+    </div>
+
+    <!-- ── MANAGE MODAL: YOU TRAVEL TO GUESTS ── -->
+    <% 
+        const travelParts = travelLocation ? travelLocation.split(',').map(s => s.trim()).filter(Boolean) : [];
+        const travelLine1 = travelParts.length >= 2 ? travelParts.slice(0, 2).join(', ') : (travelLocation || 'Your starting area');
+        const travelLine2 = travelParts.length > 2 ? travelParts.slice(2).join(', ') : '';
+    %>
+    <div class="modal-overlay" id="modal-manage-travel">
+        <div class="modal-manage-card">
+            <button type="button" class="modal-close-btn" onclick="closeTravelManageModal()" aria-label="Close modal">✕</button>
+
+            <div class="manage-modal-header">
+                <span class="manage-modal-title">You travel to guests</span>
+            </div>
+
+            <div class="map-pin-badge-wrap">
+                <div class="map-grid-pattern"></div>
+                <div class="pin-icon-black">
+                    <div class="pin-white-inner-dot"></div>
+                </div>
+            </div>
+
+            <h3 class="manage-addr-line1" id="manage-travel-line1">Within <%= driveMins %> mins of <%= travelLine1 %></h3>
+            <p class="manage-addr-line2" id="manage-travel-line2"><%= travelLine2 %></p>
+
+            <button type="button" class="btn-manage-edit" onclick="editTravelArea()">
+                Edit
+            </button>
+            <button type="button" class="btn-manage-remove" onclick="removeTravelArea()">
+                Remove
+            </button>
+        </div>
+    </div>
+
+    <!-- Client-side Logic & Auto-save -->
+    <script>
+        let hasTravel = <%= (hasTravel && travelLocation) ? 'true' : 'false' %>;
+        let hasMeeting = <%= (hasMeeting && meetingAddr) ? 'true' : 'false' %>;
+        let travelLocation = "<%= travelLocation %>";
+        let driveMins = <%= driveMins %>;
+        let meetingAddr = "<%= meetingAddr %>";
+
+        // Card Clicks: If configured -> open Manage Modal (media_1795535008489_bd8f6593.png); Else -> open Input Modal
+        function handleMeetingCardClick() {
+            if (hasMeeting && meetingAddr) {
+                openMeetingManageModal();
+            } else {
+                openMeetingModal();
+            }
+        }
+
+        function handleTravelCardClick() {
+            if (hasTravel && travelLocation) {
+                openTravelManageModal();
+            } else {
+                openTravelModal();
+            }
+        }
+
+        // Manage Modal Controls
+        function openMeetingManageModal() {
+            const { line1, line2 } = formatAddressParts(meetingAddr);
+            document.getElementById('manage-meeting-line1').textContent = line1;
+            document.getElementById('manage-meeting-line2').textContent = line2;
+            document.getElementById('modal-manage-meeting').classList.add('open');
+        }
+
+        function closeMeetingManageModal() {
+            document.getElementById('modal-manage-meeting').classList.remove('open');
+        }
+
+        function editMeetingPlace() {
+            closeMeetingManageModal();
+            openMeetingModal();
+        }
+
+        async function removeMeetingPlace() {
+            hasMeeting = false;
+            meetingAddr = '';
+            document.getElementById('input-meeting-address').value = '';
+            document.getElementById('card-meeting').classList.remove('is-active');
+            document.getElementById('meeting-card-subtext').textContent = 'Add a meeting place';
+            document.getElementById('meeting-checkmark').style.display = 'none';
+            closeMeetingManageModal();
+            updateNextButton();
+            await persistLocationData();
+        }
+
+        function openTravelManageModal() {
+            const { line1, line2 } = formatAddressParts(travelLocation);
+            document.getElementById('manage-travel-line1').textContent = `Within ${driveMins} mins of ${line1}`;
+            document.getElementById('manage-travel-line2').textContent = line2;
+            document.getElementById('modal-manage-travel').classList.add('open');
+        }
+
+        function closeTravelManageModal() {
+            document.getElementById('modal-manage-travel').classList.remove('open');
+        }
+
+        function editTravelArea() {
+            closeTravelManageModal();
+            openTravelModal();
+        }
+
+        async function removeTravelArea() {
+            hasTravel = false;
+            travelLocation = '';
+            document.getElementById('input-travel-location').value = '';
+            document.getElementById('card-travel').classList.remove('is-active');
+            document.getElementById('travel-card-subtext').textContent = 'Set your service area';
+            document.getElementById('travel-checkmark').style.display = 'none';
+            closeTravelManageModal();
+            updateNextButton();
+            await persistLocationData();
+        }
+
+        function formatAddressParts(addr) {
+            if (!addr) return { line1: 'Your address', line2: '' };
+            const parts = addr.split(',').map(s => s.trim()).filter(Boolean);
+            if (parts.length <= 2) {
+                return { line1: parts.join(', '), line2: '' };
+            }
+            return {
+                line1: parts.slice(0, 2).join(', '),
+                line2: parts.slice(2).join(', ')
+            };
+        }
+
+        // Input Modal Triggers
+        function openTravelModal() {
+            document.getElementById('modal-travel').classList.add('open');
+            document.getElementById('input-travel-location').focus();
+        }
+        function closeTravelModal() {
+            document.getElementById('modal-travel').classList.remove('open');
+        }
+
+        function openMeetingModal() {
+            document.getElementById('modal-meeting').classList.add('open');
+            document.getElementById('input-meeting-address').focus();
+        }
+        function closeMeetingModal() {
+            document.getElementById('modal-meeting').classList.remove('open');
+        }
+
+        function selectDriveMins(mins) {
+            driveMins = mins;
+            document.querySelectorAll('.drive-chip').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        let searchTimer = null;
+        function handleSearchInput(type) {
+            clearTimeout(searchTimer);
+            const input = (type === 'travel') ? document.getElementById('input-travel-location') : document.getElementById('input-meeting-address');
+            const saveBtn = (type === 'travel') ? document.getElementById('btn-save-travel') : document.getElementById('btn-save-meeting');
+            const query = input.value.trim();
+
+            saveBtn.disabled = query.length < 3;
+
+            if (query.length < 3) {
+                closeDropdown(type);
+                return;
+            }
+
+            searchTimer = setTimeout(() => {
+                fetchSuggestions(query, type);
+            }, 300);
+        }
+
+        async function fetchSuggestions(query, type) {
+            const dropdown = document.getElementById(`dropdown-${type}`);
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5`);
+                const data = await res.json();
+
+                if (data && data.length > 0) {
+                    dropdown.innerHTML = '';
+                    data.forEach(item => {
+                        const row = document.createElement('div');
+                        row.className = 'autocomplete-item';
+                        row.textContent = item.display_name;
+                        row.onclick = () => {
+                            selectSuggestion(item.display_name, type);
+                        };
+                        dropdown.appendChild(row);
+                    });
+                    dropdown.style.display = 'block';
+                } else {
+                    dropdown.style.display = 'none';
+                }
+            } catch (err) {
+                dropdown.style.display = 'none';
+            }
+        }
+
+        function selectSuggestion(displayName, type) {
+            if (type === 'travel') {
+                document.getElementById('input-travel-location').value = displayName;
+                document.getElementById('btn-save-travel').disabled = false;
+            } else {
+                document.getElementById('input-meeting-address').value = displayName;
+                document.getElementById('btn-save-meeting').disabled = false;
+            }
+            closeDropdown(type);
+        }
+
+        function closeDropdown(type) {
+            document.getElementById(`dropdown-${type}`).style.display = 'none';
+        }
+
+        // Live Geolocation
+        function detectLiveLocation(type) {
+            if (!navigator.geolocation) {
+                alert('Geolocation is not supported by your browser.');
+                return;
+            }
+            const label = document.getElementById(`live-label-${type}`);
+            label.textContent = 'Detecting current location...';
+
+            navigator.geolocation.getCurrentPosition(
+                async (pos) => {
+                    const lat = pos.coords.latitude;
+                    const lon = pos.coords.longitude;
+                    try {
+                        const controller = new AbortController();
+                        const t = setTimeout(() => controller.abort(), 4000);
+                        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`, {
+                            signal: controller.signal,
+                        });
+                        clearTimeout(t);
+                        const data = await res.json();
+                        const place = data.display_name || `${lat}, ${lon}`;
+                        selectSuggestion(place, type);
+                    } catch (e) {
+                        selectSuggestion(`${lat}, ${lon}`, type);
+                    } finally {
+                        label.textContent = 'Use my current location';
+                    }
+                },
+                (err) => {
+                    alert('Unable to retrieve location. Please type manually.');
+                    label.textContent = 'Use my current location';
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        }
+
+        async function saveTravelArea() {
+            const loc = document.getElementById('input-travel-location').value.trim();
+            if (!loc) return;
+
+            travelLocation = loc;
+            hasTravel = true;
+
+            document.getElementById('card-travel').classList.add('is-active');
+            document.getElementById('travel-card-subtext').textContent = `Within ${driveMins} mins of ${loc}`;
+            document.getElementById('travel-checkmark').style.display = 'inline-flex';
+
+            closeTravelModal();
+            updateNextButton();
+            await persistLocationData();
+        }
+
+        async function saveMeetingPlace() {
+            const addr = document.getElementById('input-meeting-address').value.trim();
+            if (!addr) return;
+
+            meetingAddr = addr;
+            hasMeeting = true;
+
+            document.getElementById('card-meeting').classList.add('is-active');
+            document.getElementById('meeting-card-subtext').textContent = addr;
+            document.getElementById('meeting-checkmark').style.display = 'inline-flex';
+
+            closeMeetingModal();
+            updateNextButton();
+            await persistLocationData();
+        }
+
+        function updateNextButton() {
+            const nextBtn = document.getElementById('btn-next-step');
+            nextBtn.disabled = !(hasTravel || hasMeeting);
+        }
+
+        async function persistLocationData() {
+            try {
+                await fetch('/setup/services/<%= service._id %>/location', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        travelToGuests: hasTravel,
+                        guestsComeToYou: hasMeeting,
+                        startingLocation: travelLocation,
+                        maxDriveTimeMinutes: driveMins,
+                        meetingAddress: meetingAddr
+                    })
+                });
+            } catch (err) {
+                console.error('Error auto-saving location:', err);
+            }
+        }
+
+        async function handleNext() {
+            await persistLocationData();
+            window.location.href = '/setup/services/<%= service._id %>/photos';
+        }
+
+        async function handleSaveAndExit() {
+            await persistLocationData();
+            window.location.href = '/host/listings';
+        }
+
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.search-pill-container')) {
+                closeDropdown('travel');
+                closeDropdown('meeting');
+            }
+        });
+    </script>
+</body>
+</html>
