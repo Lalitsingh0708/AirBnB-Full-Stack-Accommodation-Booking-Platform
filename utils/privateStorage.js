@@ -18,11 +18,10 @@ const ALLOWED_DOC_MIMES = new Map([
 
 const storage = new CloudinaryStorage({
     cloudinary,
-    params: {
+    params: async (_req, file) => ({
         folder: "staynest_verification_docs",
-        resource_type: "auto",
-        allowed_formats: ["pdf", "jpg", "jpeg", "png", "webp"],
-    },
+        resource_type: file.mimetype === "application/pdf" ? "raw" : "image",
+    }),
 });
 
 export const uploadPrivateDoc = multer({
