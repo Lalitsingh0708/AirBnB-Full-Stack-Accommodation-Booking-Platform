@@ -1,28 +1,9 @@
 import Experience from "../models/Experience.js";
-import path from "path";
-import fs from "fs";
-import multer from "multer";
+import { uploadCloud } from "../config/cloudinary.js";
 import { LISTING_STATUS, normalizeListingStatus } from "../utils/listingStatus.js";
 import { handleSignificantListingEdit, recordHostSubmissionHistory } from "./hostModerationController.js";
 
-const expUploadDir = path.join(process.cwd(), "public", "images", "experiences", "uploads");
-if (!fs.existsSync(expUploadDir)) {
-    fs.mkdirSync(expUploadDir, { recursive: true });
-}
-
-const expDiskStorage = multer.diskStorage({
-    destination: (req, file, cb) => cb(null, expUploadDir),
-    filename: (req, file, cb) => {
-        const unique = Date.now() + "-" + Math.round(Math.random() * 1e9);
-        const ext = path.extname(file.originalname) || ".jpg";
-        cb(null, "exp-photo-" + unique + ext);
-    }
-});
-
-export const expUpload = multer({
-    storage: expDiskStorage,
-    limits: { fileSize: 15 * 1024 * 1024 }
-});
+export const expUpload = uploadCloud;
 
 // GET /host/add-experience OR /host/experience/category
 // Step 1: Category Selection ("What experience will you offer to guests?")

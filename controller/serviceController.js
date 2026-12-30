@@ -1,28 +1,9 @@
 import Service from "../models/Service.js";
-import path from "path";
-import fs from "fs";
-import multer from "multer";
+import { uploadCloud } from "../config/cloudinary.js";
 import { LISTING_STATUS, normalizeListingStatus } from "../utils/listingStatus.js";
 import { handleSignificantListingEdit, recordHostSubmissionHistory } from "./hostModerationController.js";
 
-const serviceUploadDir = path.join(process.cwd(), "public", "images", "services", "uploads");
-if (!fs.existsSync(serviceUploadDir)) {
-    fs.mkdirSync(serviceUploadDir, { recursive: true });
-}
-
-const serviceDiskStorage = multer.diskStorage({
-    destination: (req, file, cb) => cb(null, serviceUploadDir),
-    filename: (req, file, cb) => {
-        const unique = Date.now() + "-" + Math.round(Math.random() * 1e9);
-        const ext = path.extname(file.originalname) || ".jpg";
-        cb(null, "svc-photo-" + unique + ext);
-    }
-});
-
-export const serviceUpload = multer({
-    storage: serviceDiskStorage,
-    limits: { fileSize: 15 * 1024 * 1024 }
-});
+export const serviceUpload = uploadCloud;
 
 /**
  * Look up a Service by ID and enforce host ownership.
