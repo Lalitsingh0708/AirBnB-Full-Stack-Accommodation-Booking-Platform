@@ -523,6 +523,22 @@ async function getPropertyBookedRanges(home) {
     }
 }
 
+function validateBookingDates(checkInRaw, checkOutRaw) {
+    const checkInIso = toIsoDateStr(checkInRaw);
+    const checkOutIso = toIsoDateStr(checkOutRaw);
+    if (!checkInIso || !checkOutIso) {
+        return { valid: false, message: "Valid check-in and check-out dates are required." };
+    }
+    const todayIso = toIsoDateStr(new Date());
+    if (checkInIso < todayIso) {
+        return { valid: false, message: "Check-in date cannot be in the past." };
+    }
+    if (checkOutIso <= checkInIso) {
+        return { valid: false, message: "Check-out date must be after check-in date." };
+    }
+    return { valid: true, checkInIso, checkOutIso };
+}
+
 function evaluateStayAvailabilityAndPricing(home, checkInStr, checkOutStr, bookedRanges = []) {
     const start = new Date(`${checkInStr}T00:00:00`);
     const end = new Date(`${checkOutStr}T00:00:00`);
@@ -635,17 +651,17 @@ export const postCreateRazorpayOrder = async (req, res) => {
         }
 
         if (checkIn && checkOut) {
+            const dateCheck = validateBookingDates(checkIn, checkOut);
+            if (!dateCheck.valid) {
+                return res.status(400).json({ success: false, message: dateCheck.message });
+            }
             const bookedRanges = await getPropertyBookedRanges(home);
-            const checkInIso = toIsoDateStr(checkIn);
-            const checkOutIso = toIsoDateStr(checkOut);
-            if (checkInIso && checkOutIso) {
-                const availCheck = evaluateStayAvailabilityAndPricing(home, checkInIso, checkOutIso, bookedRanges);
-                if (availCheck.isUnavailable) {
-                    return res.status(409).json({
-                        success: false,
-                        message: "Selected dates are already booked or blocked by the host.",
-                    });
-                }
+            const availCheck = evaluateStayAvailabilityAndPricing(home, dateCheck.checkInIso, dateCheck.checkOutIso, bookedRanges);
+            if (availCheck.isUnavailable) {
+                return res.status(409).json({
+                    success: false,
+                    message: "Selected dates are already booked or blocked by the host.",
+                });
             }
         }
 
@@ -742,6 +758,33 @@ export const postVerifyRazorpayPayment = async (req, res) => {
         if (!home) {
             return res.status(404).json({ success: false, message: "Property is unavailable or not published." });
         }
+
+        const dateCheck = validateBookingDates(checkIn, checkOut);
+        if (!dateCheck.valid) {
+            return res.status(400).json({ success: false, message: dateCheck.message });
+        }
+
+        // Idempotency: prevent duplicate bookings for the same Razorpay order/payment
+        const existingPaidBooking = await Booking.findOne({
+            $or: [{ razorpayOrderId: razorpay_order_id }, { razorpayPaymentId: razorpay_payment_id }],
+        }).lean();
+        if (existingPaidBooking) {
+            return res.json({
+                success: true,
+                duplicate: true,
+                bookingId: String(existingPaidBooking._id),
+                redirectUrl: "/bookings?booked=true",
+            });
+        }
+
+        const bookedRanges = await getPropertyBookedRanges(home);
+        const availCheck = evaluateStayAvailabilityAndPricing(home, dateCheck.checkInIso, dateCheck.checkOutIso, bookedRanges);
+        if (availCheck.isUnavailable) {
+            return res.status(409).json({
+                success: false,
+                message: "Selected dates were just booked or are unavailable.",
+            });
+        }
         try {
                 const guestUser = req.user;
                 let hostUserId = null;
@@ -789,14 +832,13 @@ export const postVerifyRazorpayPayment = async (req, res) => {
                     Coupon.updateOne({ code: couponResult.code }, { $inc: { usedCount: 1 } }).catch(() => {});
                 }
 
-                await persistUserPhoneIfProvided(guestUser, guestPhone);
-
-                // Send Luxury Confirmation Email to Guest
-                if (guestUser.email) {
-                    sendBookingConfirmationEmail(guestUser.email, newBooking, guestUser.name).catch((emailErr) => {
-                        console.error("[StoreController] Failed to send booking confirmation email:", emailErr);
-                    });
-                }
+                const effectiveGuestPhone = await persistUserPhoneIfProvided(guestUser, guestPhone);
+                await dispatchBookingEmails({
+                    guestUser,
+                    guestPhone: effectiveGuestPhone,
+                    hostId: hostUserId,
+                    booking: newBooking,
+                });
 
                 // Send automatic confirmation message to host in Conversation
                 if (hostUserId) {
@@ -870,12 +912,12 @@ export const postCreateBooking = async (req, res) => {
     }
 
     try {
+            const dateCheck = validateBookingDates(checkIn, checkOut);
+            if (!dateCheck.valid) {
+                return res.redirect(`/homes/${home.id}?invalidDates=true#availability-calendar`);
+            }
             const bookedRanges = await getPropertyBookedRanges(home);
-            const checkInIso = toIsoDateStr(checkIn || Date.now());
-            const checkOutIso = toIsoDateStr(checkOut || (Date.now() + 86400000));
-            const pricing = (checkInIso && checkOutIso)
-                ? evaluateStayAvailabilityAndPricing(home, checkInIso, checkOutIso, bookedRanges)
-                : { nights: Number(totalNights) || 1, subtotal: Number(home.housePrice || 2620), avgPricePerNight: Number(home.housePrice || 2620), isUnavailable: false };
+            const pricing = evaluateStayAvailabilityAndPricing(home, dateCheck.checkInIso, dateCheck.checkOutIso, bookedRanges);
 
             if (pricing.isUnavailable) {
                 return res.redirect(`/homes/${home.id}?unavailable=true#availability-calendar`);
@@ -1896,7 +1938,7 @@ export const postBookExperienceOrService = async (req, res) => {
             });
         }
 
-        const rawDate = String(req.body?.sessionDate || "").trim();
+        const rawDate = String(req.body?.sessionDate || "").trim() ;
         const checkIn = rawDate ? new Date(`${rawDate}T10:00:00.000Z`) : new Date(Date.now() + 2 * 86400000);
         if (isNaN(checkIn.getTime())) {
             return res.redirect(`/${listingType}s/${id}`);

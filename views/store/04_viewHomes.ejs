@@ -473,7 +473,7 @@
         .map-overlay-bar {
             position: absolute;
             top: 14px;
-            left: 14px;
+            left: 58px;
             right: 14px;
             z-index: 650;
             display: flex;
@@ -482,6 +482,68 @@
             flex-wrap: wrap;
             gap: 10px;
             pointer-events: none;
+        }
+
+        /* ── Luxury 50/50 Split Map + Stays Mode ── */
+        .explore-split-shell.is-split-map {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 22px;
+            max-width: 1460px;
+            width: 100%;
+            margin: 12px auto 0 auto;
+            padding: 0 24px 20px 24px;
+            height: calc(100vh - 165px);
+            min-height: 520px;
+            align-items: stretch;
+        }
+
+        .explore-split-shell.is-split-map .homepage-map-container {
+            order: 1;
+            display: block !important;
+            max-width: none;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            margin: 0;
+            padding: 0;
+        }
+
+        .explore-split-shell.is-split-map .listings-container {
+            order: 2;
+            display: block !important;
+            max-width: none;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 4px 8px 24px 4px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(20, 53, 40, 0.25) transparent;
+        }
+
+        .explore-split-shell.is-split-map .cards-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        @media (max-width: 960px) {
+            .explore-split-shell.is-split-map {
+                grid-template-columns: 1fr;
+                height: auto;
+                padding: 0 16px 24px 16px;
+            }
+            .explore-split-shell.is-split-map .homepage-map-container {
+                height: 420px;
+            }
+            .explore-split-shell.is-split-map .listings-container {
+                height: auto;
+                overflow-y: visible;
+                padding: 8px 0 0 0;
+            }
+            .explore-split-shell.is-split-map .cards-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         .map-overlay-group {
@@ -698,6 +760,7 @@
         const expItems = (typeof mapExperiences !== 'undefined' && Array.isArray(mapExperiences)) ? mapExperiences : [];
         const svcItems = (typeof mapServices !== 'undefined' && Array.isArray(mapServices)) ? mapServices : [];
     %>
+    <div class="explore-split-shell" id="explore-split-shell">
     <main class="listings-container">
         <% if (showStaysSection) { %>
             <div class="section-header-row">
@@ -711,7 +774,7 @@
                         <li class="card-item listing-card" data-title="<%= (home.houseName || '').toLowerCase() %>" data-loc="<%= (home.houseAddress || '').toLowerCase() %>">
                             <div class="card-content">
                                 <!-- Image Box with Rating Badge -->
-                                <div class="image-box">
+                                <div class="image-box" style="cursor:pointer;" onclick="window.location.href='/homes/<%= home.id %>'">
                                     <img 
                                         src="<%= home.housePhoto %>" 
                                         alt="<%= home.houseName %>"
@@ -771,7 +834,7 @@
                     <% expItems.forEach((exp) => { %>
                         <li class="card-item listing-card" data-title="<%= (exp.houseName + ' ' + (exp.subtitle || '')).toLowerCase() %>" data-loc="<%= (exp.houseAddress || '').toLowerCase() %>">
                             <div class="card-content">
-                                <div class="image-box">
+                                <div class="image-box" style="cursor:pointer;" onclick="window.location.href='/experiences/<%= exp.id %>'">
                                     <img src="<%= exp.housePhoto %>" alt="<%= exp.houseName %>" loading="lazy" onerror="this.onerror=null; this.src='/images/isometric-house.jpg';" />
                                     <span class="rating-badge" style="background:#E00B41;color:#fff;"><span>Experience</span></span>
                                 </div>
@@ -811,7 +874,7 @@
                     <% svcItems.forEach((svc) => { %>
                         <li class="card-item listing-card" data-title="<%= (svc.houseName + ' ' + (svc.subtitle || '')).toLowerCase() %>" data-loc="<%= (svc.houseAddress || '').toLowerCase() %>">
                             <div class="card-content">
-                                <div class="image-box">
+                                <div class="image-box" style="cursor:pointer;" onclick="window.location.href='/services/<%= svc.id %>'">
                                     <img src="<%= svc.housePhoto %>" alt="<%= svc.houseName %>" loading="lazy" onerror="this.onerror=null; this.src='/images/isometric-house.jpg';" />
                                     <span class="rating-badge" style="background:#D4AF6A;color:#0B1C14;"><span>Service</span></span>
                                 </div>
@@ -852,17 +915,10 @@
                     <button type="button" class="map-cat-chip" onclick="setMapTypeFilter('experience', this)">Experiences</button>
                     <button type="button" class="map-cat-chip" onclick="setMapTypeFilter('service', this)">Services</button>
                 </div>
-                <div class="map-overlay-group">
-                    <span class="map-loc-status" id="map-loc-status">Loading map...</span>
-                    <button type="button" class="map-loc-btn" onclick="locateUserOnMap(true)">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3m0 14v3M2 12h3m14 0h3"></path></svg>
-                        <span>Live Location</span>
-                    </button>
-                    <button type="button" class="map-loc-btn" onclick="fitAllMapPins()">Show All</button>
-                </div>
             </div>
             <div id="homepage-leaflet-map"></div>
         </div>
+    </div>
     </div>
 
     <!-- Leaflet Map JS -->
@@ -974,8 +1030,10 @@
         }
 
         function toggleMapView() {
+            const photoHeroEl = document.querySelector('.home-photo-hero');
+            const searchSlotEl = document.getElementById('home-search-slot');
             const heroEl = document.querySelector('.hero-banner-wrap');
-            const gridEl = document.querySelector('.listings-container');
+            const splitShell = document.getElementById('explore-split-shell');
             const mapWrap = document.getElementById('homepage-map-wrap');
             const toggleText = document.getElementById('map-toggle-text');
             const toggleIcon = document.getElementById('map-toggle-icon');
@@ -983,12 +1041,14 @@
             isMapViewActive = !isMapViewActive;
 
             if (isMapViewActive) {
+                if (photoHeroEl) photoHeroEl.style.display = 'none';
+                if (searchSlotEl) searchSlotEl.style.display = 'none';
                 if (heroEl) heroEl.style.display = 'none';
-                if (gridEl) gridEl.style.display = 'none';
+                if (splitShell) splitShell.classList.add('is-split-map');
                 if (mapWrap) mapWrap.style.display = 'block';
                 toggleText.textContent = 'Show list';
                 toggleIcon.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>`;
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                window.scrollTo({ top: 0, behavior: 'instant' });
 
                 if (!homepageMap) {
                     initHomepageMap();
@@ -996,11 +1056,13 @@
                     setTimeout(() => {
                         homepageMap.invalidateSize();
                         if (!userCoords) locateUserOnMap(true);
-                    }, 120);
+                    }, 150);
                 }
             } else {
+                if (photoHeroEl) photoHeroEl.style.display = '';
+                if (searchSlotEl) searchSlotEl.style.display = '';
                 if (heroEl) heroEl.style.display = '';
-                if (gridEl) gridEl.style.display = '';
+                if (splitShell) splitShell.classList.remove('is-split-map');
                 if (mapWrap) mapWrap.style.display = 'none';
                 toggleText.textContent = 'Show map';
                 toggleIcon.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>`;
@@ -1199,7 +1261,6 @@
         }
 
         function filterCategory(category, btn) {
-            if (isMapViewActive) toggleMapView();
             document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
             btn.classList.add('active');
 

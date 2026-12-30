@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Guest Check-In &amp; Check-Out Desk | StayNest Host</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: #FAF8F5;
+            background-image:
+                radial-gradient(ellipse 90% 40% at 50% -10%, rgba(212, 175, 106, 0.08), transparent 70%),
+                radial-gradient(rgba(180, 160, 135, 0.14) 0.75px, transparent 0.75px);
+            background-size: 100% 100%, 22px 22px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #1F2421;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .ci-stage {
+            max-width: 1140px;
+            width: 100%;
+            margin: 26px auto 64px;
+            padding: 0 24px;
+            flex: 1;
+        }
+        .ci-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #143528;
+            font-size: 13.5px;
+            font-weight: 700;
+            text-decoration: none;
+            margin-bottom: 14px;
+        }
+        .ci-back:hover { text-decoration: underline; }
+
+        /* ── Luxury Emerald Hero + Lookup ── */
+        .ci-hero {
+            background: radial-gradient(ellipse 110% 100% at 85% 15%, #1D4333 0%, #132E22 55%, #0B1C14 100%);
+            border-radius: 24px;
+            padding: 32px 34px;
+            color: #FFFFFF;
+            box-shadow: 0 18px 42px -12px rgba(11, 28, 20, 0.38);
+            margin-bottom: 24px;
+            border: 1px solid rgba(212, 175, 106, 0.25);
+        }
+        .ci-eyebrow {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: #D4AF6A;
+            margin-bottom: 8px;
+        }
+        .ci-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 32px;
+            font-weight: 600;
+            color: #FAF8F5;
+            margin-bottom: 6px;
+        }
+        .ci-title em { font-style: italic; color: #D4AF6A; font-weight: 500; }
+        .ci-sub {
+            font-size: 14px;
+            color: rgba(250, 248, 245, 0.78);
+            margin-bottom: 20px;
+            line-height: 1.55;
+        }
+        .ci-form-row { display: flex; gap: 10px; flex-wrap: wrap; }
+        .ci-input {
+            flex: 1;
+            min-width: 240px;
+            height: 46px;
+            border: 1.5px solid rgba(212, 175, 106, 0.35);
+            border-radius: 12px;
+            padding: 0 16px;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            background: rgba(255, 255, 255, 0.96);
+            color: #0B1C14;
+        }
+        .ci-input:focus { border-color: #D4AF6A; box-shadow: 0 0 0 3px rgba(212, 175, 106, 0.22); }
+        .ci-btn {
+            height: 46px;
+            padding: 0 22px;
+            border: none;
+            border-radius: 12px;
+            background: #143528;
+            color: #FAF8F5;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.14s ease, opacity 0.14s ease;
+        }
+        .ci-btn:hover { transform: translateY(-1px); opacity: 0.95; }
+        .ci-btn--gold { background: linear-gradient(135deg, #D4AF6A, #B88E3E); color: #0B1C14; }
+        .ci-btn--sm { height: 36px; padding: 0 16px; border-radius: 10px; font-size: 12.5px; }
+        .ci-btn--outline { background: #FFFFFF; color: #143528; border: 1px solid #DDD6C8; }
+
+        .ci-msg {
+            margin-top: 14px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            display: none;
+        }
+        .ci-msg--err { background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; }
+        .ci-msg--ok { background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; }
+
+        .ci-result {
+            margin-top: 18px;
+            padding: 20px;
+            background: #FFFFFF;
+            color: #1F2421;
+            border: 1px solid #EAE4D8;
+            border-radius: 16px;
+            display: none;
+        }
+        .ci-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 12px;
+            margin: 14px 0 16px;
+        }
+        .ci-kv-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #647068; }
+        .ci-kv-val { font-size: 13.5px; font-weight: 700; color: #0B1C14; margin-top: 2px; }
+        .ci-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        /* ── Roster Card ── */
+        .ci-card {
+            background: #FFFFFF;
+            border: 1px solid #EAE4D8;
+            border-radius: 22px;
+            padding: 26px;
+            box-shadow: 0 10px 28px rgba(11, 28, 20, 0.05);
+        }
+        .ci-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding-bottom: 18px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid #F0ECE3;
+        }
+        .ci-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+        .ci-tab {
+            border: 1px solid #DDD6C8;
+            background: #FAF8F5;
+            color: #4B5563;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .ci-tab:hover { border-color: #143528; color: #143528; }
+        .ci-tab.active { background: #143528; color: #FAF8F5; border-color: #143528; }
+        .ci-date-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .ci-date-input {
+            height: 38px;
+            border: 1.5px solid #DDD6C8;
+            border-radius: 10px;
+            padding: 0 12px;
+            font-family: inherit;
+            font-size: 13px;
+            background: #FFFFFF;
+            outline: none;
+        }
+        .ci-date-input:focus { border-color: #143528; }
+        .ci-list { display: flex; flex-direction: column; gap: 12px; }
+        .ci-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding: 18px 20px;
+            background: #FFFFFF;
+            border: 1px solid #EAE4D8;
+            border-radius: 16px;
+            box-shadow: 0 3px 10px rgba(11, 28, 20, 0.03);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .ci-row:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(11, 28, 20, 0.07); }
+        .ci-row-left { display: flex; align-items: center; gap: 14px; min-width: 260px; flex: 1; }
+        .ci-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #143528;
+            color: #FAF8F5;
+            border: 2px solid #D4AF6A;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .ci-meta-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+        .ci-chip {
+            font-size: 12px;
+            color: #4B5563;
+            background: #FAF8F5;
+            border: 1px solid #EAE4D8;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+        .ci-pill {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .ci-pill--in { background: #DCFCE7; color: #166534; }
+        .ci-pill--out { background: #E0E7FF; color: #3730A3; }
+        .ci-pill--wait { background: #FEF3C7; color: #92400E; }
+        .ci-pill--cancel { background: #FEE2E2; color: #991B1B; }
+        .ci-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: #647068;
+            font-size: 14px;
+            background: #FAF8F5;
+            border: 1px dashed #DDD6C8;
+            border-radius: 16px;
+        }
+    </style>
+</head>
+<body>
+    <%- include("../partials/01_header.ejs") %>
+
+    <main class="ci-stage">
+        <a href="/host" class="ci-back">&larr; Back to Host Dashboard</a>
+
+        <!-- 1. Luxury Emerald Hero + Quick Booking ID / QR Lookup -->
+        <section class="ci-hero">
+            <div class="ci-eyebrow">StayNest Front Desk</div>
+            <h1 class="ci-title">Guest <em>Check-In</em> &amp; Check-Out</h1>
+            <p class="ci-sub">Verify any arrival by <strong>Booking ID</strong>, <strong>#STAY-XXXXXXXX</strong> voucher code, or scanned <strong>QR payload</strong>, or manage your daily guest roster below.</p>
+
+            <form class="ci-form-row" onsubmit="lookupCheckInBooking(event)">
+                <input type="text" id="ci-code-input" class="ci-input" required placeholder="Enter Booking ID, #STAY-XXXXXXXX, or QR text..." />
+                <button type="submit" class="ci-btn ci-btn--gold">Verify Booking</button>
+            </form>
+
+            <div class="ci-msg ci-msg--err" id="ci-err-box"></div>
+            <div class="ci-msg ci-msg--ok" id="ci-ok-box"></div>
+
+            <div class="ci-result" id="ci-result-box">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                    <div>
+                        <div style="font-size:12px;font-weight:700;color:#B88E3E;font-family:monospace;" id="ci-res-ref"></div>
+                        <h2 style="font-size:19px;font-weight:800;color:#0B1C14;" id="ci-res-title"></h2>
+                    </div>
+                    <span id="ci-res-status" class="ci-pill ci-pill--wait"></span>
+                </div>
+                <div class="ci-grid">
+                    <div><div class="ci-kv-label">Guest Name</div><div class="ci-kv-val" id="ci-res-guest"></div></div>
+                    <div><div class="ci-kv-label">Email</div><div class="ci-kv-val" id="ci-res-email"></div></div>
+                    <div><div class="ci-kv-label">Phone</div><div class="ci-kv-val" id="ci-res-phone"></div></div>
+                    <div><div class="ci-kv-label">Dates</div><div class="ci-kv-val" id="ci-res-dates"></div></div>
+                    <div><div class="ci-kv-label">Total &amp; Payment</div><div class="ci-kv-val" id="ci-res-pay"></div></div>
+                    <div><div class="ci-kv-label">Check-In / Out Log</div><div class="ci-kv-val" id="ci-res-log"></div></div>
+                </div>
+                <div class="ci-actions">
+                    <button type="button" class="ci-btn" onclick="performCheckInAction(activeCheckInBookingId, 'checkin')">Mark Check-In</button>
+                    <button type="button" class="ci-btn ci-btn--gold" onclick="performCheckInAction(activeCheckInBookingId, 'checkout')">Mark Check-Out</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Simplified Guest Roster by Date & Check-In/Out Filter -->
+        <section class="ci-card">
+            <div class="ci-toolbar">
+                <div class="ci-tabs" role="tablist">
+                    <button type="button" class="ci-tab active" onclick="setCiFilter('today', this)">Current Day (<span id="cnt-today">0</span>)</button>
+                    <button type="button" class="ci-tab" onclick="setCiFilter('checked_in', this)">Checked In (<span id="cnt-in">0</span>)</button>
+                    <button type="button" class="ci-tab" onclick="setCiFilter('checked_out', this)">Checked Out (<span id="cnt-out">0</span>)</button>
+                    <button type="button" class="ci-tab" onclick="setCiFilter('all', this)">All Guests (<span id="cnt-all">0</span>)</button>
+                </div>
+                <div class="ci-date-bar">
+                    <input type="date" id="ci-date-picker" class="ci-date-input" value="<%= todayIso %>" onchange="renderGuestRoster()" />
+                    <button type="button" class="ci-btn ci-btn--sm ci-btn--outline" onclick="clearDateFilter()">All Dates</button>
+                    <input type="search" id="ci-roster-search" class="ci-date-input" placeholder="Search guest or ref..." oninput="renderGuestRoster()" />
+                </div>
+            </div>
+
+            <div class="ci-list" id="ci-guest-list"></div>
+        </section>
+    </main>
+
+    <%- include("../partials/03_footer.ejs") %>
+
+    <script id="ci-bookings-data" type="application/json"><%- JSON.stringify(bookings || []) %></script>
+    <script>
+        let activeCheckInBookingId = '';
+        let activeFilter = 'today';
+        let allBookings = [];
+        try {
+            allBookings = JSON.parse(document.getElementById('ci-bookings-data')?.textContent || '[]');
+        } catch {}
+
+        function showCiMsg(type, text) {
+            const err = document.getElementById('ci-err-box');
+            const ok = document.getElementById('ci-ok-box');
+            if (err) err.style.display = 'none';
+            if (ok) ok.style.display = 'none';
+            const target = type === 'err' ? err : ok;
+            if (target && text) {
+                target.textContent = text;
+                target.style.display = 'block';
+            }
+        }
+
+        function renderCiBooking(b) {
+            activeCheckInBookingId = b._id;
+            document.getElementById('ci-res-ref').textContent = b.ref + ' • ID: ' + b._id;
+            document.getElementById('ci-res-title').textContent = b.propertyTitle + (b.propertyCity ? ' (' + b.propertyCity + ')' : '');
+            document.getElementById('ci-res-status').textContent = String(b.status || '').toUpperCase();
+            document.getElementById('ci-res-guest').textContent = b.guestName || 'Guest';
+            document.getElementById('ci-res-email').textContent = b.guestEmail || '—';
+            document.getElementById('ci-res-phone').textContent = b.guestPhone || '—';
+            document.getElementById('ci-res-dates').textContent = `${b.checkInStr} – ${b.checkOutStr} (${b.guests} guest${b.guests > 1 ? 's' : ''})`;
+            document.getElementById('ci-res-pay').textContent = `₹${Number(b.totalAmount || 0).toLocaleString('en-IN')} (${b.paymentMethod} • ${String(b.paymentStatus).toUpperCase()})`;
+            const logParts = [];
+            if (b.checkedInAt) logParts.push('In: ' + new Date(b.checkedInAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }));
+            if (b.checkedOutAt) logParts.push('Out: ' + new Date(b.checkedOutAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }));
+            document.getElementById('ci-res-log').textContent = logParts.length ? logParts.join(' | ') : 'Awaiting Check-In';
+            document.getElementById('ci-result-box').style.display = 'block';
+        }
+
+        async function lookupCheckInBooking(e) {
+            e.preventDefault();
+            const code = String(document.getElementById('ci-code-input').value || '').trim();
+            if (!code) return;
+            showCiMsg('', '');
+            try {
+                const res = await fetch('/host/api/check-in/lookup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ code }),
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    document.getElementById('ci-result-box').style.display = 'none';
+                    showCiMsg('err', data.message || 'Booking not found.');
+                    return;
+                }
+                renderCiBooking(data.booking);
+            } catch {
+                showCiMsg('err', 'Network error while verifying booking.');
+            }
+        }
+
+        async function performCheckInAction(bookingId, action) {
+            if (!bookingId) return;
+            try {
+                const res = await fetch(`/host/api/check-in/${encodeURIComponent(bookingId)}/action`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ action }),
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    showCiMsg('err', data.message || 'Could not update status.');
+                    return;
+                }
+                showCiMsg('ok', data.message);
+                const idx = allBookings.findIndex((x) => x._id === bookingId);
+                if (idx > -1 && data.booking) {
+                    allBookings[idx].status = data.booking.status;
+                    allBookings[idx].paymentStatus = data.booking.paymentStatus;
+                    allBookings[idx].checkedInAt = data.booking.checkedInAt;
+                    allBookings[idx].checkedOutAt = data.booking.checkedOutAt;
+                }
+                renderGuestRoster();
+                if (activeCheckInBookingId === bookingId) {
+                    await lookupCheckInBooking({ preventDefault() {} });
+                }
+            } catch {
+                showCiMsg('err', 'Network error updating status.');
+            }
+        }
+
+        function setCiFilter(mode, btn) {
+            activeFilter = mode;
+            document.querySelectorAll('.ci-tab').forEach((b) => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderGuestRoster();
+        }
+
+        function clearDateFilter() {
+            const dp = document.getElementById('ci-date-picker');
+            if (dp) dp.value = '';
+            renderGuestRoster();
+        }
+
+        function getBookingState(b) {
+            if (b.status === 'cancelled') return { key: 'cancelled', label: 'Cancelled', cls: 'ci-pill--cancel' };
+            if (b.checkedOutAt || b.status === 'completed') return { key: 'checked_out', label: 'Checked Out', cls: 'ci-pill--out' };
+            if (b.checkedInAt) return { key: 'checked_in', label: 'Checked In', cls: 'ci-pill--in' };
+            return { key: 'awaiting', label: 'Awaiting Check-In', cls: 'ci-pill--wait' };
+        }
+
+        function renderGuestRoster() {
+            const selectedDate = document.getElementById('ci-date-picker')?.value || '';
+            const q = String(document.getElementById('ci-roster-search')?.value || '').trim().toLowerCase();
+
+            const matchesDate = (b) => {
+                if (!selectedDate) return true;
+                return b.checkInIso === selectedDate || b.checkOutIso === selectedDate || (b.checkInIso <= selectedDate && b.checkOutIso >= selectedDate);
+            };
+
+            document.getElementById('cnt-today').textContent = String(allBookings.filter((b) => b.status !== 'cancelled' && matchesDate(b)).length);
+            document.getElementById('cnt-in').textContent = String(allBookings.filter((b) => getBookingState(b).key === 'checked_in').length);
+            document.getElementById('cnt-out').textContent = String(allBookings.filter((b) => getBookingState(b).key === 'checked_out').length);
+            document.getElementById('cnt-all').textContent = String(allBookings.length);
+
+            const filtered = allBookings.filter((b) => {
+                const st = getBookingState(b).key;
+                if (activeFilter === 'today' && (b.status === 'cancelled' || !matchesDate(b))) return false;
+                if (activeFilter === 'checked_in' && st !== 'checked_in') return false;
+                if (activeFilter === 'checked_out' && st !== 'checked_out') return false;
+                if (q) {
+                    const ref = `#STAY-${String(b._id).slice(-8).toUpperCase()}`.toLowerCase();
+                    const hay = `${ref} ${b.guestName} ${b.guestEmail} ${b.guestPhone} ${b.propertyTitle}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            const listEl = document.getElementById('ci-guest-list');
+            if (!listEl) return;
+            listEl.innerHTML = '';
+
+            if (filtered.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'ci-empty';
+                empty.textContent = 'No guests match this date or filter. Click "All Dates" or "All Guests" to view everyone.';
+                listEl.appendChild(empty);
+                return;
+            }
+
+            filtered.forEach((b) => {
+                const st = getBookingState(b);
+                const row = document.createElement('div');
+                row.className = 'ci-row';
+
+                const left = document.createElement('div');
+                left.className = 'ci-row-left';
+
+                const av = document.createElement('div');
+                av.className = 'ci-avatar';
+                av.textContent = String(b.guestName || 'G').trim().charAt(0).toUpperCase();
+
+                const info = document.createElement('div');
+                const titleLine = document.createElement('div');
+                titleLine.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;';
+
+                const nameEl = document.createElement('strong');
+                nameEl.style.cssText = 'font-size:15.5px;color:#0B1C14;';
+                nameEl.textContent = b.guestName || 'Guest';
+
+                const refEl = document.createElement('span');
+                refEl.style.cssText = 'font-family:monospace;font-size:12px;color:#B88E3E;font-weight:700;';
+                refEl.textContent = `#STAY-${String(b._id).slice(-8).toUpperCase()}`;
+
+                const pill = document.createElement('span');
+                pill.className = `ci-pill ${st.cls}`;
+                pill.textContent = st.label;
+
+                titleLine.append(nameEl, refEl, pill);
+
+                const chips = document.createElement('div');
+                chips.className = 'ci-meta-chips';
+                [
+                    b.propertyTitle,
+                    `${b.checkInStr} – ${b.checkOutStr}`,
+                    `₹${Number(b.totalAmount || 0).toLocaleString('en-IN')} (${String(b.paymentStatus).toUpperCase()})`,
+                ].forEach((txt) => {
+                    const c = document.createElement('span');
+                    c.className = 'ci-chip';
+                    c.textContent = txt;
+                    chips.appendChild(c);
+                });
+
+                info.append(titleLine, chips);
+                left.append(av, info);
+
+                const btns = document.createElement('div');
+                btns.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;';
+                if (b.status !== 'cancelled' && st.key !== 'checked_in' && st.key !== 'checked_out') {
+                    const inBtn = document.createElement('button');
+                    inBtn.type = 'button';
+                    inBtn.className = 'ci-btn ci-btn--sm';
+                    inBtn.textContent = 'Check In';
+                    inBtn.onclick = () => performCheckInAction(b._id, 'checkin');
+                    btns.appendChild(inBtn);
+                }
+                if (b.status !== 'cancelled' && st.key !== 'checked_out') {
+                    const outBtn = document.createElement('button');
+                    outBtn.type = 'button';
+                    outBtn.className = 'ci-btn ci-btn--sm ci-btn--gold';
+                    outBtn.textContent = 'Check Out';
+                    outBtn.onclick = () => performCheckInAction(b._id, 'checkout');
+                    btns.appendChild(outBtn);
+                }
+
+                row.append(left, btns);
+                listEl.appendChild(row);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', renderGuestRoster);
+    </script>
+</body>
+</html>

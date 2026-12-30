@@ -1354,6 +1354,24 @@
         </div>
     </main>
 
+    <!-- Global Checkout JSON Context -->
+    <script id="checkout-context-data" type="application/json">
+        <%- JSON.stringify({
+            homeId: String(homeId),
+            houseName: houseTitle,
+            totalAmount: totalAmount,
+            pricePerNight: pricePerNight,
+            totalNights: totalNights,
+            checkIn: curCheckIn || '',
+            checkOut: curCheckOut || '',
+            guests: curGuests || 1,
+            userName: guestName,
+            userEmail: guestEmail,
+            userPhone: guestPhone,
+            razorpayKeyId: rzpKey
+        }) %>
+    </script>
+
     <script>
         function selectPaymentMethod(method, element) {
             document.querySelectorAll('.payment-option-card').forEach(card => card.classList.remove('selected'));
@@ -1702,24 +1720,6 @@
                 form.addEventListener('submit', handlePayClick);
             }
         });
-    </script>
-
-    <!-- Global Checkout JSON Context -->
-    <script id="checkout-context-data" type="application/json">
-        <%- JSON.stringify({
-            homeId: String(homeId),
-            houseName: houseTitle,
-            totalAmount: totalAmount,
-            pricePerNight: pricePerNight,
-            totalNights: totalNights,
-            checkIn: curCheckIn || '',
-            checkOut: curCheckOut || '',
-            guests: curGuests || 1,
-            userName: guestName,
-            userEmail: guestEmail,
-            userPhone: guestPhone,
-            razorpayKeyId: rzpKey
-        }) %>
     </script>
 
     <!-- Global Luxury Footer -->

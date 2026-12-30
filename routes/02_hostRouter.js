@@ -5,6 +5,9 @@ import {
     getHostToday,
     getHostBookingsPage,
     getHostBookingsExportCsv,
+    getHostCheckInPage,
+    postHostCheckInLookupApi,
+    postHostCheckInActionApi,
     postHostCancelBookingApi,
     postHostBookingCheckInApi,
     postHostBookingCheckOutApi,
@@ -120,6 +123,9 @@ hostRouter.get("/host", protect, restrictTo("host"), requireApproved, requireEma
 hostRouter.get("/host/today", protect, restrictTo("host"), requireApproved, requireEmailVerified, getHostToday);
 hostRouter.get("/host/bookings", protect, restrictTo("host"), requireApproved, requireEmailVerified, getHostBookingsPage);
 hostRouter.get("/host/bookings/export.csv", protect, restrictTo("host"), requireApproved, requireEmailVerified, getHostBookingsExportCsv);
+hostRouter.get("/host/check-in", protect, restrictTo("host"), requireApproved, requireEmailVerified, getHostCheckInPage);
+hostRouter.post("/host/api/check-in/lookup", protect, restrictTo("host"), requireApproved, requireEmailVerified, postHostCheckInLookupApi);
+hostRouter.post("/host/api/check-in/:bookingId/action", protect, restrictTo("host"), requireApproved, requireEmailVerified, postHostCheckInActionApi);
 hostRouter.post("/host/api/bookings/check-in", protect, restrictTo("host"), requireApproved, requireEmailVerified, postHostBookingCheckInApi);
 hostRouter.post("/host/api/bookings/:bookingId/check-out", protect, restrictTo("host"), requireApproved, requireEmailVerified, postHostBookingCheckOutApi);
 hostRouter.post("/host/api/bookings/:bookingId/cancel", protect, restrictTo("host"), requireApproved, requireEmailVerified, postHostCancelBookingApi);

@@ -129,6 +129,14 @@ const bookingSchema = new mongoose.Schema(
             type: Date,
             default: null,
         },
+        checkedInAt: {
+            type: Date,
+            default: null,
+        },
+        checkedOutAt: {
+            type: Date,
+            default: null,
+        },
     },
     {
         timestamps: true,

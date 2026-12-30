@@ -1466,6 +1466,8 @@ async function fetchHostBookingsData(userId) {
                             cancelledAtStr: b.cancelledAt
                                 ? new Date(b.cancelledAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
                                 : "",
+                            checkedInAt: b.checkedInAt || null,
+                            checkedOutAt: b.checkedOutAt || null,
                             createdAtStr: b.createdAt
                                 ? new Date(b.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
                                 : "",
@@ -1901,5 +1903,145 @@ export const postHostMessageBookingGuestApi = async (req, res) => {
     } catch (err) {
         console.error("[HostBookings] Error messaging booking guest:", err);
         return res.status(500).json({ success: false, message: "Failed to send message to guest." });
+    }
+};
+
+// Helper: parse raw booking ID, #STAY-XXXXXXXX ref, or QR JSON payload
+function parseCheckInCode(rawInput = "") {
+    let raw = String(rawInput || "").trim();
+    if (!raw) return "";
+    if (raw.startsWith("{")) {
+        try {
+            const parsed = JSON.parse(raw);
+            raw = String(parsed.bookingId || parsed.id || parsed.ref || raw).trim();
+        } catch {}
+    }
+    raw = raw.replace(/^#?STAY-/i, "").trim();
+    return raw;
+}
+
+// GET /host/check-in - Dedicated Guest Check-In / Check-Out Desk
+export const getHostCheckInPage = async (req, res) => {
+    const userId = req.user ? String(req.user._id) : null;
+    const { bookingsList } = await fetchHostBookingsData(userId);
+    res.render("host/checkInOut.ejs", {
+        bookings: bookingsList,
+        todayIso: new Date().toISOString().slice(0, 10),
+        currentPage: "host-checkin",
+        isHostNav: true,
+        user: req.user,
+    });
+};
+
+// POST /host/api/check-in/lookup - Lookup booking by Booking ID or Voucher QR code
+export const postHostCheckInLookupApi = async (req, res) => {
+    try {
+        const userId = req.user ? String(req.user._id) : null;
+        const code = parseCheckInCode(req.body?.code || "");
+        if (!code || code.length < 4) {
+            return res.status(400).json({ success: false, message: "Please enter a valid Booking ID or #STAY- reference." });
+        }
+
+        let booking = null;
+        if (mongoose.Types.ObjectId.isValid(code)) {
+            const authRes = await findAuthorizedHostBooking(code, userId);
+            if (authRes.error) {
+                return res.status(authRes.error.status).json({ success: false, message: authRes.error.message });
+            }
+            booking = authRes.booking;
+        } else {
+            const hostHomes = await new Promise((resolve) => loadHostOwnedHomes(userId, resolve));
+            const hostKeys = hostHomes.flatMap((h) => [String(h._id || ""), String(h.id || "")]).filter(Boolean);
+            const candidates = await Booking.find({
+                $or: [
+                    ...(mongoose.Types.ObjectId.isValid(userId) ? [{ host: userId }] : []),
+                    ...(hostKeys.length ? [{ property: { $in: hostKeys } }] : []),
+                ],
+            })
+                .populate("guest", "name email phone customerProfile hostProfile")
+                .sort({ createdAt: -1 })
+                .limit(200);
+            const suffix = code.toLowerCase();
+            booking = candidates.find((b) => String(b._id).toLowerCase().endsWith(suffix)) || null;
+        }
+
+        if (!booking) {
+            return res.status(404).json({ success: false, message: "No reservation found for this Booking ID / QR code." });
+        }
+
+        return res.json({
+            success: true,
+            booking: {
+                _id: String(booking._id),
+                ref: `#STAY-${String(booking._id).slice(-8).toUpperCase()}`,
+                propertyTitle: booking.propertyTitle,
+                propertyCity: booking.propertyCity,
+                guestName: booking.guest?.name || "StayNest Guest",
+                guestEmail: booking.guest?.email || "",
+                guestPhone: resolveGuestPhone(booking.guest),
+                checkInStr: booking.checkIn ? new Date(booking.checkIn).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "",
+                checkOutStr: booking.checkOut ? new Date(booking.checkOut).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "",
+                guests: booking.guests || 1,
+                totalNights: booking.totalNights || 1,
+                totalAmount: Number(booking.totalAmount || 0),
+                paymentMethod: String(booking.paymentMethod || "pay_on_arrival").replace(/_/g, " ").toUpperCase(),
+                paymentStatus: booking.paymentStatus || "pending",
+                status: booking.status || "confirmed",
+                checkedInAt: booking.checkedInAt || null,
+                checkedOutAt: booking.checkedOutAt || null,
+            },
+        });
+    } catch (err) {
+        console.error("[HostCheckIn] Lookup error:", err);
+        return res.status(500).json({ success: false, message: "Failed to verify booking." });
+    }
+};
+
+// POST /host/api/check-in/:bookingId/action - Mark Check-In or Check-Out
+export const postHostCheckInActionApi = async (req, res) => {
+    try {
+        const userId = req.user ? String(req.user._id) : null;
+        const { bookingId } = req.params;
+        const action = String(req.body?.action || "").toLowerCase().trim();
+        if (!["checkin", "checkout"].includes(action)) {
+            return res.status(400).json({ success: false, message: "Invalid action. Use checkin or checkout." });
+        }
+
+        const authRes = await findAuthorizedHostBooking(bookingId, userId);
+        if (authRes.error) {
+            return res.status(authRes.error.status).json({ success: false, message: authRes.error.message });
+        }
+
+        const { booking } = authRes;
+        if (booking.status === "cancelled") {
+            return res.status(400).json({ success: false, message: "Cannot check-in/out a cancelled reservation." });
+        }
+
+        if (action === "checkin") {
+            if (!booking.checkedInAt) booking.checkedInAt = new Date();
+        } else {
+            if (!booking.checkedInAt) booking.checkedInAt = new Date();
+            booking.checkedOutAt = new Date();
+            booking.status = "completed";
+            if (booking.paymentStatus === "pending") {
+                booking.paymentStatus = "paid";
+            }
+        }
+        await booking.save();
+
+        return res.json({
+            success: true,
+            message: action === "checkin" ? "Guest checked in successfully!" : "Guest checked out & stay completed!",
+            booking: {
+                _id: String(booking._id),
+                status: booking.status,
+                paymentStatus: booking.paymentStatus,
+                checkedInAt: booking.checkedInAt,
+                checkedOutAt: booking.checkedOutAt,
+            },
+        });
+    } catch (err) {
+        console.error("[HostCheckIn] Action error:", err);
+        return res.status(500).json({ success: false, message: "Failed to update check-in/out status." });
     }
 };
