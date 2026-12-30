@@ -174,7 +174,8 @@
             <div class="card-body">
                 <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
                     <% if (h.profilePhoto) { %>
-                        <img src="<%= h.profilePhoto %>" alt="<%= h.name %>" style="width:48px;height:48px;border-radius:6px;object-fit:cover;" />
+                        <img src="<%= h.profilePhoto %>" alt="<%= h.name %>" style="width:48px;height:48px;border-radius:6px;object-fit:cover;" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" />
+                        <div style="width:48px;height:48px;border-radius:6px;background:#15171A;color:#D4B27A;display:none;place-items:center;font-weight:600;font-size:18px;"><%= (h.name || 'H').charAt(0).toUpperCase() %></div>
                     <% } else { %>
                         <div style="width:48px;height:48px;border-radius:6px;background:#15171A;color:#D4B27A;display:grid;place-items:center;font-weight:600;font-size:18px;"><%= (h.name || 'H').charAt(0).toUpperCase() %></div>
                     <% } %>
