@@ -2,13 +2,11 @@ import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 import multer from "multer";
+import { CloudinaryStorage } from "multer-storage-cloudinary";
+import { cloudinary } from "../config/cloudinary.js";
 import paths from "./pathUtil.js";
 
 export const PRIVATE_VERIFICATION_DIR = path.resolve(paths, "private_uploads", "verification");
-
-if (!fs.existsSync(PRIVATE_VERIFICATION_DIR)) {
-    fs.mkdirSync(PRIVATE_VERIFICATION_DIR, { recursive: true });
-}
 
 const ALLOWED_DOC_MIMES = new Map([
     ["application/pdf", ".pdf"],
@@ -18,15 +16,12 @@ const ALLOWED_DOC_MIMES = new Map([
     ["image/webp", ".webp"],
 ]);
 
-const storage = multer.diskStorage({
-    destination: (_req, _file, cb) => cb(null, PRIVATE_VERIFICATION_DIR),
-    filename: (_req, file, cb) => {
-        const ext = ALLOWED_DOC_MIMES.get(file.mimetype);
-        if (!ext) {
-            return cb(new Error("Unsupported document type. Allowed: PDF, JPG, PNG, WEBP."));
-        }
-        const safeName = `${Date.now()}-${crypto.randomUUID()}${ext}`;
-        cb(null, safeName);
+const storage = new CloudinaryStorage({
+    cloudinary,
+    params: {
+        folder: "staynest_verification_docs",
+        resource_type: "auto",
+        allowed_formats: ["pdf", "jpg", "jpeg", "png", "webp"],
     },
 });
 
@@ -59,7 +54,7 @@ export function buildDocMetadata(file, userId, docType = "OTHER", label = "") {
         originalName: file.originalname,
         mimeType: file.mimetype,
         sizeBytes: file.size || 0,
-        storageKey: file.filename,
+        storageKey: file.path || file.filename,
         uploadedAt: new Date(),
         uploadedBy: userId,
         status: "PENDING",

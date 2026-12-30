@@ -166,6 +166,10 @@ export const getHostListingDocument = async (req, res) => {
         const docItem = found.listing.verificationDocs.find((d) => d.docId === docId);
         if (!docItem) return res.status(404).json({ success: false, message: "Document not found." });
 
+        if (docItem.storageKey && docItem.storageKey.startsWith("http")) {
+            return res.redirect(docItem.storageKey);
+        }
+
         const absPath = resolvePrivateDocPath(docItem.storageKey);
         if (!absPath || !fs.existsSync(absPath)) {
             return res.status(404).json({ success: false, message: "Document file not found." });

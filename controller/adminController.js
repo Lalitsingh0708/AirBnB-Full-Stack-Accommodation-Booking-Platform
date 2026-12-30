@@ -353,7 +353,12 @@ export const servePrivateDocumentApi = (mode = "preview") => async (req, res) =>
         const found = await locateVerificationDocument(targetType, targetId, docId);
         if (!found) return res.status(404).json({ success: false, message: "Document not found." });
 
-        const absPath = resolvePrivateDocPath(found.docItem.storageKey);
+        const storageKey = found.docItem.storageKey;
+        if (storageKey && storageKey.startsWith("http")) {
+            return res.redirect(storageKey);
+        }
+
+        const absPath = resolvePrivateDocPath(storageKey);
         if (!absPath || !fs.existsSync(absPath)) {
             return res.status(404).json({ success: false, message: "Document file missing from private storage." });
         }
