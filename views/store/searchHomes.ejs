@@ -1058,6 +1058,9 @@
             const maxP = document.getElementById('sf-max-price').value.trim();
             const pType = document.getElementById('sf-prop-type').value;
             const minR = document.getElementById('sf-min-rating').value;
+            const guestsVal = document.getElementById('sf-guests').value;
+            const instantBookChecked = document.getElementById('sf-instant-book').checked;
+            const verifiedHostChecked = document.getElementById('sf-verified-host').checked;
             const sortVal = document.getElementById('sf-sort').value;
             const checkedAms = Array.from(document.querySelectorAll('input[name="sfAmenity"]:checked')).map(el => el.value);
 
@@ -1065,6 +1068,9 @@
             maxP ? url.searchParams.set('maxPrice', maxP) : url.searchParams.delete('maxPrice');
             pType ? url.searchParams.set('propertyType', pType) : url.searchParams.delete('propertyType');
             minR ? url.searchParams.set('minRating', minR) : url.searchParams.delete('minRating');
+            guestsVal ? url.searchParams.set('guests', guestsVal) : url.searchParams.delete('guests');
+            instantBookChecked ? url.searchParams.set('instantBook', 'true') : url.searchParams.delete('instantBook');
+            verifiedHostChecked ? url.searchParams.set('verifiedHost', 'true') : url.searchParams.delete('verifiedHost');
             (sortVal && sortVal !== 'recommended') ? url.searchParams.set('sort', sortVal) : url.searchParams.delete('sort');
             url.searchParams.delete('amenity');
             checkedAms.length ? url.searchParams.set('amenities', checkedAms.join(',')) : url.searchParams.delete('amenities');
@@ -1082,6 +1088,32 @@
             </div>
             <form onsubmit="submitSearchFilterModal(event)">
                 <div class="sf-modal-body">
+                    <div style="margin-bottom:14px;">
+                        <label style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px;">
+                            <span>Max Price Slider</span>
+                            <span id="sf-price-slider-val">₹<%= query.maxPrice || 10000 %></span>
+                        </label>
+                        <input type="range" id="sf-price-slider" min="500" max="20000" step="250" value="<%= query.maxPrice || 10000 %>" oninput="document.getElementById('sf-max-price').value=this.value;document.getElementById('sf-price-slider-val').textContent='₹'+this.value;" style="width:100%;accent-color:#15171A;">
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+                        <div>
+                            <label for="sf-guests" style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;">Guests</label>
+                            <select id="sf-guests" class="control-input" style="width:100%;padding:8px 10px;border:1px solid #d4d4d8;border-radius:8px;">
+                                <option value="">Any guests</option>
+                                <% [1,2,3,4,6,8].forEach(g => { %>
+                                    <option value="<%= g %>" <%= String(query.guests) === String(g) ? 'selected' : '' %>><%= g %>+ guests</option>
+                                <% }) %>
+                            </select>
+                        </div>
+                        <div style="display:flex;flex-direction:column;justify-content:center;gap:8px;padding-top:18px;">
+                            <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;cursor:pointer;">
+                                <input type="checkbox" id="sf-instant-book" <%= query.instantBook === 'true' ? 'checked' : '' %> /> Instant Book
+                            </label>
+                            <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;cursor:pointer;">
+                                <input type="checkbox" id="sf-verified-host" <%= query.verifiedHost === 'true' ? 'checked' : '' %> /> Verified Host
+                            </label>
+                        </div>
+                    </div>
                     <div>
                         <div class="sf-sec-title">Price Per Night (INR)</div>
                         <div class="sf-grid-2">

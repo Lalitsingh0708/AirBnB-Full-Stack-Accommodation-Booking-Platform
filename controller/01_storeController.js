@@ -229,6 +229,8 @@ export const getSearchResults = (req, res) => {
             minPrice,
             maxPrice,
             minRating,
+            instantBook,
+            verifiedHost,
             sort,
         } = req.query;
 
@@ -304,6 +306,16 @@ export const getSearchResults = (req, res) => {
         }
         if (maxPrice && !isNaN(Number(maxPrice))) {
             filteredHomes = filteredHomes.filter(h => Number(h.housePrice) <= Number(maxPrice));
+        }
+
+        // 5b. Instant Book & Verified Host filtering
+        if (instantBook === 'true') {
+            filteredHomes = filteredHomes.filter(h => h.instantBook === true);
+        }
+        if (verifiedHost === 'true') {
+            filteredHomes = filteredHomes.filter(h =>
+                h.host && (h.host.identityVerificationStatus === 'verified' || h.host.hostStatus === 'approved')
+            );
         }
 
         // City coordinates map for accurate pins on Leaflet
@@ -407,6 +419,8 @@ export const getSearchResults = (req, res) => {
                 minPrice: minPrice || '',
                 maxPrice: maxPrice || '',
                 minRating: minRating || '',
+                instantBook: instantBook || '',
+                verifiedHost: verifiedHost || '',
                 sort: sort || 'recommended',
             },
             mapCenter: mapCenter,
